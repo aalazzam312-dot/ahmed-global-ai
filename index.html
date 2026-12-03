@@ -29,4 +29,27 @@
 </section>
 <footer>© <span id="year"></span> AHMED GLOBAL AI · <span data-i18n="footer">منصة مستقلة لإدارة الأعمال</span></footer>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script><script src="app.js"></script></body></html>
+<script>
+(function(){
+  function startApp(){
+    if(!window.supabase || !window.supabase.createClient){
+      document.body.insertAdjacentHTML('beforeend','<p style="padding:16px;color:#ffb4b4;text-align:center">تعذر تحميل خدمة تسجيل الدخول. تحقق من اتصال الإنترنت ثم أعد المحاولة.</p>');
+      return;
+    }
+    var app=document.createElement('script');
+    app.src='app.js';
+    document.body.appendChild(app);
+  }
+  var primary=document.createElement('script');
+  primary.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+  primary.onload=startApp;
+  primary.onerror=function(){
+    var fallback=document.createElement('script');
+    fallback.src='https://unpkg.com/@supabase/supabase-js@2';
+    fallback.onload=startApp;
+    fallback.onerror=startApp;
+    document.head.appendChild(fallback);
+  };
+  document.head.appendChild(primary);
+})();
+</script></body></html>
