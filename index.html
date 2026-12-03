@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>AHMED GLOBAL AI</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header><div class="brand"><b>A</b><span><strong>AHMED GLOBAL AI</strong><small>منصة إدارة الاشتراكات</small></span></div><span class="demo">نسخة تجريبية</span></header>
+<main>
+<section class="intro"><p>لوحة التحكم الرئيسية</p><h1>أهلاً بك في منصتك</h1><div class="muted">تابع العملاء والاشتراكات والمدفوعات من مكان واحد.</div></section>
+<section class="stats"><article><span>إجمالي العملاء</span><strong id="total">0</strong></article><article><span>اشتراكات نشطة</span><strong id="active">0</strong></article><article><span>تنتهي خلال يومين</span><strong id="soon">0</strong></article><article><span>المدفوعات المسجلة</span><strong id="revenue">0 د.أ</strong></article></section>
+<section class="panel"><h2>تنبيهات الاشتراك</h2><div id="alerts" class="muted">لا توجد تنبيهات حالياً.</div></section>
+<section class="panel"><h2>إدارة العملاء</h2><form id="form"><label>اسم العميل<input id="name" required placeholder="اسم العميل"></label><label>البريد الإلكتروني<input id="email" type="email" required placeholder="name@example.com"></label><label>الباقة<select id="plan"><option>أساسية</option><option>احترافية</option><option>أعمال</option></select></label><label>تاريخ الانتهاء<input id="expiry" type="date" required></label><button>إضافة العميل</button></form><input id="search" class="search" placeholder="ابحث بالاسم أو البريد"><div class="tablewrap"><table><thead><tr><th>العميل</th><th>الباقة</th><th>الانتهاء</th><th>الحالة</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section class="panel"><h2>الباقات التجريبية</h2><div class="plans"><article><h3>أساسية</h3><b>5 د.أ / شهرياً</b></article><article><h3>احترافية</h3><b>10 د.أ / شهرياً</b></article><article><h3>أعمال</h3><b>20 د.أ / شهرياً</b></article></div></section>
+<section class="panel"><h2>سجل المدفوعات</h2><p class="muted">هذا سجل توضيحي فقط، ولا يستقبل أو يحوّل أموالاً حقيقية.</p><div id="payments">لا توجد مدفوعات مسجلة.</div></section>
+<footer>© <span id="year"></span> AHMED GLOBAL AI</footer>
+</main><script src="app.js"></script></body></html>
