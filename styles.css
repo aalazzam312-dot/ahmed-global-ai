@@ -2,3 +2,18 @@
 .system-groups{display:grid;gap:22px}.system-group h3{font-size:16px;margin:0 0 11px;color:#d8e7ff}.system-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.system-card{position:relative;min-height:145px;padding:17px;background:linear-gradient(145deg,#172a44,#101d30);border:1px solid var(--line);border-radius:13px}.system-card h3{margin:12px 0 7px;font-size:15px;color:var(--text)}.system-card p{margin:0;color:var(--muted);font-size:13px}.system-status{display:inline-block;padding:3px 9px;border-radius:20px;background:#44391f;color:#f4d18a;font-size:11px;font-weight:700}@media(max-width:800px){.system-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.system-grid{grid-template-columns:1fr}}
 
 .strength-track{height:7px;background:#26364d;border-radius:9px;overflow:hidden;margin:8px 0}.strength-track>div{height:100%;width:0;background:linear-gradient(90deg,#e66c75,#e9c46a,#4bd6a1);transition:width .2s}
+
+.settings-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 22px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.settings-tab{padding:9px 13px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--muted)}
+.settings-tab.active{background:#24436c;color:#fff;border-color:#4977b2}
+.settings-section h3{margin:0 0 15px;font-size:18px}
+.settings-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end;max-width:780px}
+.settings-form label{margin:0}
+.settings-form .primary{min-height:45px}
+.settings-msg{min-height:22px;color:var(--green);font-size:13px}
+.settings-msg.error{color:var(--red)}
+.settings-form input[readonly]{opacity:.75}
+.checkline{display:flex!important;align-items:center;gap:9px;grid-column:1/-1}
+.checkline input{width:auto;margin:0}
+.session-card{padding:15px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);margin:12px 0;overflow-wrap:anywhere}
+@media(max-width:600px){.settings-form{grid-template-columns:1fr}.settings-tabs{gap:6px}.settings-tab{font-size:13px;padding:8px 10px}}
