@@ -71,16 +71,13 @@
    <p class="tiny muted">سيبقى البريد الحالي أساس تسجيل الدخول حتى تؤكد رسالة Supabase المرسلة إلى البريد الجديد. البريد الاحتياطي لا يصبح وسيلة استرداد تلقائية دون إعداد إضافي.</p>
   </section>
   <section id="passwordSettings" class="settings-section hidden">
-   <h3>تغيير كلمة المرور</h3><form id="passwordSettingsForm" class="settings-form">
-    <label>كلمة المرور الحالية<input id="settingsOldPassword" type="password" autocomplete="current-password" required></label>
-    <label>كلمة المرور الجديدة<input id="settingsNewPassword" type="password" autocomplete="new-password" minlength="8" required></label>
-    <label>تأكيد كلمة المرور الجديدة<input id="settingsConfirmPassword" type="password" autocomplete="new-password" minlength="8" required></label>
-    <div class="strength-track"><div id="settingsStrengthBar"></div></div><p id="settingsStrengthText" class="tiny muted">القوة: —</p>
-    <label class="checkline"><input id="settingsSignOutOthers" type="checkbox" checked> تسجيل الخروج من الأجهزة الأخرى بعد التغيير</label>
-    <button class="primary" id="saveSettingsPassword" type="submit">تحديث كلمة المرور</button>
-   </form><p id="passwordSettingsMsg" class="settings-msg" role="status"></p>
-   <button id="settingsForgotPassword" type="button" class="secondary">نسيت كلمة المرور؟ إرسال رابط استعادة إلى البريد الحالي</button>
-   <p class="tiny muted">يتطلب تغيير كلمة المرور إدخال الحالية. إذا لم تكن قد أنشأت كلمة مرور بعد، استخدم خيار إنشاء كلمة المرور من صفحة تسجيل الدخول بعد التحقق بالبريد.</p>
+   <h3>تغيير كلمة المرور</h3>
+   <form id="passwordSettingsForm" class="settings-form">
+    <label>كلمة السر الجديدة<input id="settingsNewPassword" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label>تأكيد كلمة السر الجديدة<input id="settingsConfirmPassword" type="password" autocomplete="new-password" minlength="8" required></label>
+    <button class="primary" id="saveSettingsPassword" type="submit">حفظ</button>
+   </form>
+   <p id="passwordSettingsMsg" class="settings-msg" role="status" aria-live="polite"></p>
   </section>
   <section id="sessionsSettings" class="settings-section hidden">
    <h3>الجلسة الحالية</h3><div id="currentSessionInfo" class="session-card"></div>
