@@ -175,3 +175,48 @@ footer{padding:38px 0 25px}
  .content-panel{padding:15px}
  .system-group{padding:12px}
 }
+
+
+/* AHMED GLOBAL AI — owner workspace layout inspired by the approved dashboard references */
+@media(min-width:1001px){
+  #dashboard{width:calc(100% - 276px);margin-right:276px}
+  #dashboard .navtabs{
+    position:fixed;z-index:4;top:96px;right:max(18px,calc((100vw - 1500px)/2));
+    width:244px;height:calc(100vh - 116px);overflow:auto;
+    display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;
+    gap:7px;padding:15px;margin:0;border:1px solid #e0e7f1;border-radius:19px;
+    background:linear-gradient(180deg,#14233d 0%,#0c1830 100%);
+    box-shadow:0 18px 42px rgba(15,31,58,.18)
+  }
+  #dashboard .navtab{
+    display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:47px;
+    padding:11px 14px;border:1px solid transparent;border-radius:11px;
+    background:transparent;color:#d7e2f4;text-align:right;font-size:13px;font-weight:700
+  }
+  #dashboard .navtab.active{background:#244fa8;border-color:#4773c7;color:#fff;box-shadow:0 7px 18px #06152d66}
+  #dashboard .navtab:hover{background:#203653;color:#fff}
+  #dashboard .navtab.active:hover{background:#244fa8}
+  #dashboard .dash-top{min-height:150px;display:flex;align-items:center}
+}
+#dashboard .dash-top{position:relative;overflow:hidden}
+#dashboard .dash-top:after{content:"";position:absolute;left:24px;top:-62px;width:210px;height:210px;border-radius:50%;border:1px solid #244fa81a;box-shadow:0 0 0 22px #244fa809,0 0 0 48px #244fa806;pointer-events:none}
+#dashboard .stats article{border-radius:17px}
+#dashboard .stats article strong{font-variant-numeric:tabular-nums}
+#dashboard .content-panel{background:#fff;border:1px solid #e1e7f0;box-shadow:0 12px 32px rgba(25,40,65,.055)}
+#dashboard .section-head{align-items:center}
+#dashboard .section-head h2{font-weight:850}
+#dashboard .system-group{box-shadow:0 5px 18px rgba(25,40,65,.035)}
+#dashboard .system-card{border-radius:16px}
+#dashboard .system-status{border:1px solid #f0dfb7}
+#dashboard .tablewrap{background:#fff}
+#dashboard table tbody tr:hover{background:#f7f9fd}
+@media(max-width:1000px){
+  #dashboard{width:100%;margin:0}
+  #dashboard .navtabs{position:static;width:100%;height:auto;display:flex;flex-direction:row;flex-wrap:wrap;overflow:visible;background:#fff}
+  #dashboard .navtab{width:auto;flex:0 0 auto}
+}
+@media(max-width:520px){
+  #dashboard .navtabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #dashboard .navtab{justify-content:center;text-align:center;white-space:normal;min-height:44px}
+  #dashboard .dash-top:after{opacity:.5}
+}
