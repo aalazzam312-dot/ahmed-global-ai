@@ -17,3 +17,56 @@
 .checkline input{width:auto;margin:0}
 .session-card{padding:15px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);margin:12px 0;overflow-wrap:anywhere}
 @media(max-width:600px){.settings-form{grid-template-columns:1fr}.settings-tabs{gap:6px}.settings-tab{font-size:13px;padding:8px 10px}}
+
+
+/* AHMED GLOBAL AI — premium red, white & royal blue visual identity */
+:root{
+ --bg:#f3f6fb;--panel:#ffffff;--panel2:#f7f9fd;--line:#dce4ef;
+ --text:#17243a;--muted:#68778d;--blue:#2457c5;--green:#16845d;
+ --amber:#a86a08;--red:#c52f43;
+}
+body{background:radial-gradient(circle at 90% -10%,#e6edff 0,transparent 32%),linear-gradient(180deg,#f7f9fd 0%,#eef3fa 100%);color:var(--text)}
+header{background:#ffffffed;border-bottom:1px solid #dce4ef;box-shadow:0 5px 22px #19345b0a}
+.brand>b{background:linear-gradient(145deg,#c92f46 0%,#a91f38 100%);color:#fff;box-shadow:0 7px 18px #b72b4330}
+.brand strong{color:#17243a}
+.brand small{color:#718098}
+.eyebrow{color:#c02e45}
+.panel,.stats article{background:#fff;border:1px solid #e0e7f0;box-shadow:0 12px 34px #1c355710}
+.auth-panel{box-shadow:0 22px 55px #19345b14}
+.tab,.navtab,.settings-tab{background:#f7f9fd;border-color:#dce4ef;color:#5c6d85}
+.tab.active,.navtab.active,.settings-tab.active{background:#2457c5;color:#fff;border-color:#2457c5;box-shadow:0 5px 14px #2457c52b}
+input,select{background:#f9fbff;border-color:#d5dfec;color:#17243a}
+input::placeholder{color:#98a5b8}
+input:focus,select:focus{outline:3px solid #2457c526;border-color:#4774d0}
+.primary{background:linear-gradient(135deg,#c52f43,#a91f38);color:#fff;box-shadow:0 6px 16px #b92b4226}
+.primary:hover{filter:brightness(1.06)}
+.secondary{background:#e9effb;color:#214da8;border:1px solid #d5e0f5}
+.ghost{background:#fff;border:1px solid #d8e1ed;color:#34445d}
+.recovery-link{background:#edf3ff;color:#2457c5;border-color:#cbd9f4}
+.notice{color:#16845d}.notice.error{color:#c52f43}
+.live-pill{background:#e7f6ef;color:#14764f}
+.live-pill i{background:#18a36d}
+.stats article:nth-child(1){border-top:4px solid #2457c5}
+.stats article:nth-child(2){border-top:4px solid #c52f43}
+.stats article:nth-child(3){border-top:4px solid #16845d}
+.stats article:nth-child(4){border-top:4px solid #d28b20}
+.stats strong{color:#17243a}
+.state{color:#13734d;background:#e5f5ed}
+.plan-list article,.alert-list article{background:#f8faff;border-color:#e0e7f0}
+.system-card{background:#fff;border-color:#e0e7f0;box-shadow:0 8px 22px #1c35570b}
+.system-card:nth-child(4n+1){border-top:3px solid #2457c5}
+.system-card:nth-child(4n+2){border-top:3px solid #c52f43}
+.system-card:nth-child(4n+3){border-top:3px solid #16845d}
+.system-card:nth-child(4n){border-top:3px solid #d28b20}
+.system-card h3{color:#17243a}
+.system-card p{color:#68778d}
+.system-status{background:#fff3dc;color:#98600c}
+.settings-tabs{border-color:#e0e7f0}
+.settings-tab.active{background:#2457c5;border-color:#2457c5}
+.settings-msg{color:#16845d}.settings-msg.error{color:#c52f43}
+.session-card{background:#f7f9fd;border-color:#dce4ef}
+.strength-track{background:#e8edf5}
+footer{color:#77859a}
+.danger{background:#fdebed;color:#b42336}
+.mini.danger{border:1px solid #f4c8cf}
+@media(hover:hover){.navtab:hover,.settings-tab:hover,.ghost:hover{border-color:#9db5e5;background:#f0f5ff}.secondary:hover{background:#dce8fc}}
