@@ -41,15 +41,24 @@
    </form><p id="profileSettingsMsg" class="settings-msg" role="status"></p>
   </section>
   <section id="phoneSettings" class="settings-section hidden">
-   <h3>إضافة أو تغيير رقم الهاتف</h3><p class="tiny muted">اختر رمز الدولة ثم أدخل الرقم. لن يُعتمد الرقم الجديد إلا بعد إدخال رمز SMS الصحيح.</p>
-   <div class="settings-form">
-    <label>رمز الدولة<select id="settingsPhoneCode"><option value="+962">الأردن +962</option><option value="+966">السعودية +966</option><option value="+971">الإمارات +971</option><option value="+965">الكويت +965</option><option value="+974">قطر +974</option><option value="+973">البحرين +973</option><option value="+968">عُمان +968</option><option value="+20">مصر +20</option><option value="+964">العراق +964</option><option value="+961">لبنان +961</option><option value="+963">سوريا +963</option><option value="+970">فلسطين +970</option><option value="+212">المغرب +212</option><option value="+213">الجزائر +213</option><option value="+216">تونس +216</option><option value="+218">ليبيا +218</option><option value="+249">السودان +249</option><option value="+967">اليمن +967</option></select></label>
-    <label>رقم الهاتف بدون رمز الدولة<input id="settingsPhoneLocal" type="tel" inputmode="numeric" placeholder="7XXXXXXXX" maxlength="14"></label>
+   <h3>توثيق رقم الهاتف</h3>
+   <p class="tiny muted">اختر الدولة وأدخل رقمك. يبقى الرقم القديم فعالاً إلى أن ينجح توثيق الرقم الجديد من خادم Supabase.</p>
+   <div id="phoneVerifiedState" class="phone-verified-state"><span class="phone-unverified">جارٍ التحقق من حالة الرقم...</span></div>
+   <div class="phone-actions"><button id="changeVerifiedPhone" class="secondary hidden" type="button">تغيير الرقم</button><button id="removeVerifiedPhone" class="danger-button hidden" type="button">حذف الرقم</button></div>
+   <div class="settings-form phone-entry">
+    <label>رمز الدولة<select id="settingsPhoneCode"><option value="+962">🇯🇴 الأردن +962</option><option value="+966">🇸🇦 السعودية +966</option><option value="+971">🇦🇪 الإمارات +971</option><option value="+965">🇰🇼 الكويت +965</option><option value="+974">🇶🇦 قطر +974</option><option value="+973">🇧🇭 البحرين +973</option><option value="+968">🇴🇲 عُمان +968</option><option value="+20">🇪🇬 مصر +20</option><option value="+964">🇮🇶 العراق +964</option><option value="+961">🇱🇧 لبنان +961</option><option value="+963">🇸🇾 سوريا +963</option><option value="+970">🇵🇸 فلسطين +970</option><option value="+212">🇲🇦 المغرب +212</option><option value="+213">🇩🇿 الجزائر +213</option><option value="+216">🇹🇳 تونس +216</option><option value="+218">🇱🇾 ليبيا +218</option><option value="+249">🇸🇩 السودان +249</option><option value="+967">🇾🇪 اليمن +967</option><option value="+33">🇫🇷 فرنسا +33</option><option value="+44">🇬🇧 بريطانيا +44</option><option value="+1">🇺🇸 الولايات المتحدة +1</option></select></label>
+    <label>رقم الهاتف<input id="settingsPhoneLocal" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="0791234567" maxlength="16"></label>
     <button id="sendSettingsPhoneOtp" class="primary" type="button">إرسال رمز التحقق</button>
    </div>
-   <div id="phoneOtpBox" class="settings-form hidden"><label>رمز SMS المكوّن من 6 أرقام<input id="settingsPhoneOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label><p id="phoneOtpCountdown" class="tiny muted">يمكن إعادة الإرسال بعد 60 ثانية</p><button id="verifySettingsPhoneOtp" class="primary" type="button">تأكيد الرقم</button><button id="resendSettingsPhoneOtp" class="secondary" type="button" disabled>إعادة إرسال الرمز</button></div>
-   <p id="phoneSettingsMsg" class="settings-msg" role="status"></p>
-   <p class="tiny muted">إرسال الرسائل يتطلب تفعيل Phone Auth وربط مزود SMS في Supabase. مدة صلاحية الرمز وحد المحاولات تتحكم بهما إعدادات Auth لدى Supabase.</p>
+   <div id="phoneOtpBox" class="phone-otp-panel hidden">
+    <p>أدخل رمز التحقق المكوّن من 6 أرقام</p>
+    <div class="phone-otp-digits" dir="ltr"><input class="phone-otp-digit" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="الرقم الأول"><input class="phone-otp-digit" inputmode="numeric" maxlength="1" aria-label="الرقم الثاني"><input class="phone-otp-digit" inputmode="numeric" maxlength="1" aria-label="الرقم الثالث"><input class="phone-otp-digit" inputmode="numeric" maxlength="1" aria-label="الرقم الرابع"><input class="phone-otp-digit" inputmode="numeric" maxlength="1" aria-label="الرقم الخامس"><input class="phone-otp-digit" inputmode="numeric" maxlength="1" aria-label="الرقم السادس"></div>
+    <p id="phoneOtpCountdown" class="tiny muted">يمكن إعادة الإرسال بعد 60 ثانية</p>
+    <button id="verifySettingsPhoneOtp" class="primary" type="button">تأكيد الرقم</button>
+    <button id="resendSettingsPhoneOtp" class="secondary" type="button" disabled>إعادة إرسال الرمز</button>
+   </div>
+   <p id="phoneSettingsMsg" class="settings-msg" role="status" aria-live="polite"></p>
+   <p class="tiny muted">يُرسل الرمز عبر مزود SMS الذي تضبطه في Supabase. يمكن للمتصفح المدعوم قراءة رمز SMS تلقائياً عند توفر WebOTP.</p>
   </section>
   <section id="emailSettings" class="settings-section hidden">
    <h3>تغيير البريد الإلكتروني</h3><label>البريد الحالي<input id="emailCurrentValue" type="email" readonly></label>
@@ -126,7 +135,7 @@
       return;
     }
     var app=document.createElement('script');
-    app.src='app.js?v=20261206-1';
+    app.src='app.js?v=20261206-2';
     document.body.appendChild(app);
   }
   var primary=document.createElement('script');
