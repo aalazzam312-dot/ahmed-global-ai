@@ -98,3 +98,17 @@ input:focus,select:focus{outline:3px solid rgba(36,79,168,.16)!important;border-
 .live-pill,.state{background:#e7f5ed!important;color:#16734f!important}
 .plan-list article,.alert-list article,.session-card{background:#f8f9fc!important;color:#202938!important;border-color:#dfe4ec!important}
 .danger{background:#fdebed!important;color:#b42336!important}
+
+/* Phone verification settings */
+.phone-verified-state{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;margin:12px 0;border:1px solid #d9e9df;border-radius:14px;background:#f1faf4}
+.phone-verified{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;background:#dcfce7;color:#166534;font-weight:800}
+.phone-unverified{color:#64748b;font-weight:700}
+.phone-verified-state strong{font-size:1rem;color:#17324d;direction:ltr}
+.phone-actions{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 16px}
+.danger-button{border:1px solid #efb4bc;background:#fff1f2;color:#b42336;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
+.phone-entry{max-width:560px}
+.phone-otp-panel{margin-top:16px;padding:16px;border:1px solid #dbe5f2;border-radius:14px;background:#f8fbff;max-width:560px}
+.phone-otp-digits{display:flex;justify-content:flex-start;gap:8px;margin:12px 0 16px}
+.phone-otp-digit{width:48px;height:54px;text-align:center;font-size:1.35rem;font-weight:800;border:1px solid #cbd5e1;border-radius:10px;background:white;color:#17324d}
+.phone-otp-digit:focus{outline:2px solid #2457c5;border-color:#2457c5}
+@media(max-width:480px){.phone-otp-digits{gap:5px}.phone-otp-digit{width:calc((100vw - 92px)/6);max-width:46px;height:50px}}
