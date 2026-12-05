@@ -70,3 +70,31 @@ footer{color:#77859a}
 .danger{background:#fdebed;color:#b42336}
 .mini.danger{border:1px solid #f4c8cf}
 @media(hover:hover){.navtab:hover,.settings-tab:hover,.ghost:hover{border-color:#9db5e5;background:#f0f5ff}.secondary:hover{background:#dce8fc}}
+
+
+/* FINAL THEME OVERRIDE — white canvas, red primary actions, blue navigation */
+:root{color-scheme:light;--bg:#f4f6fa;--panel:#ffffff;--panel2:#f8f9fc;--line:#dfe4ec;--text:#202938;--muted:#657184;--blue:#244fa8;--green:#16845d;--amber:#b7791f;--red:#c6283d}
+html,body{background:#f4f6fa!important;color:#202938!important}
+body{background:linear-gradient(180deg,#fff 0%,#f2f5fa 100%)!important}
+header{background:#fff!important;border-bottom:2px solid #c6283d!important}
+.brand>b{background:#c6283d!important;color:#fff!important}
+.brand strong{color:#202938!important}
+.panel,.stats article,.system-card{background:#fff!important;color:#202938!important;border:1px solid #dfe4ec!important;box-shadow:0 8px 25px rgba(25,40,65,.07)!important}
+.stats article:nth-child(1){border-top:4px solid #244fa8!important}
+.stats article:nth-child(2){border-top:4px solid #c6283d!important}
+.stats article:nth-child(3){border-top:4px solid #16845d!important}
+.stats article:nth-child(4){border-top:4px solid #b7791f!important}
+.tab,.navtab,.settings-tab{background:#fff!important;color:#43516a!important;border:1px solid #d8dfeb!important}
+.tab.active,.navtab.active,.settings-tab.active{background:#244fa8!important;color:#fff!important;border-color:#244fa8!important}
+.primary,.auth-panel .primary{background:#c6283d!important;color:#fff!important;border:1px solid #b51f33!important;box-shadow:0 4px 12px rgba(198,40,61,.18)!important}
+.secondary{background:#edf2fc!important;color:#244fa8!important;border:1px solid #cbd7ef!important}
+.ghost{background:#fff!important;color:#244fa8!important;border:1px solid #cbd7ef!important}
+input,select{background:#fff!important;color:#202938!important;border:1px solid #cfd7e3!important}
+input:focus,select:focus{outline:3px solid rgba(36,79,168,.16)!important;border-color:#244fa8!important}
+.eyebrow{color:#c6283d!important}
+.system-card h3,.system-group h3{color:#202938!important}
+.system-card p,.muted,footer{color:#657184!important}
+.recovery-link{background:#edf2fc!important;color:#244fa8!important;border-color:#cbd7ef!important}
+.live-pill,.state{background:#e7f5ed!important;color:#16734f!important}
+.plan-list article,.alert-list article,.session-card{background:#f8f9fc!important;color:#202938!important;border-color:#dfe4ec!important}
+.danger{background:#fdebed!important;color:#b42336!important}
