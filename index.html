@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1220"><meta name="description" content="AHMED GLOBAL AI - منصة إدارة العملاء والاشتراكات والمدفوعات">
-<title>AHMED GLOBAL AI | إدارة الأعمال</title><link rel="stylesheet" href="styles.css?v=20261205-2">
+<title>AHMED GLOBAL AI | إدارة الأعمال</title><link rel="stylesheet" href="styles.css?v=20261206-1">
 </head>
 <body>
-<header><div class="brand"><b>A</b><span><strong>AHMED GLOBAL AI</strong><small data-i18n="tagline">منصة إدارة الأعمال والاشتراكات</small></span></div><div class="head-actions"><button id="langBtn" class="ghost">EN</button><button id="logoutBtn" class="ghost hidden">تسجيل الخروج</button></div></header>
+<header><div class="brand"><b>A</b><span><strong>AHMED GLOBAL AI</strong><small data-i18n="tagline">منصة إدارة الأعمال والاشتراكات</small></span></div><div class="head-actions"><button id="langBtn" class="ghost">EN</button><button id="accountSettingsBtn" class="ghost hidden" type="button">⚙ إعدادات الحساب</button><button id="logoutBtn" class="ghost hidden">تسجيل الخروج</button></div></header>
 <main>
 <section id="authView" class="auth-wrap">
  <div class="hero"><p class="eyebrow">AHMED GLOBAL AI</p><h1 data-i18n="welcome">أدر أعمالك من مكان واحد</h1><p class="muted" data-i18n="intro">إدارة العملاء والباقات والاشتراكات والمدفوعات بواجهة واحدة.</p></div>
@@ -19,7 +19,71 @@
 <section id="dashboard" class="hidden">
  <div class="dash-top"><div><p class="eyebrow" data-i18n="controlPanel">لوحة التحكم</p><h1 data-i18n="dashboardTitle">نظرة عامة على أعمالك</h1><p id="userLabel" class="muted"></p></div><span class="live-pill"><i></i><span data-i18n="connected">قاعدة البيانات متصلة</span></span></div>
  <div class="stats"><article><span data-i18n="customers">العملاء</span><strong id="totalCustomers">0</strong></article><article><span data-i18n="activeSubs">اشتراكات نشطة</span><strong id="activeSubs">0</strong></article><article><span data-i18n="expiring">تنتهي خلال يومين</span><strong id="expiring">0</strong></article><article><span data-i18n="paidRevenue">الإيرادات المسجلة</span><strong id="revenue">$0.00</strong></article></div>
- <section id="adminPhonePanel" class="panel content-panel" style="display:none!important" aria-hidden="true"><h2>أمان حساب المدير</h2><p class="muted">اربط رقم هاتف المدير بالحساب الحالي بعد تسجيل الدخول بالبريد. لا يتم إنشاء حساب مدير جديد.</p><form id="linkPhoneForm" class="form-grid compact"><label><span>رقم هاتف المدير</span><input id="adminPhoneNumber" type="tel" value="+962778321441" required></label><button id="sendPhoneChangeOtp" class="primary" type="submit">إرسال رمز ربط الهاتف</button></form><form id="verifyPhoneChangeForm" class="form-grid compact hidden"><label><span>رمز SMS</span><input id="phoneChangeOtp" inputmode="numeric" maxlength="6" required placeholder="أدخل الرمز المرسل"></label><button class="primary" type="submit">تأكيد ربط الهاتف</button></form><p id="phoneLinkMessage" class="notice" role="status"></p></section><nav class="navtabs"><button class="navtab active" data-panel="customersPanel" data-i18n="customers">العملاء</button><button class="navtab" data-panel="plansPanel" data-i18n="plans">الباقات</button><button class="navtab" data-panel="paymentsPanel" data-i18n="payments">المدفوعات</button><button class="navtab" data-panel="alertsPanel" data-i18n="alerts">التنبيهات</button><button class="navtab" data-panel="aiSystemsPanel">أنظمة الذكاء الاصطناعي</button></nav>
+ <section id="adminPhonePanel" class="panel content-panel" style="display:none!important" aria-hidden="true"><h2>أمان حساب المدير</h2><p class="muted">اربط رقم هاتف المدير بالحساب الحالي بعد تسجيل الدخول بالبريد. لا يتم إنشاء حساب مدير جديد.</p><form id="linkPhoneForm" class="form-grid compact"><label><span>رقم هاتف المدير</span><input id="adminPhoneNumber" type="tel" value="+962778321441" required></label><button id="sendPhoneChangeOtp" class="primary" type="submit">إرسال رمز ربط الهاتف</button></form><form id="verifyPhoneChangeForm" class="form-grid compact hidden"><label><span>رمز SMS</span><input id="phoneChangeOtp" inputmode="numeric" maxlength="6" required placeholder="أدخل الرمز المرسل"></label><button class="primary" type="submit">تأكيد ربط الهاتف</button></form><p id="phoneLinkMessage" class="notice" role="status"></p></section><nav class="navtabs"><button class="navtab active" data-panel="customersPanel" data-i18n="customers">العملاء</button><button class="navtab" data-panel="plansPanel" data-i18n="plans">الباقات</button><button class="navtab" data-panel="paymentsPanel" data-i18n="payments">المدفوعات</button><button class="navtab" data-panel="alertsPanel" data-i18n="alerts">التنبيهات</button><button class="navtab" data-panel="aiSystemsPanel">أنظمة الذكاء الاصطناعي</button><button class="navtab" data-panel="settingsPanel">⚙ الإعدادات</button></nav>
+
+ <section id="settingsPanel" class="panel content-panel hidden">
+  <div class="section-head"><div><h2>إعدادات الحساب</h2><p class="tiny muted">إدارة معلومات الحساب ووسائل الدخول والأمان</p></div><span class="state">حساب موثّق عبر Supabase</span></div>
+  <nav class="settings-tabs" aria-label="تبويبات إعدادات الحساب">
+   <button type="button" class="settings-tab active" data-settings-tab="profileSettings">المعلومات الشخصية</button>
+   <button type="button" class="settings-tab" data-settings-tab="phoneSettings">رقم الهاتف</button>
+   <button type="button" class="settings-tab" data-settings-tab="emailSettings">البريد الإلكتروني</button>
+   <button type="button" class="settings-tab" data-settings-tab="passwordSettings">كلمة المرور والأمان</button>
+   <button type="button" class="settings-tab" data-settings-tab="sessionsSettings">الجلسات النشطة</button>
+   <button type="button" class="settings-tab" data-settings-tab="logsSettings">سجل الأمان</button>
+  </nav>
+  <section id="profileSettings" class="settings-section">
+   <h3>المعلومات الشخصية</h3><form id="profileSettingsForm" class="settings-form">
+    <label>الاسم الكامل<input id="settingsFullName" maxlength="100" required></label>
+    <label>لغة الحساب<select id="settingsLanguage"><option value="ar">العربية</option><option value="en">English</option></select></label>
+    <label>البريد المسجل<input id="settingsCurrentEmail" type="email" readonly></label>
+    <label>رقم الهاتف الموثق<input id="settingsCurrentPhone" readonly placeholder="لم يتم توثيق رقم بعد"></label>
+    <button class="primary" id="saveProfileSettings" type="submit">حفظ المعلومات</button>
+   </form><p id="profileSettingsMsg" class="settings-msg" role="status"></p>
+  </section>
+  <section id="phoneSettings" class="settings-section hidden">
+   <h3>إضافة أو تغيير رقم الهاتف</h3><p class="tiny muted">اختر رمز الدولة ثم أدخل الرقم. لن يُعتمد الرقم الجديد إلا بعد إدخال رمز SMS الصحيح.</p>
+   <div class="settings-form">
+    <label>رمز الدولة<select id="settingsPhoneCode"><option value="+962">الأردن +962</option><option value="+966">السعودية +966</option><option value="+971">الإمارات +971</option><option value="+965">الكويت +965</option><option value="+974">قطر +974</option><option value="+973">البحرين +973</option><option value="+968">عُمان +968</option><option value="+20">مصر +20</option><option value="+964">العراق +964</option><option value="+961">لبنان +961</option><option value="+963">سوريا +963</option><option value="+970">فلسطين +970</option><option value="+212">المغرب +212</option><option value="+213">الجزائر +213</option><option value="+216">تونس +216</option><option value="+218">ليبيا +218</option><option value="+249">السودان +249</option><option value="+967">اليمن +967</option></select></label>
+    <label>رقم الهاتف بدون رمز الدولة<input id="settingsPhoneLocal" type="tel" inputmode="numeric" placeholder="7XXXXXXXX" maxlength="14"></label>
+    <button id="sendSettingsPhoneOtp" class="primary" type="button">إرسال رمز التحقق</button>
+   </div>
+   <div id="phoneOtpBox" class="settings-form hidden"><label>رمز SMS المكوّن من 6 أرقام<input id="settingsPhoneOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label><p id="phoneOtpCountdown" class="tiny muted">يمكن إعادة الإرسال بعد 60 ثانية</p><button id="verifySettingsPhoneOtp" class="primary" type="button">تأكيد الرقم</button><button id="resendSettingsPhoneOtp" class="secondary" type="button" disabled>إعادة إرسال الرمز</button></div>
+   <p id="phoneSettingsMsg" class="settings-msg" role="status"></p>
+   <p class="tiny muted">إرسال الرسائل يتطلب تفعيل Phone Auth وربط مزود SMS في Supabase. مدة صلاحية الرمز وحد المحاولات تتحكم بهما إعدادات Auth لدى Supabase.</p>
+  </section>
+  <section id="emailSettings" class="settings-section hidden">
+   <h3>تغيير البريد الإلكتروني</h3><label>البريد الحالي<input id="emailCurrentValue" type="email" readonly></label>
+   <form id="emailSettingsForm" class="settings-form">
+    <label>كلمة المرور الحالية للتأكيد<input id="emailConfirmPassword" type="password" autocomplete="current-password" required></label>
+    <label>البريد الإلكتروني الجديد<input id="emailNewValue" type="email" autocomplete="email" required></label>
+    <label>بريد احتياطي (يُحفظ كبيان استرداد فقط)<input id="emailBackupValue" type="email" autocomplete="email"></label>
+    <button class="primary" id="saveEmailSettings" type="submit">طلب تغيير البريد</button>
+   </form><p id="emailSettingsMsg" class="settings-msg" role="status"></p>
+   <p class="tiny muted">سيبقى البريد الحالي أساس تسجيل الدخول حتى تؤكد رسالة Supabase المرسلة إلى البريد الجديد. البريد الاحتياطي لا يصبح وسيلة استرداد تلقائية دون إعداد إضافي.</p>
+  </section>
+  <section id="passwordSettings" class="settings-section hidden">
+   <h3>تغيير كلمة المرور</h3><form id="passwordSettingsForm" class="settings-form">
+    <label>كلمة المرور الحالية<input id="settingsOldPassword" type="password" autocomplete="current-password" required></label>
+    <label>كلمة المرور الجديدة<input id="settingsNewPassword" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label>تأكيد كلمة المرور الجديدة<input id="settingsConfirmPassword" type="password" autocomplete="new-password" minlength="8" required></label>
+    <div class="strength-track"><div id="settingsStrengthBar"></div></div><p id="settingsStrengthText" class="tiny muted">القوة: —</p>
+    <label class="checkline"><input id="settingsSignOutOthers" type="checkbox" checked> تسجيل الخروج من الأجهزة الأخرى بعد التغيير</label>
+    <button class="primary" id="saveSettingsPassword" type="submit">تحديث كلمة المرور</button>
+   </form><p id="passwordSettingsMsg" class="settings-msg" role="status"></p>
+   <button id="settingsForgotPassword" type="button" class="secondary">نسيت كلمة المرور؟ إرسال رابط استعادة إلى البريد الحالي</button>
+   <p class="tiny muted">يتطلب تغيير كلمة المرور إدخال الحالية. إذا لم تكن قد أنشأت كلمة مرور بعد، استخدم خيار إنشاء كلمة المرور من صفحة تسجيل الدخول بعد التحقق بالبريد.</p>
+  </section>
+  <section id="sessionsSettings" class="settings-section hidden">
+   <h3>الجلسة الحالية</h3><div id="currentSessionInfo" class="session-card"></div>
+   <button id="signOutOtherSessions" class="secondary" type="button">تسجيل الخروج من جميع الأجهزة الأخرى</button>
+   <p id="sessionsSettingsMsg" class="settings-msg" role="status"></p>
+   <p class="tiny muted">واجهة Supabase العامة لا تتيح لهذا التطبيق عرض قائمة جميع جلسات المستخدم أو إنهاء جلسة محددة؛ يمكن إنهاء الجلسات الأخرى مع إبقاء الجلسة الحالية.</p>
+  </section>
+  <section id="logsSettings" class="settings-section hidden">
+   <h3>سجل الأمان</h3><div class="tablewrap"><table><thead><tr><th>العملية</th><th>الجهاز / المتصفح</th><th>عنوان IP</th><th>الوقت</th></tr></thead><tbody id="securityLogRows"><tr><td colspan="4">جارٍ التحميل...</td></tr></tbody></table></div>
+   <p class="tiny muted">يُسجل نوع العملية والجهاز. لا يتم جمع عنوان IP من المتصفح؛ سيظهر — ما لم تتم إضافة خدمة خادمية موثوقة لتسجيله.</p>
+  </section>
+ </section>
  <section id="customersPanel" class="panel content-panel"><div class="section-head"><h2 data-i18n="customerManagement">إدارة العملاء والاشتراكات</h2><button id="refreshBtn" class="secondary" data-i18n="refresh">تحديث</button></div>
  <form id="customerForm" class="form-grid"><label><span data-i18n="customerName">اسم العميل</span><input id="customerName" required></label><label><span data-i18n="email">البريد الإلكتروني</span><input id="customerEmail" type="email"></label><label><span data-i18n="phone">رقم الهاتف</span><input id="customerPhone" type="tel"></label><label><span data-i18n="country">الدولة</span><input id="customerCountry" placeholder="Jordan"></label><label><span data-i18n="plan">الباقة</span><select id="customerPlan" required></select></label><label><span data-i18n="startDate">تاريخ البداية</span><input id="startDate" type="date" required></label><label><span data-i18n="endDate">تاريخ الانتهاء</span><input id="endDate" type="date" required></label><button class="primary" type="submit" data-i18n="addCustomer">إضافة العميل والاشتراك</button></form>
  <input id="customerSearch" class="search" placeholder="ابحث عن عميل..."><div class="tablewrap"><table><thead><tr><th data-i18n="customer">العميل</th><th data-i18n="plan">الباقة</th><th data-i18n="endDate">الانتهاء</th><th data-i18n="status">الحالة</th><th></th></tr></thead><tbody id="customerRows"><tr><td colspan="5">—</td></tr></tbody></table></div></section>
@@ -62,7 +126,7 @@
       return;
     }
     var app=document.createElement('script');
-    app.src='app.js?v=20261205-2';
+    app.src='app.js?v=20261206-1';
     document.body.appendChild(app);
   }
   var primary=document.createElement('script');
