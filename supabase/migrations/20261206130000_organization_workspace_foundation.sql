@@ -462,3 +462,19 @@ alter table public.bookings drop constraint if exists bookings_no_overlap;
 alter table public.bookings add constraint bookings_no_overlap
 exclude using gist (org_id with =,tstzrange(starts_at,ends_at,'[)') with &&)
 where (status in ('pending','confirmed'));
+
+-- Extend the existing USD price guard to the requested Ultimate tier.
+alter table public.plans drop constraint if exists plans_price_usd_range_check;
+alter table public.plans add constraint plans_price_usd_range_check
+check(currency='USD' and price>=400 and price<=1300);
+
+-- Keep Ultimate inactive until its quota policy is explicitly reviewed by the owner.
+insert into public.plans(name,description,price,currency,duration_days,is_active,ai_monthly_request_limit,ai_monthly_token_limit,price_monthly,monthly_ai_limit,included_system_ids)
+select 'Ultimate','باقة Ultimate بسعر 1300 دولار شهرياً — غير مفعّلة حتى اعتماد حدود الاستخدام.',1300,'USD',30,false,
+ p.ai_monthly_request_limit,p.ai_monthly_token_limit,1300,p.monthly_ai_limit,p.included_system_ids
+from public.plans p where p.name='Enterprise' and not exists(select 1 from public.plans x where x.name='Ultimate');
+insert into public.plan_limits(plan_id,monthly_token_limit,allowed_system_ids)
+select u.id,epl.monthly_token_limit,epl.allowed_system_ids
+from public.plans u join public.plans e on e.name='Enterprise'
+join public.plan_limits epl on epl.plan_id=e.id where u.name='Ultimate'
+on conflict(plan_id) do update set monthly_token_limit=excluded.monthly_token_limit,allowed_system_ids=excluded.allowed_system_ids,updated_at=now();
