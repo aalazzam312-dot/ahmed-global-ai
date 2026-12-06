@@ -34,6 +34,17 @@ button.secondary,.button.secondary{background:#eef1f6;color:#344054}button:disab
 <section id="setup" class="panel hidden"><h1>إكمال إعداد الشركة</h1><p>أدخل معلومات شركتك لإنشاء مساحة العمل الخاصة بها.</p><form id="setupForm"><div class="grid"><label>اسم الشركة<input id="setupOrgName" required maxlength="160"></label><label>الدولة<input id="setupCountry" required></label><label>النشاط<input id="setupIndustry" required></label><label>اللغة<select id="setupLanguage"><option value="ar">العربية</option><option value="en">English</option></select></label></div><button>إنشاء مساحة العمل</button></form><div id="setupNotice" class="notice"></div></section>
 <section id="workspace" class="hidden">
 <div class="panel"><div class="row"><div><h1 id="orgTitle">مساحة العمل</h1><p id="orgMeta" class="muted"></p></div><select id="orgPicker" aria-label="اختيار المؤسسة"></select></div><div id="workspaceNotice" class="notice">تم تسجيل الدخول.</div></div>
+<div id="supportPanel" class="panel hidden">
+<h2>إذن مؤقت للدعم الفني</h2>
+<p>محادثاتك خاصة ولا يطّلع عليها مالك المنصة. إذا احتجت دعماً، يمكنك منح إذن مؤقت ومحدد لمؤسستك، ويمكنك إلغاؤه في أي وقت. ينتهي الإذن تلقائياً بحد أقصى 24 ساعة.</p>
+<form id="supportGrantForm">
+<label>سبب طلب الدعم<textarea id="supportPurpose" rows="2" minlength="10" maxlength="500" required placeholder="اشرح المشكلة التي تريد من فريق الدعم مساعدتك فيها"></textarea></label>
+<label>مدة الإذن<select id="supportHours"><option value="1">ساعة واحدة</option><option value="4">4 ساعات</option><option value="24">24 ساعة</option></select></label>
+<button id="supportGrantBtn">منح إذن مؤقت</button>
+</form>
+<div id="supportGrantNotice" class="notice" role="status"></div>
+<div id="supportGrantList" class="muted">لا توجد أذونات سابقة.</div>
+</div>
 <div class="grid">
 <div class="panel"><h2>إضافة حجز</h2><form id="bookingForm"><label>اسم العميل<input id="bookingName" required maxlength="120"></label><label>رقم التواصل<input id="bookingContact" maxlength="80"></label><div class="grid"><label>بداية الحجز<input id="bookingStart" type="datetime-local" required></label><label>نهاية الحجز<input id="bookingEnd" type="datetime-local" required></label></div><button>حفظ الحجز</button></form></div>
 <div class="panel"><h2>حالة مساحة العمل</h2><div class="card"><strong>إدارة المؤسسة</strong><p>بيانات المؤسسة وأعضاءها معزولة عن المؤسسات الأخرى عبر صلاحيات قاعدة البيانات.</p></div><div class="card"><strong>القنوات الخارجية</strong><p>واتساب والمكالمات والبريد لن تظهر كمتصلة حتى يتم ربط الحسابات ومفاتيح المزودين واختبارها.</p></div><div class="card"><strong>قاعدة المعرفة</strong><p>سيتم تفعيل حفظ ملفات ومعلومات الشركة بعد إكمال طبقة التشفير؛ لا تضع بيانات سرية هنا حالياً.</p></div></div>
@@ -45,5 +56,5 @@ button.secondary,.button.secondary{background:#eef1f6;color:#344054}button:disab
 <form id="aiForm"><label>رسالتك<textarea id="aiInput" rows="3" maxlength="4000" required placeholder="كيف أستطيع مساعدتك في عملك؟"></textarea></label><button id="aiSend">إرسال</button><button id="aiStop" class="secondary hidden" type="button">إيقاف</button></form><div id="aiNotice" class="notice" role="status"></div></div>
 </section>
 </div>
-<script src="./workspace.js?v=2026120614"></script>
+<script src="./workspace.js?v=2026120615"></script>
 </body></html>
