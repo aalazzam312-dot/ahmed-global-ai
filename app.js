@@ -211,6 +211,8 @@ async function sendAiChatMessage(){
    throw new Error(payload.error||"تعذر الاتصال بالبوابة الآمنة ("+response.status+").");
   }
   aiConversationId=response.headers.get("X-Conversation-Id")||aiConversationId;
+  const qUsed=response.headers.get("X-AI-Quota-Used"),qLimit=response.headers.get("X-AI-Quota-Limit");
+  const quotaText=qLimit&&qLimit!=="unlimited"?" — استهلاك الباقة: "+Number(qUsed||0).toLocaleString()+" / "+Number(qLimit).toLocaleString()+" رمز":"";
   if(!response.body)throw new Error("المتصفح لا يدعم استقبال الرد التدريجي.");
   const reader=response.body.getReader(),decoder=new TextDecoder();let buffer="";
   while(true){
@@ -227,7 +229,7 @@ async function sendAiChatMessage(){
   }
   if(!answer.trim())throw new Error("انتهى الاتصال دون وصول نص الرد.");
   aiChatHistory.push({role:"assistant",content:answer});
-  status.textContent="اكتمل الرد من النموذج الذكي.";
+  status.textContent="اكتمل الرد من النموذج الذكي."+quotaText;
  }catch(err){
   if(err.name==="AbortError"){status.textContent="تم إيقاف التوليد.";if(!answer)assistantNode.remove();}
   else{const message=err.message||"حدث خطأ غير متوقع.";if(!answer)assistantNode.remove();addAiChatMessage("system","تعذر إكمال الطلب: "+message);status.textContent=message;}
@@ -300,6 +302,33 @@ $("loadAiAdminSettings")?.addEventListener("click",async()=>{
   }
   status.textContent="تم تحميل إعدادات الأنظمة والباقات.";
  }catch(e){status.textContent="تعذر تحميل الإعدادات: "+(e.message||"خطأ غير معروف");}
+});
+$("loadAiConversations")?.addEventListener("click",async()=>{
+ const box=$("aiConversationHistory");box.replaceChildren();
+ if(!currentUser){$("aiChatStatus").textContent="سجّل الدخول أولاً.";return;}
+ $("aiChatStatus").textContent="جارٍ تحميل المحادثات السابقة...";
+ try{
+  const {data:conversations,error}=await db.from("ai_conversations").select("id,title,system_id,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(30);
+  if(error)throw error;
+  for(const conversation of conversations||[]){
+   const btn=document.createElement("button");btn.type="button";btn.className="secondary mini";btn.textContent=conversation.title+" — "+new Date(conversation.created_at).toLocaleDateString();
+   btn.addEventListener("click",async()=>{
+    try{
+     const [{data:messages,error:me},{data:system,error:se}]=await Promise.all([
+      db.from("ai_messages").select("role,content").eq("conversation_id",conversation.id).order("created_at",{ascending:true}),
+      db.from("ai_systems").select("name_key").eq("id",conversation.system_id).maybeSingle()
+     ]);
+     if(me)throw me;if(se)throw se;
+     aiConversationId=conversation.id;activeAiFeature=system?.name_key||"assistant";
+     aiChatHistory.length=0;aiChatHistory.push(...(messages||[]));
+     const chat=$("aiChatMessages");chat.replaceChildren();for(const m of messages||[])addAiChatMessage(m.role,m.content);
+     $("aiChatStatus").textContent="تم فتح المحادثة السابقة.";
+    }catch(e){$("aiChatStatus").textContent="تعذر فتح المحادثة: "+(e.message||"خطأ");}
+   });
+   box.append(btn);
+  }
+  $("aiChatStatus").textContent=(conversations||[]).length?"تم تحميل المحادثات السابقة. اختر محادثة لفتحها.":"لا توجد محادثات محفوظة بعد.";
+ }catch(e){$("aiChatStatus").textContent="تعذر تحميل المحادثات: "+(e.message||"خطأ");}
 });
 $("sendAiMessage").addEventListener("click",sendAiChatMessage);\n$("stopAiMessage")?.addEventListener("click",stopAiGeneration);
 $("aiChatInput").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendAiChatMessage();}});
