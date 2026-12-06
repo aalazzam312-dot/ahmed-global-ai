@@ -115,7 +115,7 @@ async function sendSignupOtp(){
  const password=$("signupPassword").value;
  const phone=$("signupPhone").value.trim();
  if(!email)throw new Error("أدخل البريد الإلكتروني أولاً.");
- if(!/^\\+[1-9]\\d{7,14}$/.test(phone))throw new Error("أدخل رقم هاتف بصيغة دولية صحيحة، مثل +9627XXXXXXXX.");
+ if(!/^\+[1-9]\d{7,14}$/.test(phone))throw new Error("أدخل رقم هاتف بصيغة دولية صحيحة، مثل +9627XXXXXXXX.");
  if(password.length<50)throw new Error("كلمة المرور يجب أن تكون 50 حرفاً على الأقل. عدد الأحرف المدخل: "+password.length);
  pendingSignupPassword=password;
  pendingSignupPhone=phone;
@@ -169,7 +169,7 @@ $("resendPhoneOtpBtn").onclick=async()=>{
 };
 $("phoneOtpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyPhoneOtpBtn");b.disabled=true;try{
  const token=$("phoneOtp").value.trim();
- if(!/^\\d{6}$/.test(token))throw new Error("أدخل رمز SMS صحيحاً من 6 أرقام.");
+ if(!/^\d{6}$/.test(token))throw new Error("أدخل رمز SMS صحيحاً من 6 أرقام.");
  const {error}=await db.auth.verifyOtp({phone:pendingSignupPhone,token,type:"phone_change"});
  if(error)throw error;
  pendingSignupPassword="";pendingSignupPhone="";
