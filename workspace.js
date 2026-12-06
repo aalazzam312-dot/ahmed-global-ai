@@ -24,7 +24,7 @@ async function loadWorkspace(){
   return;
  }
  if(user.email_confirmed_at&&!user.phone_confirmed_at){
-  pendingSignupPhone=sessionStorage.getItem(pendingPhoneStorageKey)||user.phone||"";
+  pendingSignupPhone=sessionStorage.getItem(pendingPhoneStorageKey)||user.user_metadata?.phone_number||user.phone||"";
   if(pendingSignupPhone){
    show("auth");show("setup",false);show("workspace",false);show("logout");
    $("signupForm").classList.add("hidden");$("otpForm").classList.add("hidden");$("phoneOtpForm").classList.remove("hidden");
@@ -160,7 +160,7 @@ $("backToSignupBtn").onclick=()=>{$("otpForm").classList.add("hidden");$("signup
 $("otpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyOtpBtn");b.disabled=true;try{
  const token=$("signupOtp").value.trim();
  const chosenPassword=pendingSignupPassword;
- if(chosenPassword.length<50)throw new Error("كلمة المرور يجب أن تكون 50 حرفاً على الأقل. عدد الأحرف المحفوظ: "+chosenPassword.length);
+ if(pendingOtpType==="signup"&&chosenPassword.length<50)throw new Error("كلمة المرور يجب أن تكون 50 حرفاً على الأقل. عدد الأحرف المحفوظ: "+chosenPassword.length);
  if(!/^\d{6}$/.test(token))throw new Error("أدخل رمزاً صحيحاً مكوّناً من 6 أرقام.");
  const {data,error}=await db.auth.verifyOtp({email:pendingSignupEmail,token,type:pendingOtpType});
  if(error)throw error;
