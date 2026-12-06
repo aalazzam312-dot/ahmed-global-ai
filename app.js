@@ -62,8 +62,50 @@ $("recoveryForm").onsubmit=async e=>{e.preventDefault();const password=$("newPas
 function setMode(next){mode=next;$("loginTab").classList.toggle("active",mode==="login");$("signupTab").classList.toggle("active",mode==="signup");$("fullNameWrap").classList.toggle("hidden",mode!=="signup");$("authSubmit").textContent=dict[lang][mode];$("authPassword").autocomplete=mode==="login"?"current-password":"new-password";say("");}
 $("loginTab").onclick=()=>setMode("login");$("signupTab").onclick=()=>{location.href="./workspace.html";};
 $("authForm").onsubmit=async e=>{e.preventDefault();$("authSubmit").disabled=true;say("");try{const email=$("authEmail").value.trim(),password=$("authPassword").value;if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error("اكتب البريد الإلكتروني الصحيح.");const result=await db.auth.signInWithPassword({email,password});if(result.error)throw result.error;await loadSession(result.data.session); }catch(err){say(err.message||"حدث خطأ، حاول مرة أخرى.",true);}finally{$("authSubmit").disabled=false;}};
-async function loadSession(session){currentUser=session?.user||null;if(!currentUser){showAuth();return;}if(currentUser.id!==OWNER_UID||currentUser.email?.toLowerCase()!==OWNER_EMAIL){await db.auth.signOut();currentUser=null;showAuth();say("هذا الدخول مخصص لمالك المنصة فقط.",true);return;}const {data:profile,error}=await db.from("profiles").select("full_name,role").eq("id",currentUser.id).maybeSingle();if(error)throw error;if(!profile||profile.role!=="admin"){await db.auth.signOut();currentUser=null;showAuth();say("حساب المالك غير مخوّل بلوحة الإدارة.",true);return;}showDashboard(profile);}
-function showAuth(){$("adminPhonePanel").classList.add("hidden");$("authView").classList.remove("hidden");$("authForm").classList.remove("hidden");$("emailOtpForm").classList.add("hidden");$("ownerOtpEntry").classList.add("hidden");$("recoveryForm").classList.add("hidden");$("forgotPasswordBtn").classList.remove("hidden");$("emailOtpToggle").classList.remove("hidden");$("waitingView").classList.add("hidden");$("dashboard").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("accountSettingsBtn").classList.add("hidden");}
+function ownerGate(){
+ let gate=$("ownerTwoStepGate");
+ if(!gate){
+  gate=document.createElement("section");gate.id="ownerTwoStepGate";gate.style.cssText="max-width:560px;margin:8vh auto;padding:28px;background:var(--panel,#fff);border:1px solid var(--border,#ddd);border-radius:18px;box-shadow:0 12px 40px #0001";
+  gate.innerHTML='<h2>التحقق بخطوتين للمدير</h2><p>لن تُفتح لوحة الإدارة قبل تأكيد ملكية رقم الهاتف لهذه الجلسة.</p><label style="display:block;margin:14px 0">رقم الهاتف عند أول توثيق (بالصيغة الدولية، مثال +9627XXXXXXXX)<input id="ownerGatePhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+9627XXXXXXXX" style="display:block;width:100%;padding:12px;margin-top:6px"></label><label style="display:block;margin:14px 0">طريقة استلام الرمز<select id="ownerGateChannel" style="display:block;width:100%;padding:12px;margin-top:6px"><option value="sms">SMS</option><option value="whatsapp">WhatsApp</option></select></label><button id="ownerGateSend" class="primary" type="button">إرسال رمز التحقق</button><div id="ownerGateCodeBox" class="hidden"><label style="display:block;margin:14px 0">رمز التحقق<input id="ownerGateCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" style="display:block;width:100%;padding:12px;margin-top:6px"></label><button id="ownerGateVerify" class="primary" type="button">تأكيد الرمز وفتح لوحة الإدارة</button></div><p id="ownerGateMessage" role="status" aria-live="polite"></p><button id="ownerGateLogout" class="secondary" type="button">تسجيل الخروج</button>';
+  $("dashboard").parentNode.insertBefore(gate,$("dashboard"));
+  $("ownerGateLogout").onclick=signOut;
+  $("ownerGateSend").onclick=async()=>{
+   const b=$("ownerGateSend");if(b.disabled)return;b.disabled=true;$("ownerGateMessage").textContent="جارٍ طلب رمز التحقق...";
+   try{
+    const {data:{session}}=await db.auth.getSession();if(!session)throw new Error("انتهت الجلسة. سجّل الدخول مجدداً.");
+    const phone=$("ownerGatePhone").value.trim();
+    const response=await fetch(SUPABASE_URL+"/functions/v1/send-phone-code",{method:"POST",headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({phone,channel:$("ownerGateChannel").value})});
+    const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"تعذر إرسال رمز التحقق.");
+    $("ownerGateCodeBox").classList.remove("hidden");$("ownerGateMessage").textContent="تم إرسال الرمز. أدخل الرمز المكوّن من 6 أرقام.";
+   }catch(err){$("ownerGateMessage").textContent=err.message||"تعذر إرسال الرمز.";}finally{b.disabled=false;}
+  };
+  $("ownerGateVerify").onclick=async()=>{
+   const b=$("ownerGateVerify"),code=$("ownerGateCode").value.trim();if(!/^\d{6}$/.test(code)){$("ownerGateMessage").textContent="أدخل رمزاً صحيحاً من 6 أرقام.";return;}b.disabled=true;
+   try{
+    const {data:{session}}=await db.auth.getSession();if(!session)throw new Error("انتهت الجلسة. سجّل الدخول مجدداً.");
+    const response=await fetch(SUPABASE_URL+"/functions/v1/check-phone-code",{method:"POST",headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({phone:$("ownerGatePhone").value.trim(),code})});
+    const result=await response.json().catch(()=>({}));if(!response.ok||!result.verified)throw new Error(result.error||"تعذر تأكيد الرمز.");
+    $("ownerGateMessage").textContent="تم التحقق بنجاح. جارٍ فتح لوحة الإدارة...";
+    await loadSession(session);
+   }catch(err){$("ownerGateMessage").textContent=err.message||"رمز غير صحيح أو منتهي.";}finally{b.disabled=false;}
+  };
+ }
+ $("authView").classList.add("hidden");$("dashboard").classList.add("hidden");$("ownerTwoStepGate").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("accountSettingsBtn").classList.add("hidden");
+}
+async function loadSession(session){
+ currentUser=session?.user||null;if(!currentUser){showAuth();return;}
+ if(currentUser.id!==OWNER_UID||currentUser.email?.toLowerCase()!==OWNER_EMAIL){await db.auth.signOut();currentUser=null;showAuth();say("هذا الدخول مخصص لمالك المنصة فقط.",true);return;}
+ const {data:profile,error}=await db.from("profiles").select("full_name,role").eq("id",currentUser.id).maybeSingle();if(error)throw error;
+ if(!profile||profile.role!=="admin"){await db.auth.signOut();currentUser=null;showAuth();say("حساب المالك غير مخوّل بلوحة الإدارة.",true);return;}
+ const {data:{session:activeSession}}=await db.auth.getSession();
+ const payload=activeSession?.access_token?.split(".")[1];let sessionId=null;
+ try{sessionId=JSON.parse(atob(payload.replace(/-/g,"+").replace(/_/g,"/"))).session_id||null;}catch(_){}
+ let verified=false;
+ if(sessionId){const {data:row,error:verifyError}=await db.from("verified_sessions").select("session_id").eq("user_id",currentUser.id).eq("session_id",sessionId).gt("expires_at",new Date().toISOString()).maybeSingle();verified=!verifyError&&!!row;}
+ if(!verified){ownerGate();return;}
+ $("ownerTwoStepGate")?.classList.add("hidden");await showDashboard(profile);
+}
+function showAuth(){$("ownerTwoStepGate")?.classList.add("hidden");$("adminPhonePanel").classList.add("hidden");$("authView").classList.remove("hidden");$("authForm").classList.remove("hidden");$("emailOtpForm").classList.add("hidden");$("ownerOtpEntry").classList.add("hidden");$("recoveryForm").classList.add("hidden");$("forgotPasswordBtn").classList.remove("hidden");$("emailOtpToggle").classList.remove("hidden");$("waitingView").classList.add("hidden");$("dashboard").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("accountSettingsBtn").classList.add("hidden");}
 function showWaiting(){$("adminPhonePanel").classList.add("hidden");$("authView").classList.add("hidden");$("waitingView").classList.remove("hidden");$("dashboard").classList.add("hidden");$("logoutBtn").classList.remove("hidden");$("accountSettingsBtn").classList.add("hidden");}
 async function showDashboard(profile){$("authView").classList.add("hidden");$("waitingView").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("accountSettingsBtn").classList.remove("hidden");$("userLabel").textContent=profile.full_name||currentUser.phone||"مدير المنصة";$("adminPhonePanel").classList.remove("hidden");await refreshData();}
 async function signOut(){await db.auth.signOut();currentUser=null;showAuth();}
