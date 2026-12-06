@@ -17,10 +17,10 @@ Deno.serve(async(req)=>{
  let body:any;try{body=await req.json()}catch{return out(400,{error:"Invalid request"})}
  const phone=String(body.phone||user.user_metadata?.phone_number||"").trim(),code=String(body.code||"").trim();
  if(!/^\+[1-9]\d{7,14}$/.test(phone)||!/^\d{6}$/.test(code))return out(400,{error:"Invalid phone or code"});
- const admin=createClient(url,service),ip=(req.headers.get("x-forwarded-for")||"").split(",")[0].trim()||null;
+ const admin=createClient(url,service);const {data:profile}=await admin.from("profiles").select("phone,phone_verified").eq("id",user.id).maybeSingle();if(profile?.phone_verified&&profile.phone&&phone!==profile.phone)return out(400,{error:"تعذر التحقق من بيانات الهاتف المسجلة."});const targetPhone=profile?.phone_verified&&profile.phone?profile.phone:phone;const ip=(req.headers.get("x-forwarded-for")||"").split(",")[0].trim()||null;
  const {data:t}=await admin.from("phone_otp_throttle").select("*").eq("user_id",user.id).maybeSingle();
  if(t?.locked_until&&new Date(t.locked_until).getTime()>Date.now())return out(429,{error:"تم إيقاف المحاولات مؤقتاً لمدة 30 دقيقة."});
- const resp=await fetch("https://verify.twilio.com/v2/Services/"+verify+"/VerificationCheck",{method:"POST",headers:{Authorization:"Basic "+btoa(sid+":"+secret),"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({To:phone,Code:code})});
+ const resp=await fetch("https://verify.twilio.com/v2/Services/"+verify+"/VerificationCheck",{method:"POST",headers:{Authorization:"Basic "+btoa(sid+":"+secret),"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({To:targetPhone,Code:code})});
  const result=await resp.json(),ok=resp.ok&&result.status==="approved";
  await admin.from("auth_audit_events").insert({user_id:user.id,event:"phone_code_check",success:ok,ip,user_agent:req.headers.get("user-agent")});
  if(!ok){
@@ -32,6 +32,6 @@ Deno.serve(async(req)=>{
  const {error:saveError}=await admin.from("verified_sessions").upsert({user_id:user.id,session_id:sessionId,verified_at:new Date().toISOString(),expires_at:expires},{onConflict:"user_id,session_id"});
  if(saveError)return out(500,{error:"Could not activate verified session"});
  await admin.from("phone_otp_throttle").upsert({user_id:user.id,window_started_at:new Date().toISOString(),sends:0,failed_checks:0,locked_until:null,last_sent_at:null,ip,ip_window_started_at:new Date().toISOString(),ip_sends:0});
- await admin.from("profiles").upsert({id:user.id,phone,phone_verified:true,phone_verified_at:new Date().toISOString()},{onConflict:"id"});
+ await admin.from("profiles").upsert({id:user.id,phone:targetPhone,phone_verified:true,phone_verified_at:new Date().toISOString()},{onConflict:"id"});
  return out(200,{ok:true,verified:true,expires_at:expires});
 });
