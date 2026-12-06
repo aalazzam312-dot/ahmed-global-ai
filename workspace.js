@@ -118,7 +118,7 @@ async function loadBookings(){
  if(error)throw error;
  $("bookingList").innerHTML=data.length?data.map(b=>'<div class="booking"><strong>'+esc(b.customer_name)+'</strong><div class="muted">'+esc(b.contact||"بدون رقم")+' · '+new Date(b.starts_at).toLocaleString()+' — '+new Date(b.ends_at).toLocaleString()+'</div><small>'+esc(b.status)+'</small></div>').join(""):"لا توجد حجوزات بعد.";
 }
-$("loginForm").onsubmit=async e=>{e.preventDefault();const b=$("loginBtn");b.disabled=true;try{pendingSignupEmail=$("loginEmail").value.trim().toLowerCase();pendingSignupPhone=$("loginPhone").value.trim();if(!/^\\+[1-9]\\d{7,14}$/.test(pendingSignupPhone))throw new Error("أدخل رقم الهاتف بصيغة دولية صحيحة.");pendingOtpType="email";sessionStorage.setItem(pendingTypeStorageKey,"email");const {error}=await db.auth.signInWithOtp({email:pendingSignupEmail,options:{shouldCreateUser:false}});if(error)throw error;sessionStorage.setItem(pendingEmailStorageKey,pendingSignupEmail);sessionStorage.setItem(pendingPhoneStorageKey,pendingSignupPhone);$("loginForm").classList.add("hidden");$("signupForm").classList.add("hidden");$("otpForm").classList.remove("hidden");msg("authNotice","أرسلنا رمز الدخول إلى بريدك الإلكتروني. أدخله للانتقال إلى التحقق الثاني.");startSignupOtpCooldown();}catch(err){msg("authNotice","تعذر إتمام الطلب. تحقق من البيانات أو حاول لاحقاً.",true);}finally{b.disabled=false;}};
+$("loginForm").onsubmit=async e=>{e.preventDefault();const b=$("loginBtn");b.disabled=true;try{pendingSignupEmail=$("loginEmail").value.trim().toLowerCase();pendingSignupPhone=$("loginPhone").value.trim();if(!/^\+[1-9]\d{7,14}$/.test(pendingSignupPhone))throw new Error("أدخل رقم الهاتف بصيغة دولية صحيحة.");pendingOtpType="email";sessionStorage.setItem(pendingTypeStorageKey,"email");const {error}=await db.auth.signInWithOtp({email:pendingSignupEmail,options:{shouldCreateUser:false}});if(error)throw error;sessionStorage.setItem(pendingEmailStorageKey,pendingSignupEmail);sessionStorage.setItem(pendingPhoneStorageKey,pendingSignupPhone);$("loginForm").classList.add("hidden");$("signupForm").classList.add("hidden");$("otpForm").classList.remove("hidden");msg("authNotice","أرسلنا رمز الدخول إلى بريدك الإلكتروني. أدخله للانتقال إلى التحقق الثاني.");startSignupOtpCooldown();}catch(err){msg("authNotice","تعذر إتمام الطلب. تحقق من البيانات أو حاول لاحقاً.",true);}finally{b.disabled=false;}};
 let pendingSignupEmail="";
 let pendingOtpType="signup";
 let pendingPhoneChannel="sms";
@@ -134,13 +134,13 @@ function setupOtpGroup(id){
  const sync=()=>hidden.value=cells.map(x=>x.value).join("");
  cells.forEach((cell,index)=>{
   cell.addEventListener("input",()=>{
-   const digits=cell.value.replace(/\\D/g,"");
+   const digits=cell.value.replace(/\D/g,"");
    if(digits.length>1){digits.slice(0,6-index).split("").forEach((d,k)=>{if(cells[index+k])cells[index+k].value=d;});}
    else cell.value=digits.slice(-1);
    sync();if(cell.value&&cells[index+1])cells[index+1].focus();
   });
   cell.addEventListener("keydown",e=>{if(e.key==="Backspace"&&!cell.value&&cells[index-1])cells[index-1].focus();});
-  cell.addEventListener("paste",e=>{const raw=(e.clipboardData||window.clipboardData).getData("text").replace(/\\D/g,"").slice(0,6);if(raw){e.preventDefault();raw.split("").forEach((d,k)=>{if(cells[k])cells[k].value=d;});sync();cells[Math.min(raw.length,5)].focus();}});
+  cell.addEventListener("paste",e=>{const raw=(e.clipboardData||window.clipboardData).getData("text").replace(/\D/g,"").slice(0,6);if(raw){e.preventDefault();raw.split("").forEach((d,k)=>{if(cells[k])cells[k].value=d;});sync();cells[Math.min(raw.length,5)].focus();}});
  });
 }
 setupOtpGroup("signupOtp");setupOtpGroup("phoneOtp");
