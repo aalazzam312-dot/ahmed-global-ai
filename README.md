@@ -6,7 +6,8 @@
 - الواجهة: GitHub Pages من الفرع `main` والمجلد الجذري.
 - قاعدة البيانات والمصادقة: Supabase.
 - بوابة الذكاء الاصطناعي: Supabase Edge Function باسم `ai-gateway`.
-- واجهة المنصة: `index.html`, `app.js`, `styles.css`.
+- لوحة المالك: `index.html`, `app.js`, `styles.css`.
+- مساحة العميل وتسجيل المؤسسة وإدارة الحجوزات ومحادثة AI: `workspace.html`, `workspace.js`.
 - صفحة طلب الاشتراك: `subscribe.html`.
 
 ## البنية الحالية وما تم تجهيزه
