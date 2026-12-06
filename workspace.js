@@ -139,7 +139,7 @@ async function loadBookings(){
  if(error)throw error;
  $("bookingList").innerHTML=data.length?data.map(b=>'<div class="booking"><strong>'+esc(b.customer_name)+'</strong><div class="muted">'+esc(b.contact||"بدون رقم")+' · '+new Date(b.starts_at).toLocaleString()+' — '+new Date(b.ends_at).toLocaleString()+'</div><small>'+esc(b.status)+'</small></div>').join(""):"لا توجد حجوزات بعد.";
 }
-$("loginForm").onsubmit=async e=>{e.preventDefault();const b=$("loginBtn");b.disabled=true;try{pendingSignupEmail=$("loginEmail").value.trim().toLowerCase();pendingSignupPhone=$("loginPhone").value.trim();if(!/^\+[1-9]\d{7,14}$/.test(pendingSignupPhone))throw new Error("أدخل رقم الهاتف بصيغة دولية صحيحة.");pendingOtpType="email";sessionStorage.setItem(pendingTypeStorageKey,"email");const {error}=await db.auth.signInWithOtp({email:pendingSignupEmail,options:{shouldCreateUser:false}});if(error)throw error;sessionStorage.setItem(pendingEmailStorageKey,pendingSignupEmail);sessionStorage.setItem(pendingPhoneStorageKey,pendingSignupPhone);$("loginForm").classList.add("hidden");$("signupForm").classList.add("hidden");$("otpForm").classList.remove("hidden");msg("authNotice","أرسلنا رمز الدخول إلى بريدك الإلكتروني. أدخله للانتقال إلى التحقق الثاني.");startSignupOtpCooldown();}catch(err){msg("authNotice","تعذر إتمام الطلب. تحقق من البيانات أو حاول لاحقاً.",true);}finally{b.disabled=false;}};
+$("loginForm").onsubmit=async e=>{e.preventDefault();const b=$("loginBtn");b.disabled=true;try{pendingSignupEmail=$("loginEmail").value.trim().toLowerCase();pendingSignupPhone=internationalPhone("loginCountryCode","loginPhone");pendingOtpType="email";sessionStorage.setItem(pendingTypeStorageKey,"email");const {error}=await db.auth.signInWithOtp({email:pendingSignupEmail,options:{shouldCreateUser:false}});if(error)throw error;sessionStorage.setItem(pendingEmailStorageKey,pendingSignupEmail);sessionStorage.setItem(pendingPhoneStorageKey,pendingSignupPhone);$("loginForm").classList.add("hidden");$("signupForm").classList.add("hidden");$("otpForm").classList.remove("hidden");msg("authNotice","أرسلنا رمز الدخول إلى بريدك الإلكتروني. أدخله للانتقال إلى التحقق الثاني.");startSignupOtpCooldown();}catch(err){msg("authNotice",err.message||"تعذر إتمام الطلب. تحقق من البيانات أو حاول لاحقاً.",true);}finally{b.disabled=false;}};
 let pendingSignupEmail="";
 let pendingOtpType="signup";
 let pendingPhoneChannel="sms";
@@ -177,13 +177,11 @@ function startSignupOtpCooldown(seconds=60){
 async function sendSignupOtp(){
  const email=$("signupEmail").value.trim().toLowerCase();
  const password=$("signupPassword").value;
- let phone;\n try{phone=internationalPhone("signupCountryCode","signupPhone");}catch(err){throw err;}
+ const phone=internationalPhone("signupCountryCode","signupPhone");
  if(!email)throw new Error("أدخل البريد الإلكتروني أولاً.");
- if(!/^\+[1-9]\d{7,14}$/.test(phone))throw new Error("أدخل رقم هاتف بصيغة دولية صحيحة، مثل +9627XXXXXXXX.");
  if(password.length<50)throw new Error("كلمة المرور يجب أن تكون 50 حرفاً على الأقل. عدد الأحرف المدخل: "+password.length);
  pendingSignupPassword=password;
  pendingSignupPhone=phone;
- 
  const {data,error}=await db.auth.signUp({email,password,options:{data:signupMetadata()}});
  if(error)throw error;
  if(data?.session)throw new Error("تأكيد البريد غير مفعّل في إعدادات المشروع؛ لا يمكن إكمال تسجيل OTP بأمان قبل تفعيل تأكيد البريد.");
