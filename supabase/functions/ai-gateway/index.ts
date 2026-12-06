@@ -23,6 +23,7 @@ const arabicErrors: Record<string,string> = {
   monthly_request_limit_reached:"وصلت إلى الحد الشهري لعدد طلبات باقتك.",
   monthly_token_limit_reached:"وصلت إلى الحد الشهري لاستهلاك الذكاء الاصطناعي في باقتك.",
   admin_required:"هذه العملية مخصصة لمالك المنصة.",
+  organization_access_denied:"لا تملك صلاحية الوصول إلى مساحة العمل هذه.",
   ai_system_not_in_plan:"هذا النظام غير مشمول في باقتك الحالية."
 };
 const json = (body: unknown, status=200) => new Response(JSON.stringify(body), {
@@ -79,17 +80,30 @@ Deno.serve(async (req:Request) => {
     const apiKey=Deno.env.get("AI_API_KEY");
     if(!apiKey) return json({code:"AI_PROVIDER_NOT_CONFIGURED",error:"مفتاح المزوّد غير موجود في Supabase Secrets باسم AI_API_KEY."},503);
     const model=Deno.env.get("AI_MODEL")||"gemini-2.5-flash";
+    const orgId=!isAdmin&&typeof body.org_id==="string"?body.org_id:null;
     let quota:any={unlimited:true};
     if(!isAdmin){
-      const {data,error}=await sb.rpc("reserve_ai_system_request",{p_model:model,p_feature:systemKey,p_reserved_tokens:5000,p_system_id:system.id});
-      if(error){
-        const msg=String(error.message||"");
-        const match=Object.keys(arabicErrors).find(k=>msg.includes(k));
-        return json({code:match||"SUBSCRIPTION_REQUIRED",error:match?arabicErrors[match]:"تعذر التحقق من اشتراكك وحدود الاستخدام."},match?429:403);
+      if(orgId){
+        const {data:membership,error:memberErr}=await sb.from("members").select("org_id").eq("org_id",orgId).eq("user_id",user.id).maybeSingle();
+        if(memberErr||!membership) return json({code:"ORGANIZATION_ACCESS_DENIED",error:arabicErrors.organization_access_denied},403);
+        const {data,error}=await sb.rpc("reserve_org_ai_request",{p_org_id:orgId,p_model:model,p_feature:systemKey,p_reserved_tokens:5000,p_system_id:system.id});
+        if(error){
+          const msg=String(error.message||"");
+          const match=Object.keys(arabicErrors).find(k=>msg.includes(k));
+          return json({code:match||"SUBSCRIPTION_REQUIRED",error:match?arabicErrors[match]:"تعذر التحقق من اشتراك مساحة العمل وحدود الاستخدام."},match?429:403);
+        }
+        quota=data||{};
+      }else{
+        const {data,error}=await sb.rpc("reserve_ai_system_request",{p_model:model,p_feature:systemKey,p_reserved_tokens:5000,p_system_id:system.id});
+        if(error){
+          const msg=String(error.message||"");
+          const match=Object.keys(arabicErrors).find(k=>msg.includes(k));
+          return json({code:match||"SUBSCRIPTION_REQUIRED",error:match?arabicErrors[match]:"تعذر التحقق من اشتراكك وحدود الاستخدام."},match?429:403);
+        }
+        quota=data||{};
+        const {data:customer}=await sb.from("customers").select("id").eq("auth_user_id",user.id).maybeSingle();
+        if(!customer) return json({code:"CUSTOMER_NOT_LINKED",error:arabicErrors.customer_profile_not_linked},403);
       }
-      quota=data||{};
-      const {data:customer}=await sb.from("customers").select("id").eq("auth_user_id",user.id).maybeSingle();
-      if(!customer) return json({code:"CUSTOMER_NOT_LINKED",error:arabicErrors.customer_profile_not_linked},403);
     } else {
       const {data:ownerUsage,error}=await sb.rpc("create_owner_ai_usage",{p_model:model,p_feature:systemKey,p_system_id:system.id});
       if(error) return json({error:"تعذر إنشاء سجل الاستخدام."},500);
@@ -101,12 +115,14 @@ Deno.serve(async (req:Request) => {
 
     let conversationId=typeof body.conversation_id==="string"?body.conversation_id:null;
     if(conversationId){
-      const {data:conv}=await sb.from("ai_conversations").select("id,system_id").eq("id",conversationId).eq("user_id",user.id).maybeSingle();
+      let convQuery=sb.from("ai_conversations").select("id,system_id").eq("id",conversationId).eq("user_id",user.id);
+      if(orgId) convQuery=convQuery.eq("org_id",orgId);
+      const {data:conv}=await convQuery.maybeSingle();
       if(!conv) return json({error:"المحادثة غير موجودة أو لا تملك صلاحية الوصول إليها."},404);
       if(conv.system_id!==system.id) return json({error:"ابدأ محادثة جديدة عند الانتقال إلى نظام ذكاء اصطناعي آخر."},409);
     } else {
       const title=clean[clean.length-1].content.slice(0,80)||"محادثة جديدة";
-      const {data:conv,error}=await sb.from("ai_conversations").insert({user_id:user.id,system_id:system.id,title}).select("id").single();
+      const {data:conv,error}=await sb.from("ai_conversations").insert({user_id:user.id,system_id:system.id,org_id:orgId,title}).select("id").single();
       if(error) return json({error:"تعذر إنشاء المحادثة."},500);
       conversationId=conv.id;
     }
@@ -186,10 +202,10 @@ Deno.serve(async (req:Request) => {
     });
     const decoder=new TextDecoder();
     return new Response(stream,{status:200,headers:{...cors,"Content-Type":"text/event-stream; charset=utf-8","Cache-Control":"no-cache, no-transform","Connection":"keep-alive","X-Accel-Buffering":"no","X-Conversation-Id":conversationId||"",
-      "X-AI-Quota-Used":String(quota.used_tokens??0),
-      "X-AI-Quota-Limit":String(quota.monthly_token_limit??"unlimited"),
-      "X-AI-Request-Used":String(quota.used_requests??0),
-      "X-AI-Request-Limit":String(quota.monthly_request_limit??"unlimited")}});
+      "X-AI-Quota-Used":String(quota.used_tokens??quota.tokens_reserved??0),
+      "X-AI-Quota-Limit":String(quota.monthly_token_limit??quota.token_limit??"unlimited"),
+      "X-AI-Request-Used":String(quota.used_requests??quota.requests_used??0),
+      "X-AI-Request-Limit":String(quota.monthly_request_limit??quota.request_limit??"unlimited")}});
   }catch(e){
     console.error("ai-gateway",e instanceof Error?e.message:"unknown");
     return json({code:"INTERNAL_ERROR",error:"حدث خطأ داخلي أثناء تشغيل الذكاء الاصطناعي."},500);
