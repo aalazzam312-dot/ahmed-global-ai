@@ -18,11 +18,16 @@ async function loadWorkspace(){
  const {data:{user},error}=await db.auth.getUser();if(error)throw error;currentUser=user;
  if(!user){displayAuth();return;}
  const {data:isOwner,error:ownerErr}=await db.rpc("is_admin");
- if(!ownerErr&&isOwner){location.href="./index.html";return;}
+ if(!ownerErr&&isOwner){
+  show("auth");show("setup",false);show("workspace",false);show("logout");
+  msg("authNotice","أنت داخل بحساب مالك المنصة. مساحة العملاء مخصصة لحساب شركة منفصل. سجّل الخروج من الزر بالأعلى، ثم أنشئ حساب العميل ببريد مختلف.");
+  return;
+ }
  show("auth",false);show("logout",true);
  const {data:members,error:memberErr}=await db.from("members").select("org_id,role").eq("user_id",user.id);
  if(memberErr)throw memberErr;
- currentMemberships=members||[];\n const ids=currentMemberships.map(m=>m.org_id);
+ currentMemberships=members||[];
+ const ids=currentMemberships.map(m=>m.org_id);
  const {data:owned,error:ownedErr}=await db.from("organizations").select("*").eq("owner_user_id",user.id);
  if(ownedErr)throw ownedErr;
  const combined=[...(owned||[])];
@@ -108,7 +113,7 @@ $("bookingForm").onsubmit=async e=>{e.preventDefault();if(!activeOrg)return;try{
  }catch(err){msg("workspaceNotice",err.code==="23P01"?"يوجد حجز آخر يتعارض مع هذا الوقت في مساحة العمل. اختر وقتاً مختلفاً.":(err.message||"تعذر حفظ الحجز."),true);}};
 $("refreshBookings").onclick=()=>loadBookings().catch(e=>msg("workspaceNotice",e.message,true));
 $("logout").onclick=async()=>{await db.auth.signOut();currentUser=null;displayAuth();};
-db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"||!session){currentUser=null;displayAuth();}});
+db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){currentUser=null;displayAuth();}});
 db.auth.getSession().then(({data,error})=>{if(error)throw error;if(data.session)return loadWorkspace();displayAuth();}).catch(e=>msg("authNotice",e.message||"تعذر تحميل الحساب.",true));
 
 let aiHistory=[],aiConversationId=null,aiAbortController=null;
