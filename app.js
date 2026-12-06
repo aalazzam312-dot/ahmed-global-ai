@@ -180,6 +180,7 @@ $("resendConfirmationBtn").onclick=async()=>{const email=$("authEmail").value.tr
 
 /* Owner AI assistant chat */
 const aiChatHistory=[];
+let activeAiFeature="assistant";
 function addAiChatMessage(role,content){
  const box=$("aiChatMessages"),item=document.createElement("div");
  item.className="ai-message "+role;
@@ -198,7 +199,7 @@ async function sendAiChatMessage(){
  input.value="";
  button.disabled=true;status.textContent="المساعد يفكر الآن...";
  try{
-  const {data,error}=await db.functions.invoke("business-ai-assistant",{body:{messages:aiChatHistory.slice(-12)}});
+  const {data,error}=await db.functions.invoke("business-ai-assistant",{body:{messages:aiChatHistory.slice(-12),feature:activeAiFeature}});
   if(error){
    let message=error.message||"تعذر الاتصال بالمساعد.";
    try{const context=error.context;if(context?.json){const payload=await context.json();if(payload?.error)message=payload.error;}}catch(_){}
@@ -215,6 +216,13 @@ async function sendAiChatMessage(){
   status.textContent=message;
  }finally{button.disabled=false;input.focus();}
 }
+document.querySelectorAll("[data-ai-feature]").forEach(cardButton=>cardButton.addEventListener("click",()=>{
+ activeAiFeature=cardButton.dataset.aiFeature||"assistant";
+ const input=$("aiChatInput");
+ $("aiChatStatus").textContent="تم اختيار النظام: "+(cardButton.dataset.aiLabel||"المساعد الذكي")+". اكتب طلبك لتشغيله.";
+ input.placeholder="اكتب طلبك لخدمة "+(cardButton.dataset.aiLabel||"المساعد الذكي")+"...";
+ input.focus();
+}));
 $("sendAiMessage").addEventListener("click",sendAiChatMessage);
 $("aiChatInput").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendAiChatMessage();}});
 $("clearAiChat").addEventListener("click",()=>{aiChatHistory.length=0;$("aiChatMessages").replaceChildren();addAiChatMessage("assistant","بدأنا محادثة جديدة. كيف أساعدك في أعمالك؟");$("aiChatStatus").textContent="محادثة جديدة — اكتب طلبك.";});
