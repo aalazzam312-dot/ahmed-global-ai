@@ -15,7 +15,7 @@ Deno.serve(async(req)=>{
  let body:any;try{body=await req.json()}catch{return out(400,{error:"Invalid request"})}
  const phone=String(body.phone||user.user_metadata?.phone_number||"").trim(),channel=String(body.channel||"");
  if(!/^\+[1-9]\d{7,14}$/.test(phone)||!["sms","whatsapp"].includes(channel))return out(400,{error:"Invalid phone or channel"});
- const admin=createClient(url,service),now=Date.now(),ip=(req.headers.get("x-forwarded-for")||"").split(",")[0].trim()||null;
+ const admin=createClient(url,service);const {data:profile}=await admin.from("profiles").select("phone,phone_verified").eq("id",user.id).maybeSingle();if(profile?.phone_verified&&profile.phone&&phone!==profile.phone)return out(400,{error:"تعذر التحقق من بيانات الهاتف المسجلة."});const targetPhone=profile?.phone_verified&&profile.phone?profile.phone:phone;const now=Date.now(),ip=(req.headers.get("x-forwarded-for")||"").split(",")[0].trim()||null;
  const {data:t}=await admin.from("phone_otp_throttle").select("*").eq("user_id",user.id).maybeSingle();
  if(t?.locked_until&&new Date(t.locked_until).getTime()>now)return out(429,{error:"تم إيقاف المحاولات مؤقتاً لمدة 30 دقيقة."});
  if(t?.last_sent_at&&now-new Date(t.last_sent_at).getTime()<60000)return out(429,{error:"انتظر 60 ثانية قبل إعادة الإرسال."});
@@ -23,10 +23,10 @@ Deno.serve(async(req)=>{
  const sameIpWindow=!!t&&t.ip===ip&&t.ip_window_started_at&&now-new Date(t.ip_window_started_at).getTime()<3600000;
  const userSends=sameUserWindow?(t.sends||0):0,ipSends=sameIpWindow?(t.ip_sends||0):0;
  if(userSends>=5||ipSends>=5)return out(429,{error:"تجاوزت الحد الأقصى وهو 5 رسائل خلال ساعة لهذا الحساب أو الاتصال."});
- const resp=await fetch("https://verify.twilio.com/v2/Services/"+verify+"/Verifications",{method:"POST",headers:{Authorization:"Basic "+btoa(sid+":"+secret),"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({To:phone,Channel:channel})});
+ const resp=await fetch("https://verify.twilio.com/v2/Services/"+verify+"/Verifications",{method:"POST",headers:{Authorization:"Basic "+btoa(sid+":"+secret),"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({To:targetPhone,Channel:channel})});
  const result=await resp.json();
  await admin.from("auth_audit_events").insert({user_id:user.id,event:"phone_code_send_"+channel,success:resp.ok,ip,user_agent:req.headers.get("user-agent")});
  if(!resp.ok)return out(502,{error:"تعذر إرسال رمز التحقق. جرّب القناة الأخرى."});
  await admin.from("phone_otp_throttle").upsert({user_id:user.id,window_started_at:sameUserWindow?t.window_started_at:new Date().toISOString(),sends:userSends+1,failed_checks:t?.failed_checks||0,locked_until:null,last_sent_at:new Date().toISOString(),ip,ip_window_started_at:sameIpWindow?t.ip_window_started_at:new Date().toISOString(),ip_sends:ipSends+1});
- return out(200,{ok:true,channel,phone_hint:phone.slice(-3),status:result.status||"pending",resend_after:60});
+ return out(200,{ok:true,channel,phone_hint:targetPhone.slice(-3),status:result.status||"pending",resend_after:60});
 });
