@@ -27,7 +27,7 @@ async function loadWorkspace(){
   verified=!verifiedErr&&!!verifiedRow;
  }
  if(!verified){
-  pendingSignupPhone=sessionStorage.getItem(pendingPhoneStorageKey)||user.user_metadata?.phone_number||user.phone||"";
+  pendingSignupPhone=sessionStorage.getItem(pendingPhoneStorageKey)||user.phone||"";
   if(pendingSignupPhone){
    show("auth");show("setup",false);show("workspace",false);show("logout");
    $("signupForm").classList.add("hidden");$("loginForm").classList.add("hidden");$("otpForm").classList.add("hidden");$("phoneOtpForm").classList.remove("hidden");
@@ -144,7 +144,7 @@ function setupOtpGroup(id){
  });
 }
 setupOtpGroup("signupOtp");setupOtpGroup("phoneOtp");
-function signupMetadata(){return {full_name:$("fullName").value.trim(),organization_name:$("orgName").value.trim(),country:$("country").value.trim(),industry:$("industry").value.trim(),language:"ar",phone_number:pendingSignupPhone};}
+function signupMetadata(){return {full_name:$("fullName").value.trim(),organization_name:$("orgName").value.trim(),country:$("country").value.trim(),industry:$("industry").value.trim(),language:"ar"};}
 function startSignupOtpCooldown(seconds=60){
  const button=$("resendOtpBtn");button.disabled=true;
  const until=Date.now()+seconds*1000;
