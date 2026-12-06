@@ -98,12 +98,41 @@ async function loadBookings(){
  $("bookingList").innerHTML=data.length?data.map(b=>'<div class="booking"><strong>'+esc(b.customer_name)+'</strong><div class="muted">'+esc(b.contact||"بدون رقم")+' · '+new Date(b.starts_at).toLocaleString()+' — '+new Date(b.ends_at).toLocaleString()+'</div><small>'+esc(b.status)+'</small></div>').join(""):"لا توجد حجوزات بعد.";
 }
 $("loginForm").onsubmit=async e=>{e.preventDefault();const b=$("loginBtn");b.disabled=true;try{const {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;await loadWorkspace();}catch(err){msg("authNotice",err.message||"تعذر تسجيل الدخول.",true);}finally{b.disabled=false;}};
-$("signupForm").onsubmit=async e=>{e.preventDefault();const b=$("signupBtn");b.disabled=true;try{
- const email=$("signupEmail").value.trim(),password=$("signupPassword").value;
- const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname, data:{full_name:$("fullName").value.trim(),organization_name:$("orgName").value.trim(),country:$("country").value.trim(),industry:$("industry").value.trim(),language:"ar"}}});
+let pendingSignupEmail="";
+let signupOtpCooldown=null;
+function signupMetadata(){return {full_name:$("fullName").value.trim(),organization_name:$("orgName").value.trim(),country:$("country").value.trim(),industry:$("industry").value.trim(),language:"ar"};}
+function startSignupOtpCooldown(seconds=60){
+ const button=$("resendOtpBtn");button.disabled=true;
+ const until=Date.now()+seconds*1000;
+ if(signupOtpCooldown)clearInterval(signupOtpCooldown);
+ const tick=()=>{const left=Math.max(0,Math.ceil((until-Date.now())/1000));button.textContent=left?"إعادة إرسال الرمز ("+left+")":"إعادة إرسال الرمز";if(!left){button.disabled=false;clearInterval(signupOtpCooldown);signupOtpCooldown=null;}};
+ tick();signupOtpCooldown=setInterval(tick,1000);
+}
+async function sendSignupOtp(){
+ const email=$("signupEmail").value.trim().toLowerCase();
+ if(!email)throw new Error("أدخل البريد الإلكتروني أولاً.");
+ const {error}=await db.auth.signInWithOtp({email,options:{shouldCreateUser:true,data:signupMetadata()}});
  if(error)throw error;
- if(data.session){await loadWorkspace();}else{msg("authNotice","تم إنشاء الحساب. افتح رسالة التأكيد في بريدك، ثم ارجع إلى هذه الصفحة وسجّل الدخول.");}
- }catch(err){msg("authNotice",err.message||"تعذر إنشاء الحساب.",true);}finally{b.disabled=false;}};
+ pendingSignupEmail=email;
+ $("signupForm").classList.add("hidden");
+ $("otpForm").classList.remove("hidden");
+ $("signupOtp").focus();
+ msg("authNotice","أرسلنا رمز التحقق إلى بريدك. افحص الوارد والرسائل غير المرغوب فيها.");
+ startSignupOtpCooldown();
+}
+$("signupForm").onsubmit=async e=>{e.preventDefault();const b=$("signupBtn");b.disabled=true;try{await sendSignupOtp();}catch(err){msg("authNotice",err.message||"تعذر إرسال رمز التحقق. حاول لاحقاً.",true);}finally{b.disabled=false;}};
+$("resendOtpBtn").onclick=async()=>{const b=$("resendOtpBtn");b.disabled=true;try{await sendSignupOtp();}catch(err){msg("authNotice",err.message||"تعذر إعادة إرسال الرمز.",true);b.disabled=false;}};
+$("backToSignupBtn").onclick=()=>{$("otpForm").classList.add("hidden");$("signupForm").classList.remove("hidden");pendingSignupEmail="";$("signupOtp").value="";msg("authNotice","يمكنك تعديل بيانات التسجيل.");};
+$("otpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyOtpBtn");b.disabled=true;try{
+ const token=$("signupOtp").value.trim();
+ if(!/^\\d{6}$/.test(token))throw new Error("أدخل رمزاً صحيحاً مكوّناً من 6 أرقام.");
+ const {data,error}=await db.auth.verifyOtp({email:pendingSignupEmail,token,type:"email"});
+ if(error)throw error;
+ if(!data.session)throw new Error("تم التحقق، لكن تعذر إنشاء جلسة الدخول. أعد المحاولة.");
+ await loadWorkspace();
+ msg("workspaceNotice","تم تأكيد بريدك وإنشاء جلسة حسابك بنجاح.");
+ }catch(err){msg("authNotice",err.message||"الرمز غير صحيح أو انتهت صلاحيته.",true);}finally{b.disabled=false;}};
+
 $("setupForm").onsubmit=async e=>{e.preventDefault();try{activeOrg=await createWorkspace({name:$("setupOrgName").value.trim(),country:$("setupCountry").value.trim(),industry:$("setupIndustry").value.trim(),language:$("setupLanguage").value});organizations=[activeOrg];renderWorkspace();msg("workspaceNotice","تم إنشاء مساحة العمل وحفظها في قاعدة البيانات.");await loadBookings();}catch(err){msg("setupNotice",err.message||"تعذر إنشاء مساحة العمل.",true);}};
 $("orgPicker").onchange=async()=>{activeOrg=organizations.find(o=>o.id===$("orgPicker").value)||organizations[0];renderWorkspace();if(typeof resetAiChat==="function")resetAiChat();try{await loadBookings();}catch(err){msg("workspaceNotice",err.message,true);}};
 $("bookingForm").onsubmit=async e=>{e.preventDefault();if(!activeOrg)return;try{
