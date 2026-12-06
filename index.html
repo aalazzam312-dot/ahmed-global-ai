@@ -206,25 +206,50 @@
 </main>
 <script>
 (function(){
+  var started=false;
+  function showLoadError(message){
+    var box=document.getElementById('appLoadError');
+    if(!box){
+      box=document.createElement('div');
+      box.id='appLoadError';
+      box.setAttribute('role','alert');
+      box.style.cssText='margin:16px auto;padding:14px;max-width:680px;border:1px solid #c66;border-radius:12px;color:#ffd7d7;background:#321d22;text-align:center';
+      document.querySelector('main').prepend(box);
+    }
+    box.textContent=message;
+  }
+  window.addEventListener('error',function(e){
+    if(e&&e.message) showLoadError('تعذر تشغيل صفحة الدخول: '+e.message+' — حدّث الصفحة أو جرّب متصفحاً آخر.');
+  });
+  window.addEventListener('unhandledrejection',function(e){
+    var reason=e&&e.reason;
+    if(reason) showLoadError('تعذر إكمال تسجيل الدخول: '+(reason.message||String(reason)));
+  });
   function startApp(){
+    if(started)return;
     if(!window.supabase || !window.supabase.createClient){
-      document.body.insertAdjacentHTML('beforeend','<p style="padding:16px;color:#ffb4b4;text-align:center">تعذر تحميل خدمة تسجيل الدخول. تحقق من اتصال الإنترنت ثم أعد المحاولة.</p>');
+      showLoadError('لم يتم تحميل خدمة تسجيل الدخول من الخادم. تأكد من الإنترنت ثم أعد المحاولة. لم يتم إرسال كلمة المرور.');
       return;
     }
+    started=true;
     var app=document.createElement('script');
-    app.src='app.js?v=20261206-auth-fix-2';
+    app.src='app.js?v=20261206-login-loader-fix-3';
+    app.onerror=function(){showLoadError('تعذر تحميل ملف تشغيل المنصة. أعد تحميل الصفحة بعد قليل.');};
     document.body.appendChild(app);
+  }
+  function loadFallback(){
+    var fallback=document.createElement('script');
+    fallback.src='https://unpkg.com/@supabase/supabase-js@2';
+    fallback.onload=startApp;
+    fallback.onerror=function(){
+      showLoadError('تعذر الاتصال بمكتبة تسجيل الدخول (Supabase) من الشبكة. جرّب فتح المنصة عبر Chrome وتأكد من اتصال الإنترنت.');
+    };
+    document.head.appendChild(fallback);
   }
   var primary=document.createElement('script');
   primary.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
   primary.onload=startApp;
-  primary.onerror=function(){
-    var fallback=document.createElement('script');
-    fallback.src='https://unpkg.com/@supabase/supabase-js@2';
-    fallback.onload=startApp;
-    fallback.onerror=startApp;
-    document.head.appendChild(fallback);
-  };
+  primary.onerror=loadFallback;
   document.head.appendChild(primary);
 })();
 </script></body></html>
