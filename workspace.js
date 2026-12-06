@@ -2,6 +2,27 @@ const SUPABASE_URL="https://ldqyfoydrlktvzgcxiqn.supabase.co";
 const SUPABASE_KEY="sb_publishable_hiHjChyOou8HGC8-IdDsgg_YrAfyiG-";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storage:window.sessionStorage,storageKey:"ahmed-global-ai-customer-session-v3",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
+const callingCountries=[
+["JO","+962"],["SA","+966"],["AE","+971"],["KW","+965"],["QA","+974"],["BH","+973"],["OM","+968"],["IQ","+964"],["PS","+970"],["LB","+961"],["SY","+963"],["YE","+967"],["EG","+20"],["US","+1"],["CA","+1"],["GB","+44"],["AU","+61"],["NZ","+64"],["TR","+90"],["DE","+49"],["FR","+33"],["IT","+39"],["ES","+34"],["NL","+31"],["BE","+32"],["CH","+41"],["AT","+43"],["SE","+46"],["NO","+47"],["DK","+45"],["FI","+358"],["IE","+353"],["PT","+351"],["GR","+30"],["CY","+357"],["RU","+7"],["UA","+380"],["PL","+48"],["CZ","+420"],["SK","+421"],["HU","+36"],["RO","+40"],["BG","+359"],["HR","+385"],["SI","+386"],["RS","+381"],["BA","+387"],["ME","+382"],["MK","+389"],["AL","+355"],["XK","+383"],["GE","+995"],["AM","+374"],["AZ","+994"],["KZ","+7"],["UZ","+998"],["KG","+996"],["TJ","+992"],["TM","+993"],["IN","+91"],["PK","+92"],["BD","+880"],["LK","+94"],["NP","+977"],["AF","+93"],["CN","+86"],["HK","+852"],["MO","+853"],["TW","+886"],["JP","+81"],["KR","+82"],["SG","+65"],["MY","+60"],["ID","+62"],["TH","+66"],["VN","+84"],["PH","+63"],["KH","+855"],["LA","+856"],["MM","+95"],["BN","+673"],["MN","+976"],["IR","+98"],["IL","+972"],["ZA","+27"],["NG","+234"],["KE","+254"],["TZ","+255"],["UG","+256"],["GH","+233"],["ET","+251"],["MA","+212"],["DZ","+213"],["TN","+216"],["LY","+218"],["SD","+249"],["SS","+211"],["SN","+221"],["CI","+225"],["CM","+237"],["CD","+243"],["CG","+242"],["AO","+244"],["MZ","+258"],["ZW","+263"],["ZM","+260"],["BW","+267"],["NA","+264"],["RW","+250"],["BI","+257"],["SO","+252"],["ER","+291"],["DJ","+253"],["MU","+230"],["MG","+261"],["SC","+248"],["CV","+238"],["GM","+220"],["GN","+224"],["SL","+232"],["LR","+231"],["TG","+228"],["BJ","+229"],["NE","+227"],["BF","+226"],["ML","+223"],["MR","+222"],["GA","+241"],["GQ","+240"],["CF","+236"],["TD","+235"],["MW","+265"],["LS","+266"],["SZ","+268"],["KM","+269"],["BR","+55"],["AR","+54"],["CL","+56"],["CO","+57"],["PE","+51"],["VE","+58"],["EC","+593"],["BO","+591"],["PY","+595"],["UY","+598"],["GY","+592"],["SR","+597"],["MX","+52"],["GT","+502"],["BZ","+501"],["HN","+504"],["SV","+503"],["NI","+505"],["CR","+506"],["PA","+507"],["CU","+53"],["DO","+1"],["HT","+509"],["JM","+1"],["TT","+1"],["BS","+1"],["BB","+1"],["AG","+1"],["DM","+1"],["GD","+1"],["KN","+1"],["LC","+1"],["VC","+1"],["PR","+1"],["IS","+354"],["MT","+356"],["LU","+352"],["EE","+372"],["LV","+371"],["LT","+370"],["BY","+375"],["MD","+373"],["FO","+298"],["GL","+299"],["GI","+350"],["MC","+377"],["AD","+376"],["SM","+378"],["VA","+39"],["LI","+423"],["IM","+44"],["JE","+44"],["GG","+44"],["GI","+350"],["FJ","+679"],["PG","+675"],["SB","+677"],["VU","+678"],["WS","+685"],["TO","+676"],["KI","+686"],["TV","+688"],["NR","+674"],["MH","+692"],["FM","+691"],["PW","+680"],["CK","+682"],["NU","+683"],["PF","+689"],["NC","+687"],["GU","+1"],["AS","+1"],["MP","+1"],["VI","+1"],["AI","+1"],["BM","+1"],["KY","+1"],["TC","+1"],["VG","+1"],["VG","+1"],["AW","+297"],["CW","+599"],["SX","+1"],["BQ","+599"],["GP","+590"],["MQ","+596"],["GF","+594"],["RE","+262"],["YT","+262"],["PF","+689"],["AX","+358"]
+];
+function fillCountrySelect(id,preferred="JO"){
+ const select=$(id);if(!select)return;
+ const names=new Intl.DisplayNames(["ar"],{type:"region"});
+ const unique=new Map(callingCountries);
+ select.innerHTML=[...unique.entries()].sort((a,b)=>names.of(a[0]).localeCompare(names.of(b[0]),"ar")).map(([iso,dial])=>'<option value="'+dial+'" data-iso="'+iso+'">'+esc(names.of(iso)||iso)+' ('+dial+')</option>').join("");
+ const option=[...select.options].find(o=>o.dataset.iso===preferred);if(option)select.value=option.value;
+}
+fillCountrySelect("loginCountryCode");fillCountrySelect("signupCountryCode");
+function internationalPhone(countrySelectId,phoneInputId){
+ const code=$(countrySelectId).value;
+ let local=$(phoneInputId).value.replace(/[^0-9]/g,"");
+ if(local.startsWith("00"))local=local.slice(2);
+ if(local.startsWith("0"))local=local.replace(/^0+/,"");
+ const full=code+local;
+ if(!/^\+[1-9]\d{7,14}$/.test(full))throw new Error("تأكد من اختيار الدولة وكتابة رقم هاتف صحيح.");
+ return full;
+}
+
 let currentUser=null,organizations=[],activeOrg=null,currentMemberships=[];
 const show=(id,on=true)=>$(id).classList.toggle("hidden",!on);
 const msg=(id,text,error=false)=>{$(id).textContent=text||"";$(id).className="notice"+(error?" error":"");};
@@ -156,7 +177,7 @@ function startSignupOtpCooldown(seconds=60){
 async function sendSignupOtp(){
  const email=$("signupEmail").value.trim().toLowerCase();
  const password=$("signupPassword").value;
- const phone=$("signupPhone").value.trim();
+ let phone;\n try{phone=internationalPhone("signupCountryCode","signupPhone");}catch(err){throw err;}
  if(!email)throw new Error("أدخل البريد الإلكتروني أولاً.");
  if(!/^\+[1-9]\d{7,14}$/.test(phone))throw new Error("أدخل رقم هاتف بصيغة دولية صحيحة، مثل +9627XXXXXXXX.");
  if(password.length<50)throw new Error("كلمة المرور يجب أن تكون 50 حرفاً على الأقل. عدد الأحرف المدخل: "+password.length);
