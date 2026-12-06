@@ -112,6 +112,7 @@ let pendingSignupPhone="";
 let pendingSignupPassword="";
 let signupOtpCooldown=null;
 const pendingPhoneStorageKey="ahmed-global-ai-pending-phone-v1";
+const pendingEmailStorageKey="ahmed-global-ai-pending-email-v1";
 function signupMetadata(){return {full_name:$("fullName").value.trim(),organization_name:$("orgName").value.trim(),country:$("country").value.trim(),industry:$("industry").value.trim(),language:"ar"};}
 function startSignupOtpCooldown(seconds=60){
  const button=$("resendOtpBtn");button.disabled=true;
@@ -135,6 +136,7 @@ async function sendSignupOtp(){
  if(data?.session)throw new Error("تأكيد البريد غير مفعّل في إعدادات المشروع؛ لا يمكن إكمال تسجيل OTP بأمان قبل تفعيل تأكيد البريد.");
  pendingSignupEmail=email;
  sessionStorage.setItem(pendingPhoneStorageKey,phone);
+ sessionStorage.setItem(pendingEmailStorageKey,email);
  $("signupForm").classList.add("hidden");
  $("otpForm").classList.remove("hidden");
  $("signupOtp").focus();
@@ -183,7 +185,7 @@ $("phoneOtpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyPhoneOt
  if(!/^\d{6}$/.test(token))throw new Error("أدخل رمز SMS صحيحاً من 6 أرقام.");
  const {error}=await db.auth.verifyOtp({phone:pendingSignupPhone,token,type:"phone_change"});
  if(error)throw error;
- pendingSignupPassword="";pendingSignupPhone="";sessionStorage.removeItem(pendingPhoneStorageKey);
+ pendingSignupPassword="";pendingSignupPhone="";sessionStorage.removeItem(pendingPhoneStorageKey);sessionStorage.removeItem(pendingEmailStorageKey);
  $("signupPassword").value="";
  $("phoneOtpForm").classList.add("hidden");
  await loadWorkspace();
@@ -198,9 +200,9 @@ $("bookingForm").onsubmit=async e=>{e.preventDefault();if(!activeOrg)return;try{
  if(error)throw error;$("bookingForm").reset();msg("workspaceNotice","تم حفظ الحجز.");await loadBookings();
  }catch(err){msg("workspaceNotice",err.code==="23P01"?"يوجد حجز آخر يتعارض مع هذا الوقت في مساحة العمل. اختر وقتاً مختلفاً.":(err.message||"تعذر حفظ الحجز."),true);}};
 $("refreshBookings").onclick=()=>loadBookings().catch(e=>msg("workspaceNotice",e.message,true));
-$("logout").onclick=async()=>{await db.auth.signOut();currentUser=null;pendingSignupPhone="";sessionStorage.removeItem(pendingPhoneStorageKey);displayAuth();};
+$("logout").onclick=async()=>{await db.auth.signOut();currentUser=null;pendingSignupPhone="";sessionStorage.removeItem(pendingPhoneStorageKey);sessionStorage.removeItem(pendingEmailStorageKey);displayAuth();};
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){currentUser=null;displayAuth();}});
-db.auth.getSession().then(({data,error})=>{if(error)throw error;if(data.session)return loadWorkspace();displayAuth();}).catch(e=>msg("authNotice",e.message||"تعذر تحميل الحساب.",true));
+db.auth.getSession().then(({data,error})=>{if(error)throw error;if(data.session)return loadWorkspace();displayAuth();const savedEmail=sessionStorage.getItem(pendingEmailStorageKey);if(savedEmail){pendingSignupEmail=savedEmail;pendingSignupPhone=sessionStorage.getItem(pendingPhoneStorageKey)||"";$("signupForm").classList.add("hidden");$("phoneOtpForm").classList.add("hidden");$("otpForm").classList.remove("hidden");msg("authNotice","لديك تسجيل غير مكتمل. أدخل رمز البريد الذي وصلك أو أعد إرساله.");}}).catch(e=>msg("authNotice",e.message||"تعذر تحميل الحساب.",true));
 
 let aiHistory=[],aiConversationId=null,aiAbortController=null;
 function resetAiChat(){
