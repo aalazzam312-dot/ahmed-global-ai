@@ -106,14 +106,16 @@ async function loadBookings(){
  if(error)throw error;
  $("bookingList").innerHTML=data.length?data.map(b=>'<div class="booking"><strong>'+esc(b.customer_name)+'</strong><div class="muted">'+esc(b.contact||"بدون رقم")+' · '+new Date(b.starts_at).toLocaleString()+' — '+new Date(b.ends_at).toLocaleString()+'</div><small>'+esc(b.status)+'</small></div>').join(""):"لا توجد حجوزات بعد.";
 }
-$("loginForm").onsubmit=async e=>{e.preventDefault();const b=$("loginBtn");b.disabled=true;try{const {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;await loadWorkspace();}catch(err){msg("authNotice",err.message||"تعذر تسجيل الدخول.",true);}finally{b.disabled=false;}};
+$("loginForm").onsubmit=async e=>{e.preventDefault();const b=$("loginBtn");b.disabled=true;try{pendingSignupEmail=$("loginEmail").value.trim().toLowerCase();pendingSignupPhone=$("loginPhone").value.trim();if(!/^\\+[1-9]\\d{7,14}$/.test(pendingSignupPhone))throw new Error("أدخل رقم الهاتف بصيغة دولية صحيحة.");pendingOtpType="email";const {error}=await db.auth.signInWithOtp({email:pendingSignupEmail,options:{shouldCreateUser:false}});if(error)throw error;sessionStorage.setItem(pendingEmailStorageKey,pendingSignupEmail);sessionStorage.setItem(pendingPhoneStorageKey,pendingSignupPhone);$("loginForm").classList.add("hidden");$("signupForm").classList.add("hidden");$("otpForm").classList.remove("hidden");msg("authNotice","أرسلنا رمز الدخول إلى بريدك الإلكتروني. أدخله للانتقال إلى التحقق الثاني.");startSignupOtpCooldown();}catch(err){msg("authNotice","تعذر إتمام الطلب. تحقق من البيانات أو حاول لاحقاً.",true);}finally{b.disabled=false;}};
 let pendingSignupEmail="";
+let pendingOtpType="signup";
+let pendingPhoneChannel="sms";
 let pendingSignupPhone="";
 let pendingSignupPassword="";
 let signupOtpCooldown=null;
 const pendingPhoneStorageKey="ahmed-global-ai-pending-phone-v1";
 const pendingEmailStorageKey="ahmed-global-ai-pending-email-v1";
-function signupMetadata(){return {full_name:$("fullName").value.trim(),organization_name:$("orgName").value.trim(),country:$("country").value.trim(),industry:$("industry").value.trim(),language:"ar"};}
+function signupMetadata(){return {full_name:$("fullName").value.trim(),organization_name:$("orgName").value.trim(),country:$("country").value.trim(),industry:$("industry").value.trim(),language:"ar",phone_number:pendingSignupPhone};}
 function startSignupOtpCooldown(seconds=60){
  const button=$("resendOtpBtn");button.disabled=true;
  const until=Date.now()+seconds*1000;
@@ -160,31 +162,30 @@ $("otpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyOtpBtn");b.d
  const chosenPassword=pendingSignupPassword;
  if(chosenPassword.length<50)throw new Error("كلمة المرور يجب أن تكون 50 حرفاً على الأقل. عدد الأحرف المحفوظ: "+chosenPassword.length);
  if(!/^\d{6}$/.test(token))throw new Error("أدخل رمزاً صحيحاً مكوّناً من 6 أرقام.");
- const {data,error}=await db.auth.verifyOtp({email:pendingSignupEmail,token,type:"signup"});
+ const {data,error}=await db.auth.verifyOtp({email:pendingSignupEmail,token,type:pendingOtpType});
  if(error)throw error;
  if(!data.session)throw new Error("تم التحقق من البريد، لكن تعذر إنشاء جلسة الدخول. أعد المحاولة.");
  $("otpForm").classList.add("hidden");
  $("phoneOtpForm").classList.remove("hidden");
  $("phoneOtp").focus();
- const {error:phoneError}=await db.auth.updateUser({phone:pendingSignupPhone});
- if(phoneError)throw new Error("تم تأكيد البريد، لكن تعذر إرسال رمز SMS. شاشة الهاتف جاهزة لإعادة المحاولة بعد إعداد مزود SMS في Supabase. التفاصيل: "+phoneError.message);
- msg("authNotice","تم تأكيد البريد. أرسلنا الآن رمز SMS إلى رقم هاتفك لإكمال التحقق.");
+ await requestPhoneCode("sms");
+ msg("authNotice","تم تأكيد البريد. اختر SMS أو WhatsApp لإرسال رمز الخطوة الثانية.");
  }catch(err){msg("authNotice",err.message||"الرمز غير صحيح أو انتهت صلاحيته.",true);}finally{b.disabled=false;}};
 
-$("resendPhoneOtpBtn").onclick=async()=>{
- const b=$("resendPhoneOtpBtn");b.disabled=true;
- try{
-  const {error}=await db.auth.resend({type:"phone_change",phone:pendingSignupPhone});
-  if(error)throw error;
-  msg("authNotice","تم طلب إعادة إرسال رمز SMS إلى هاتفك.");
- }catch(err){msg("authNotice",err.message||"تعذر إعادة إرسال رمز SMS.",true);}
- finally{b.disabled=false;}
-};
+async function requestPhoneCode(channel){
+ const {data:{session}}=await db.auth.getSession();if(!session)throw new Error("انتهت جلسة الدخول. أعد تسجيل الدخول.");
+ const response=await fetch(SUPABASE_URL+"/functions/v1/send-phone-code",{method:"POST",headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({phone:pendingSignupPhone,channel})});
+ const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"تعذر إرسال رمز الهاتف.");pendingPhoneChannel=channel;msg("authNotice","أرسلنا الرمز عبر "+(channel==="whatsapp"?"WhatsApp":"SMS")+" إلى الرقم المنتهي بـ "+data.phone_hint+".");
+}
+$("sendSmsBtn").onclick=async()=>{try{await requestPhoneCode("sms");}catch(err){msg("authNotice",err.message,true);}};
+$("sendWhatsappBtn").onclick=async()=>{try{await requestPhoneCode("whatsapp");}catch(err){msg("authNotice",err.message+" يمكنك المحاولة عبر SMS.",true);}};
+$("resendPhoneOtpBtn").onclick=async()=>{const b=$("resendPhoneOtpBtn");b.disabled=true;try{await requestPhoneCode(pendingPhoneChannel);}catch(err){msg("authNotice",err.message,true);}finally{b.disabled=false;}};
 $("phoneOtpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyPhoneOtpBtn");b.disabled=true;try{
  const token=$("phoneOtp").value.trim();
  if(!/^\d{6}$/.test(token))throw new Error("أدخل رمز SMS صحيحاً من 6 أرقام.");
- const {error}=await db.auth.verifyOtp({phone:pendingSignupPhone,token,type:"phone_change"});
- if(error)throw error;
+ const {data:{session}}=await db.auth.getSession();if(!session)throw new Error("انتهت جلسة الدخول.");
+ const response=await fetch(SUPABASE_URL+"/functions/v1/check-phone-code",{method:"POST",headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({phone:pendingSignupPhone,code:token})});
+ const result=await response.json().catch(()=>({}));if(!response.ok||!result.verified)throw new Error(result.error||"تعذر تأكيد الهاتف.");
  pendingSignupPassword="";pendingSignupPhone="";sessionStorage.removeItem(pendingPhoneStorageKey);sessionStorage.removeItem(pendingEmailStorageKey);
  $("signupPassword").value="";
  $("phoneOtpForm").classList.add("hidden");
