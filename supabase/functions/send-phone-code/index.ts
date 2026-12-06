@@ -14,9 +14,21 @@ Deno.serve(async(req)=>{
  const sid=Deno.env.get("TWILIO_ACCOUNT_SID"),secret=Deno.env.get("TWILIO_AUTH_TOKEN"),verify=Deno.env.get("TWILIO_VERIFY_SERVICE_SID");
  if(!sid||!secret||!verify)return out(503,{error:"Twilio Verify is not configured"});
  let body:any;try{body=await req.json()}catch{return out(400,{error:"Invalid request"})}
- const phone=String(body.phone||user.user_metadata?.phone_number||"").trim(),channel=String(body.channel||"");
- if(!/^\+[1-9]\d{7,14}$/.test(phone)||!["sms","whatsapp"].includes(channel))return out(400,{error:"Invalid phone or channel"});
- const admin=createClient(url,service);const {data:profile}=await admin.from("profiles").select("phone_verified").eq("id",user.id).maybeSingle();let targetPhone=phone;if(profile?.phone_verified){const {data:stored,error:storedError}=await admin.rpc("get_verified_phone",{p_user_id:user.id});if(storedError||!stored)return out(500,{error:"تعذر قراءة وسيلة التحقق المسجلة بأمان."});if(phone&&phone!==stored)return out(400,{error:"تعذر التحقق من بيانات الهاتف المسجلة."});targetPhone=stored;}else{const {error:pendingError}=await admin.rpc("set_pending_phone",{p_user_id:user.id,p_phone:targetPhone});if(pendingError)return out(500,{error:"تعذر حفظ رقم الهاتف المشفر."});}const now=Date.now(),ip=(req.headers.get("x-forwarded-for")||"").split(",")[0].trim()||null;
+ const requestedPhone=String(body.phone||"").trim(),channel=String(body.channel||"");
+ if(!["sms","whatsapp"].includes(channel))return out(400,{error:"Invalid channel"});
+ const admin=createClient(url,service);const {data:profile}=await admin.from("profiles").select("phone_verified").eq("id",user.id).maybeSingle();let targetPhone="";
+ if(profile?.phone_verified){
+  const {data:stored,error:storedError}=await admin.rpc("get_verified_phone",{p_user_id:user.id});
+  if(storedError||!stored)return out(500,{error:"تعذر قراءة وسيلة التحقق المسجلة بأمان."});
+  if(requestedPhone&&requestedPhone!==stored)return out(400,{error:"تعذر التحقق من بيانات الهاتف المسجلة."});
+  targetPhone=stored;
+ }else{
+  targetPhone=requestedPhone||String(user.user_metadata?.phone_number||"").trim();
+  if(!/^\\+[1-9]\\d{7,14}$/.test(targetPhone))return out(400,{error:"أدخل رقم الهاتف بالصيغة الدولية قبل طلب الرمز."});
+  const {error:pendingError}=await admin.rpc("set_pending_phone",{p_user_id:user.id,p_phone:targetPhone});
+  if(pendingError)return out(500,{error:"تعذر حفظ رقم الهاتف المشفر."});
+ }
+ const now=Date.now(),ip=(req.headers.get("x-forwarded-for")||"").split(",")[0].trim()||null;
  const {data:t}=await admin.from("phone_otp_throttle").select("*").eq("user_id",user.id).maybeSingle();
  if(t?.locked_until&&new Date(t.locked_until).getTime()>now)return out(429,{error:"تم إيقاف المحاولات مؤقتاً لمدة 30 دقيقة."});
  if(t?.last_sent_at&&now-new Date(t.last_sent_at).getTime()<60000)return out(429,{error:"انتظر 60 ثانية قبل إعادة الإرسال."});
