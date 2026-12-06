@@ -68,3 +68,60 @@ $("refreshBookings").onclick=()=>loadBookings().catch(e=>msg("workspaceNotice",e
 $("logout").onclick=async()=>{await db.auth.signOut();currentUser=null;displayAuth();};
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"||!session){currentUser=null;displayAuth();}});
 db.auth.getSession().then(({data,error})=>{if(error)throw error;if(data.session)return loadWorkspace();displayAuth();}).catch(e=>msg("authNotice",e.message||"تعذر تحميل الحساب.",true));
+
+let aiHistory=[],aiConversationId=null,aiAbortController=null;
+function resetAiChat(){
+ aiHistory=[];aiConversationId=null;
+ const box=$("aiMessages");box.textContent="ابدأ محادثة جديدة.";
+}
+function addAiBubble(role,text){
+ const box=$("aiMessages"),item=document.createElement("div");
+ item.style.cssText="padding:10px 12px;margin:8px 0;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;background:"+(role==="user"?"#f2f4f7":"#fff5f5");
+ item.textContent=(role==="user"?"أنت: ":"المساعد: ")+text;
+ box.appendChild(item);box.scrollTop=box.scrollHeight;return item;
+}
+$("aiSystem").onchange=resetAiChat;
+$("aiStop").onclick=()=>{if(aiAbortController)aiAbortController.abort();};
+$("aiForm").onsubmit=async e=>{
+ e.preventDefault();
+ if(!activeOrg){msg("aiNotice","اختر مساحة عمل أولاً.",true);return;}
+ const textValue=$("aiInput").value.trim();if(!textValue)return;
+ const {data:{session}}=await db.auth.getSession();if(!session){msg("aiNotice","انتهت الجلسة. سجّل الدخول مجدداً.",true);return;}
+ const userMessage={role:"user",content:textValue};aiHistory.push(userMessage);addAiBubble("user",textValue);
+ $("aiInput").value="";$("aiSend").disabled=true;show("aiStop");msg("aiNotice","جارٍ الاتصال بالمساعد...");
+ const assistantNode=addAiBubble("assistant","جارٍ إعداد الرد...");
+ aiAbortController=new AbortController();
+ try{
+  const response=await fetch(SUPABASE_URL+"/functions/v1/ai-gateway",{
+   method:"POST",signal:aiAbortController.signal,
+   headers:{"Authorization":"Bearer "+session.access_token,"apikey":SUPABASE_KEY,"Content-Type":"application/json"},
+   body:JSON.stringify({org_id:activeOrg.id,system_id:$("aiSystem").value,messages:aiHistory.slice(-12),conversation_id:aiConversationId})
+  });
+  if(!response.ok){
+   const payload=await response.json().catch(()=>({}));
+   throw new Error(payload.error||"تعذر تشغيل المساعد ("+response.status+").");
+  }
+  aiConversationId=response.headers.get("X-Conversation-Id")||aiConversationId;
+  if(!response.body)throw new Error("الرد المتدفق غير متاح في هذا المتصفح.");
+  const reader=response.body.getReader(),decoder=new TextDecoder();let buffer="",answer="";
+  assistantNode.textContent="المساعد: ";
+  while(true){
+   const {value,done}=await reader.read();if(done)break;
+   buffer+=decoder.decode(value,{stream:true});
+   const events=buffer.split("\n\n");buffer=events.pop()||"";
+   for(const event of events){
+    for(const line of event.split("\n")){
+     if(!line.startsWith("data:"))continue;
+     const raw=line.slice(5).trim();if(!raw||raw==="[DONE]")continue;
+     try{const part=JSON.parse(raw),delta=part.choices?.[0]?.delta?.content;if(typeof delta==="string"){answer+=delta;assistantNode.textContent="المساعد: "+answer;}}
+     catch(_){}
+    }
+   }
+  }
+  if(!answer)throw new Error("لم يصل رد من المزوّد.");
+  aiHistory.push({role:"assistant",content:answer});msg("aiNotice","اكتمل الرد.");
+ }catch(err){
+  if(err.name==="AbortError"){assistantNode.textContent="المساعد: تم إيقاف الطلب.";msg("aiNotice","تم إيقاف الطلب.");}
+  else{assistantNode.textContent="المساعد: "+(err.message||"حدث خطأ.");msg("aiNotice",err.message||"تعذر تشغيل المساعد.",true);}
+ }finally{$("aiSend").disabled=false;show("aiStop",false);aiAbortController=null;}
+};
