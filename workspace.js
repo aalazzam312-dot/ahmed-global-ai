@@ -198,7 +198,6 @@ $("otpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyOtpBtn");b.d
  $("otpForm").classList.add("hidden");
  $("phoneOtpForm").classList.remove("hidden");
  $("phoneOtp").focus();
- await requestPhoneCode("sms");
  msg("authNotice","تم تأكيد البريد. اختر SMS أو WhatsApp لإرسال رمز الخطوة الثانية.");
  }catch(err){msg("authNotice",err.message||"الرمز غير صحيح أو انتهت صلاحيته.",true);}finally{b.disabled=false;}};
 
@@ -237,7 +236,7 @@ $("bookingForm").onsubmit=async e=>{e.preventDefault();if(!activeOrg)return;try{
  if(error)throw error;$("bookingForm").reset();msg("workspaceNotice","تم حفظ الحجز.");await loadBookings();
  }catch(err){msg("workspaceNotice",err.code==="23P01"?"يوجد حجز آخر يتعارض مع هذا الوقت في مساحة العمل. اختر وقتاً مختلفاً.":(err.message||"تعذر حفظ الحجز."),true);}};
 $("refreshBookings").onclick=()=>loadBookings().catch(e=>msg("workspaceNotice",e.message,true));
-$("logout").onclick=async()=>{await db.auth.signOut();currentUser=null;pendingSignupPhone="";sessionStorage.removeItem(pendingPhoneStorageKey);sessionStorage.removeItem(pendingEmailStorageKey);displayAuth();};
+$("logout").onclick=async()=>{await db.auth.signOut();currentUser=null;pendingSignupPhone="";sessionStorage.removeItem(pendingPhoneStorageKey);sessionStorage.removeItem(pendingEmailStorageKey);sessionStorage.removeItem(pendingTypeStorageKey);displayAuth();};
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){currentUser=null;displayAuth();}});
 db.auth.getSession().then(({data,error})=>{if(error)throw error;if(data.session)return loadWorkspace();displayAuth();const savedEmail=sessionStorage.getItem(pendingEmailStorageKey);if(savedEmail){pendingSignupEmail=savedEmail;pendingSignupPhone=sessionStorage.getItem(pendingPhoneStorageKey)||"";pendingOtpType=sessionStorage.getItem(pendingTypeStorageKey)||"signup";$("signupForm").classList.add("hidden");$("phoneOtpForm").classList.add("hidden");$("otpForm").classList.remove("hidden");msg("authNotice","لديك تسجيل غير مكتمل. أدخل رمز البريد الذي وصلك أو أعد إرساله.");}}).catch(e=>msg("authNotice",e.message||"تعذر تحميل الحساب.",true));
 
