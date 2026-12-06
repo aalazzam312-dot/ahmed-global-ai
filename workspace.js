@@ -2,7 +2,7 @@ const SUPABASE_URL="https://ldqyfoydrlktvzgcxiqn.supabase.co";
 const SUPABASE_KEY="sb_publishable_hiHjChyOou8HGC8-IdDsgg_YrAfyiG-";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
-let currentUser=null,organizations=[],activeOrg=null;
+let currentUser=null,organizations=[],activeOrg=null,currentMemberships=[];
 const show=(id,on=true)=>$(id).classList.toggle("hidden",!on);
 const msg=(id,text,error=false)=>{$(id).textContent=text||"";$(id).className="notice"+(error?" error":"");};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -22,7 +22,7 @@ async function loadWorkspace(){
  show("auth",false);show("logout",true);
  const {data:members,error:memberErr}=await db.from("members").select("org_id,role").eq("user_id",user.id);
  if(memberErr)throw memberErr;
- const ids=(members||[]).map(m=>m.org_id);
+ currentMemberships=members||[];\n const ids=currentMemberships.map(m=>m.org_id);
  const {data:owned,error:ownedErr}=await db.from("organizations").select("*").eq("owner_user_id",user.id);
  if(ownedErr)throw ownedErr;
  const combined=[...(owned||[])];
@@ -43,7 +43,49 @@ function renderWorkspace(){
  $("orgMeta").textContent=[activeOrg.country,activeOrg.industry,activeOrg.status].filter(Boolean).join(" • ");
  $("orgPicker").innerHTML=organizations.map(o=>'<option value="'+esc(o.id)+'">'+esc(o.name)+'</option>').join("");
  $("orgPicker").value=activeOrg.id;
+ const role=currentMemberships.find(m=>m.org_id===activeOrg.id)?.role||null;
+ show("supportPanel",role==="customer_admin");
+ if(role==="customer_admin") loadSupportGrants().catch(err=>msg("supportGrantNotice",err.message||"تعذر تحميل أذونات الدعم.",true));
 }
+async function loadSupportGrants(){
+ if(!activeOrg||!currentMemberships.some(m=>m.org_id===activeOrg.id&&m.role==="customer_admin"))return;
+ const {data,error}=await db.from("support_access_grants").select("id,purpose,granted_at,expires_at,revoked_at").eq("org_id",activeOrg.id).order("granted_at",{ascending:false}).limit(20);
+ if(error)throw error;
+ const list=$("supportGrantList");
+ if(!data.length){list.textContent="لا توجد أذونات سابقة.";return;}
+ list.innerHTML=data.map(g=>{
+  const active=!g.revoked_at&&new Date(g.expires_at)>new Date();
+  return '<div class="booking"><strong>'+esc(g.purpose)+'</strong><div class="muted">بدأ: '+new Date(g.granted_at).toLocaleString()+' · ينتهي: '+new Date(g.expires_at).toLocaleString()+'</div><div class="row"><small>'+ (active?"إذن ساري":"منتهي أو ملغي") +'</small>'+(active?'<button type="button" class="secondary" data-revoke-support="'+esc(g.id)+'">إلغاء الإذن</button>':"")+'</div></div>';
+ }).join("");
+ list.querySelectorAll("[data-revoke-support]").forEach(button=>button.onclick=async()=>{
+  button.disabled=true;
+  try{
+   const {error}=await db.from("support_access_grants").update({revoked_at:new Date().toISOString()}).eq("id",button.dataset.revokeSupport).eq("org_id",activeOrg.id);
+   if(error)throw error;
+   msg("supportGrantNotice","تم إلغاء إذن الدعم.");
+   await loadSupportGrants();
+  }catch(err){msg("supportGrantNotice",err.message||"تعذر إلغاء الإذن.",true);button.disabled=false;}
+ });
+}
+$("supportGrantForm").onsubmit=async e=>{
+ e.preventDefault();
+ if(!activeOrg||!currentUser)return;
+ const button=$("supportGrantBtn");button.disabled=true;
+ try{
+  const hours=Number($("supportHours").value);
+  if(![1,4,24].includes(hours))throw new Error("مدة الإذن غير صالحة.");
+  const expires=new Date(Date.now()+hours*60*60*1000).toISOString();
+  const {error}=await db.from("support_access_grants").insert({
+   org_id:activeOrg.id,granted_by:currentUser.id,
+   purpose:$("supportPurpose").value.trim(),expires_at:expires
+  });
+  if(error)throw error;
+  $("supportPurpose").value="";
+  msg("supportGrantNotice","تم منح إذن الدعم للمدة المحددة، ويمكنك إلغاؤه في أي وقت.");
+  await loadSupportGrants();
+ }catch(err){msg("supportGrantNotice",err.message||"تعذر منح إذن الدعم.",true);}
+ finally{button.disabled=false;}
+};
 async function loadBookings(){
  if(!activeOrg)return;
  const {data,error}=await db.from("bookings").select("id,customer_name,contact,starts_at,ends_at,status").eq("org_id",activeOrg.id).order("starts_at",{ascending:true}).limit(100);
