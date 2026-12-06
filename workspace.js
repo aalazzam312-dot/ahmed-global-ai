@@ -139,7 +139,7 @@ async function loadBookings(){
  if(error)throw error;
  $("bookingList").innerHTML=data.length?data.map(b=>'<div class="booking"><strong>'+esc(b.customer_name)+'</strong><div class="muted">'+esc(b.contact||"بدون رقم")+' · '+new Date(b.starts_at).toLocaleString()+' — '+new Date(b.ends_at).toLocaleString()+'</div><small>'+esc(b.status)+'</small></div>').join(""):"لا توجد حجوزات بعد.";
 }
-$("loginForm").onsubmit=async e=>{e.preventDefault();const b=$("loginBtn");b.disabled=true;try{pendingSignupEmail=$("loginEmail").value.trim().toLowerCase();pendingSignupPhone=internationalPhone("loginCountryCode","loginPhone");pendingOtpType="email";sessionStorage.setItem(pendingTypeStorageKey,"email");const {error}=await db.auth.signInWithOtp({email:pendingSignupEmail,options:{shouldCreateUser:false}});if(error)throw error;sessionStorage.setItem(pendingEmailStorageKey,pendingSignupEmail);sessionStorage.setItem(pendingPhoneStorageKey,pendingSignupPhone);$("loginForm").classList.add("hidden");$("signupForm").classList.add("hidden");$("otpForm").classList.remove("hidden");msg("authNotice","أرسلنا رمز الدخول إلى بريدك الإلكتروني. أدخله للانتقال إلى التحقق الثاني.");startSignupOtpCooldown();}catch(err){msg("authNotice",err.message||"تعذر إتمام الطلب. تحقق من البيانات أو حاول لاحقاً.",true);}finally{b.disabled=false;}};
+$("loginForm").onsubmit=async e=>{e.preventDefault();const b=$("loginBtn");b.disabled=true;try{pendingSignupEmail=$("loginEmail").value.trim().toLowerCase();pendingSignupPhone=internationalPhone("loginCountryCode","loginPhone");pendingOtpType="email";sessionStorage.setItem(pendingTypeStorageKey,"email");const {error}=await db.auth.signInWithOtp({email:pendingSignupEmail,options:{shouldCreateUser:false,emailRedirectTo:"https://aalazzam312-dot.github.io/ahmed-global-ai/workspace.html"}});if(error)throw error;sessionStorage.setItem(pendingEmailStorageKey,pendingSignupEmail);sessionStorage.setItem(pendingPhoneStorageKey,pendingSignupPhone);$("loginForm").classList.add("hidden");$("signupForm").classList.add("hidden");$("otpForm").classList.remove("hidden");msg("authNotice","أرسلنا رمز الدخول إلى بريدك الإلكتروني. أدخله للانتقال إلى التحقق الثاني.");startSignupOtpCooldown();}catch(err){msg("authNotice",err.message||"تعذر إتمام الطلب. تحقق من البيانات أو حاول لاحقاً.",true);}finally{b.disabled=false;}};
 let pendingSignupEmail="";
 let pendingOtpType="signup";
 let pendingPhoneChannel="sms";
@@ -180,7 +180,7 @@ async function sendSignupOtp(){
  if(!email)throw new Error("أدخل البريد الإلكتروني أولاً.");
  pendingSignupPassword="";
  pendingSignupPhone=phone;
- const {data,error}=await db.auth.signInWithOtp({email,options:{shouldCreateUser:true,data:signupMetadata()}});
+ const {data,error}=await db.auth.signInWithOtp({email,options:{shouldCreateUser:true,data:signupMetadata(),emailRedirectTo:"https://aalazzam312-dot.github.io/ahmed-global-ai/workspace.html"}});
  if(error)throw error;
  pendingSignupEmail=email;
  pendingOtpType="email";
