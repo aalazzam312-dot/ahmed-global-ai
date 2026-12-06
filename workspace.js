@@ -99,6 +99,7 @@ async function loadBookings(){
 }
 $("loginForm").onsubmit=async e=>{e.preventDefault();const b=$("loginBtn");b.disabled=true;try{const {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;await loadWorkspace();}catch(err){msg("authNotice",err.message||"تعذر تسجيل الدخول.",true);}finally{b.disabled=false;}};
 let pendingSignupEmail="";
+let pendingSignupPassword="";
 let signupOtpCooldown=null;
 function signupMetadata(){return {full_name:$("fullName").value.trim(),organization_name:$("orgName").value.trim(),country:$("country").value.trim(),industry:$("industry").value.trim(),language:"ar"};}
 function startSignupOtpCooldown(seconds=60){
@@ -110,7 +111,10 @@ function startSignupOtpCooldown(seconds=60){
 }
 async function sendSignupOtp(){
  const email=$("signupEmail").value.trim().toLowerCase();
+ const password=$("signupPassword").value;
  if(!email)throw new Error("أدخل البريد الإلكتروني أولاً.");
+ if(password.length<8)throw new Error("كلمة المرور يجب ألا تقل عن 8 أحرف أو أرقام.");
+ pendingSignupPassword=password;
  const {error}=await db.auth.signInWithOtp({email,options:{shouldCreateUser:true,data:signupMetadata()}});
  if(error)throw error;
  pendingSignupEmail=email;
@@ -129,8 +133,11 @@ $("otpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyOtpBtn");b.d
  const {data,error}=await db.auth.verifyOtp({email:pendingSignupEmail,token,type:"email"});
  if(error)throw error;
  if(!data.session)throw new Error("تم التحقق، لكن تعذر إنشاء جلسة الدخول. أعد المحاولة.");
+ const {error:passwordError}=await db.auth.updateUser({password:pendingSignupPassword});
+ if(passwordError)throw new Error("تم تأكيد البريد، لكن تعذر حفظ كلمة المرور: "+passwordError.message);
+ pendingSignupPassword="";
  await loadWorkspace();
- msg("workspaceNotice","تم تأكيد بريدك وإنشاء جلسة حسابك بنجاح.");
+ msg("workspaceNotice","تم تأكيد بريدك وإنشاء حسابك وكلمة المرور بنجاح.");
  }catch(err){msg("authNotice",err.message||"الرمز غير صحيح أو انتهت صلاحيته.",true);}finally{b.disabled=false;}};
 
 $("setupForm").onsubmit=async e=>{e.preventDefault();try{activeOrg=await createWorkspace({name:$("setupOrgName").value.trim(),country:$("setupCountry").value.trim(),industry:$("setupIndustry").value.trim(),language:$("setupLanguage").value});organizations=[activeOrg];renderWorkspace();msg("workspaceNotice","تم إنشاء مساحة العمل وحفظها في قاعدة البيانات.");await loadBookings();}catch(err){msg("setupNotice",err.message||"تعذر إنشاء مساحة العمل.",true);}};
