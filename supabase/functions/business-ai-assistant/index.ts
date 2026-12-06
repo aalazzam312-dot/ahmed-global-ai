@@ -32,6 +32,8 @@ Deno.serve(async (req: Request) => {
   const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
     status, headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" }
   });
+  const origin = req.headers.get("Origin");
+  if (origin && origin !== "https://aalazzam312-dot.github.io") return new Response("Origin not allowed", { status: 403 });
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
     if (req.method !== "POST") return reply({ error: "الطريقة غير مدعومة." }, 405);
@@ -50,6 +52,13 @@ Deno.serve(async (req: Request) => {
     if (userError || !userResult.user) return reply({ error: "انتهت جلسة الدخول. سجّل الدخول مجدداً." }, 401);
     const { data: isAdmin, error: roleError } = await userClient.rpc("is_admin");
     if (roleError) return reply({ error: "تعذر التحقق من صلاحيات الحساب." }, 503);
+    const { data: rateAllowed, error: rateError } = await userClient.rpc("check_ai_rate_limit", { p_max_requests: 12, p_window_seconds: 60 });
+    if (rateError) {
+      const rateMessage = String(rateError.message || "");
+      if (rateMessage.includes("two_step_verification_required")) return reply({ code: "TWO_STEP_REQUIRED", error: "أكمل التحقق من البريد والهاتف قبل استخدام خدمات المنصة." }, 403);
+      return reply({ code: "RATE_LIMIT_CHECK_FAILED", error: "تعذر التحقق من معدل الطلبات." }, 503);
+    }
+    if (rateAllowed !== true) return reply({ code: "RATE_LIMITED", error: "أرسلت طلبات كثيرة خلال دقيقة. انتظر قليلاً ثم حاول مجدداً." }, 429);
 
     const apiKey = Deno.env.get("AI_API_KEY");
     if (!apiKey) return reply({
