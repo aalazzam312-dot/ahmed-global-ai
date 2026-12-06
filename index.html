@@ -164,6 +164,12 @@
    <div class="section-head"><div><h3>استهلاك الذكاء الاصطناعي للمشتركين</h3><p class="tiny muted">آخر 100 طلب مسجل — يظهر لمالك المنصة فقط</p></div><button type="button" id="refreshAiUsage" class="secondary mini">تحديث الاستهلاك</button></div>
    <div class="table-wrap"><table><thead><tr><th>العميل</th><th>عدد الطلبات</th><th>إجمالي التوكنز</th><th>آخر استخدام</th></tr></thead><tbody id="aiUsageRows"><tr><td colspan="4">اضغط تحديث الاستهلاك لعرض السجل.</td></tr></tbody></table></div>
   </section>
+  <section class="panel" style="margin:18px 0">
+   <div class="section-head"><div><h3>إدارة أنظمة الذكاء الاصطناعي والباقات</h3><p class="tiny muted">تعديل تعليمات الأنظمة وتفعيلها وحدود الرموز الشهرية — للمالك فقط</p></div><button type="button" id="loadAiAdminSettings" class="secondary mini">تحميل إعدادات الذكاء الاصطناعي</button></div>
+   <div id="aiAdminSystems" class="system-grid"></div>
+   <div id="aiAdminPlans" class="system-grid" style="margin-top:16px"></div>
+   <p id="aiAdminStatus" class="tiny muted" role="status"></p>
+  </section>
   <div class="system-groups">
    <div class="system-group"><h3>المطاعم والكافيهات</h3><div class="system-grid">
     <article class="system-card"><span class="system-status">قيد الربط</span><h3>مساعد خدمة العملاء</h3><p>يرد على الأسئلة المتكررة حول المنيو والأسعار وساعات العمل.</p><button type="button" class="secondary mini" data-ai-feature="restaurant_support" data-ai-label="مساعد خدمة العملاء">فتح المساعد</button></article>
