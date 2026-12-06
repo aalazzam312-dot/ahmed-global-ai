@@ -102,7 +102,7 @@ let pendingSignupEmail="";
 let pendingSignupPhone="";
 let pendingSignupPassword="";
 let signupOtpCooldown=null;
-function signupMetadata(){return {full_name:$("fullName").value.trim(),organization_name:$("orgName").value.trim(),country:$("country").value.trim(),industry:$("industry").value.trim(),phone:$("signupPhone").value.trim(),language:"ar"};}
+function signupMetadata(){return {full_name:$("fullName").value.trim(),organization_name:$("orgName").value.trim(),country:$("country").value.trim(),industry:$("industry").value.trim(),language:"ar"};}
 function startSignupOtpCooldown(seconds=60){
  const button=$("resendOtpBtn");button.disabled=true;
  const until=Date.now()+seconds*1000;
