@@ -128,6 +128,22 @@ let signupOtpCooldown=null;
 const pendingPhoneStorageKey="ahmed-global-ai-pending-phone-v1";
 const pendingEmailStorageKey="ahmed-global-ai-pending-email-v1";
 const pendingTypeStorageKey="ahmed-global-ai-pending-type-v1";
+function setupOtpGroup(id){
+ const group=document.querySelector('[data-otp-group="'+id+'"]');if(!group)return;
+ const cells=[...group.querySelectorAll(".otp-cell")],hidden=$(id);
+ const sync=()=>hidden.value=cells.map(x=>x.value).join("");
+ cells.forEach((cell,index)=>{
+  cell.addEventListener("input",()=>{
+   const digits=cell.value.replace(/\\D/g,"");
+   if(digits.length>1){digits.slice(0,6-index).split("").forEach((d,k)=>{if(cells[index+k])cells[index+k].value=d;});}
+   else cell.value=digits.slice(-1);
+   sync();if(cell.value&&cells[index+1])cells[index+1].focus();
+  });
+  cell.addEventListener("keydown",e=>{if(e.key==="Backspace"&&!cell.value&&cells[index-1])cells[index-1].focus();});
+  cell.addEventListener("paste",e=>{const raw=(e.clipboardData||window.clipboardData).getData("text").replace(/\\D/g,"").slice(0,6);if(raw){e.preventDefault();raw.split("").forEach((d,k)=>{if(cells[k])cells[k].value=d;});sync();cells[Math.min(raw.length,5)].focus();}});
+ });
+}
+setupOtpGroup("signupOtp");setupOtpGroup("phoneOtp");
 function signupMetadata(){return {full_name:$("fullName").value.trim(),organization_name:$("orgName").value.trim(),country:$("country").value.trim(),industry:$("industry").value.trim(),language:"ar",phone_number:pendingSignupPhone};}
 function startSignupOtpCooldown(seconds=60){
  const button=$("resendOtpBtn");button.disabled=true;
@@ -186,10 +202,16 @@ $("otpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyOtpBtn");b.d
  msg("authNotice","تم تأكيد البريد. اختر SMS أو WhatsApp لإرسال رمز الخطوة الثانية.");
  }catch(err){msg("authNotice",err.message||"الرمز غير صحيح أو انتهت صلاحيته.",true);}finally{b.disabled=false;}};
 
+function startPhoneOtpCooldown(seconds=60){
+ const buttons=[$("resendPhoneOtpBtn"),$("sendSmsBtn"),$("sendWhatsappBtn")];buttons.forEach(b=>b.disabled=true);
+ const until=Date.now()+seconds*1000;if(window.phoneOtpCooldown)clearInterval(window.phoneOtpCooldown);
+ const tick=()=>{const left=Math.max(0,Math.ceil((until-Date.now())/1000));$("resendPhoneOtpBtn").textContent=left?"إعادة إرسال الرمز ("+left+")":"إعادة إرسال الرمز";if(!left){buttons.forEach(b=>b.disabled=false);clearInterval(window.phoneOtpCooldown);window.phoneOtpCooldown=null;}};
+ tick();window.phoneOtpCooldown=setInterval(tick,1000);
+}
 async function requestPhoneCode(channel){
  const {data:{session}}=await db.auth.getSession();if(!session)throw new Error("انتهت جلسة الدخول. أعد تسجيل الدخول.");
  const response=await fetch(SUPABASE_URL+"/functions/v1/send-phone-code",{method:"POST",headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({phone:pendingSignupPhone,channel})});
- const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"تعذر إرسال رمز الهاتف.");pendingPhoneChannel=channel;msg("authNotice","أرسلنا الرمز عبر "+(channel==="whatsapp"?"WhatsApp":"SMS")+" إلى الرقم المنتهي بـ "+data.phone_hint+".");
+ const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"تعذر إرسال رمز الهاتف.");pendingPhoneChannel=channel;startPhoneOtpCooldown(Number(data.resend_after)||60);msg("authNotice","أرسلنا الرمز عبر "+(channel==="whatsapp"?"WhatsApp":"SMS")+" إلى الرقم المنتهي بـ "+data.phone_hint+".");
 }
 $("sendSmsBtn").onclick=async()=>{try{await requestPhoneCode("sms");}catch(err){msg("authNotice",err.message,true);}};
 $("sendWhatsappBtn").onclick=async()=>{try{await requestPhoneCode("whatsapp");}catch(err){msg("authNotice",err.message+" يمكنك المحاولة عبر SMS.",true);}};
