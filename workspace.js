@@ -125,7 +125,7 @@ $("resendOtpBtn").onclick=async()=>{const b=$("resendOtpBtn");b.disabled=true;tr
 $("backToSignupBtn").onclick=()=>{$("otpForm").classList.add("hidden");$("signupForm").classList.remove("hidden");pendingSignupEmail="";$("signupOtp").value="";msg("authNotice","يمكنك تعديل بيانات التسجيل.");};
 $("otpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyOtpBtn");b.disabled=true;try{
  const token=$("signupOtp").value.trim();
- if(!/^\\d{6}$/.test(token))throw new Error("أدخل رمزاً صحيحاً مكوّناً من 6 أرقام.");
+ if(!/^\d{6}$/.test(token))throw new Error("أدخل رمزاً صحيحاً مكوّناً من 6 أرقام.");
  const {data,error}=await db.auth.verifyOtp({email:pendingSignupEmail,token,type:"email"});
  if(error)throw error;
  if(!data.session)throw new Error("تم التحقق، لكن تعذر إنشاء جلسة الدخول. أعد المحاولة.");
