@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#c6283d"><meta name="description" content="AHMED GLOBAL AI - منصة إدارة العملاء والاشتراكات والمدفوعات">
-<title>AHMED GLOBAL AI | إدارة الأعمال</title><link rel="stylesheet" href="styles.css?v=20261206-7">
+<title>AHMED GLOBAL AI | إدارة الأعمال</title><link rel="stylesheet" href="styles.css?v=20261206-8">
 </head>
 <body>
 <header><div class="brand"><b>A</b><span><strong>AHMED GLOBAL AI</strong><small data-i18n="tagline">منصة إدارة الأعمال والاشتراكات</small></span></div><div class="head-actions"><button id="langBtn" class="ghost">EN</button><button id="accountSettingsBtn" class="ghost hidden" type="button">⚙ إعدادات الحساب</button><button id="logoutBtn" class="ghost hidden">تسجيل الخروج</button></div></header>
@@ -18,7 +18,12 @@
 <section id="waitingView" class="panel hidden"><h2 data-i18n="accountPending">تم إنشاء حسابك</h2><p data-i18n="pendingText">حسابك مسجل، لكن صلاحية لوحة الإدارة لم تُفعّل بعد. تواصل مع مالك المنصة لتفعيل الصلاحية.</p><button id="waitingLogout" class="secondary" data-i18n="logout">تسجيل الخروج</button></section>
 <section id="dashboard" class="hidden">
  <div class="dash-top"><div><p class="eyebrow" data-i18n="controlPanel">لوحة التحكم</p><h1 data-i18n="dashboardTitle">نظرة عامة على أعمالك</h1><p id="userLabel" class="muted"></p></div><span class="live-pill"><i></i><span data-i18n="connected">قاعدة البيانات متصلة</span></span></div>
- <div class="stats"><article><span data-i18n="customers">العملاء</span><strong id="totalCustomers">0</strong></article><article><span data-i18n="activeSubs">اشتراكات نشطة</span><strong id="activeSubs">0</strong></article><article><span data-i18n="expiring">تنتهي خلال يومين</span><strong id="expiring">0</strong></article><article><span data-i18n="paidRevenue">الإيرادات المسجلة</span><strong id="revenue">$0.00</strong></article></div>
+ <div class="stats owner-stats">
+  <article class="stat-revenue"><span class="stat-icon">↗</span><strong id="revenue">$0.00</strong><span>إيرادات مسجلة</span><small>حسب الدفعات المسجلة فعلياً</small></article>
+  <article class="stat-active"><span class="stat-icon">▦</span><strong id="activeSubs">0</strong><span>الاشتراكات النشطة</span><small>من قاعدة البيانات</small></article>
+  <article class="stat-customers"><span class="stat-icon">♙</span><strong id="totalCustomers">0</strong><span>إجمالي العملاء</span><small>العملاء المسجلون</small></article>
+  <article class="stat-expiring"><span class="stat-icon">◷</span><strong id="expiring">0</strong><span>تنتهي خلال يومين</span><small>تحتاج متابعة التجديد</small></article>
+ </div>
  <section id="adminPhonePanel" class="panel content-panel" style="display:none!important" aria-hidden="true"><h2>أمان حساب المدير</h2><p class="muted">اربط رقم هاتف المدير بالحساب الحالي بعد تسجيل الدخول بالبريد. لا يتم إنشاء حساب مدير جديد.</p><form id="linkPhoneForm" class="form-grid compact"><label><span>رقم هاتف المدير</span><input id="adminPhoneNumber" type="tel" value="+962778321441" required></label><button id="sendPhoneChangeOtp" class="primary" type="submit">إرسال رمز ربط الهاتف</button></form><form id="verifyPhoneChangeForm" class="form-grid compact hidden"><label><span>رمز SMS</span><input id="phoneChangeOtp" inputmode="numeric" maxlength="6" required placeholder="أدخل الرمز المرسل"></label><button class="primary" type="submit">تأكيد ربط الهاتف</button></form><p id="phoneLinkMessage" class="notice" role="status"></p></section><nav class="navtabs" aria-label="القائمة الرئيسية">
   <div class="sidebar-brand"><span class="sidebar-logo">A</span><span><strong>AHMED GLOBAL AI</strong><small>OWNER WORKSPACE</small></span></div>
   <p class="nav-caption">الرئيسية</p>
@@ -33,16 +38,34 @@
   <button class="navtab" data-panel="settingsPanel"><span class="nav-icon">⚙</span>الإعدادات والأمان</button>
   <div class="sidebar-footer"><span class="sidebar-status-dot"></span><span>مساحة المالك</span><small>تحكم كامل بالمنصة</small></div>
  </nav>
- <section id="overviewPanel" class="panel content-panel overview-panel">
-  <div class="overview-welcome"><div><span class="overview-kicker">AHMED GLOBAL AI · OWNER</span><h2>مرحباً بك في مركز التحكم</h2><p>تابع نشاط منصتك وأدر العملاء والاشتراكات وأنظمة الذكاء الاصطناعي من مكان واحد.</p></div><div class="welcome-mark">A</div></div>
-  <div class="overview-section-title"><div><h2>الوصول السريع</h2><p>انتقل مباشرة إلى القسم الذي تريد إدارته</p></div></div>
-  <div class="quick-grid">
-   <button class="quick-card quick-blue" data-goto="customersPanel"><span class="quick-symbol">♙</span><strong>إدارة العملاء</strong><small>العملاء والاشتراكات وتواريخ التجديد</small><span class="quick-arrow">←</span></button>
-   <button class="quick-card quick-red" data-goto="plansPanel"><span class="quick-symbol">▤</span><strong>الباقات والأسعار</strong><small>إدارة الخطط والأسعار ومدد الاشتراك</small><span class="quick-arrow">←</span></button>
-   <button class="quick-card quick-green" data-goto="paymentsPanel"><span class="quick-symbol">◈</span><strong>السجل المالي</strong><small>متابعة الدفعات والإيرادات المسجلة</small><span class="quick-arrow">←</span></button>
-   <button class="quick-card quick-gold" data-goto="aiSystemsPanel"><span class="quick-symbol">✧</span><strong>مركز الذكاء الاصطناعي</strong><small>استعراض الأنظمة والتخصصات المتاحة</small><span class="quick-arrow">←</span></button>
+ <section id="overviewPanel" class="content-panel overview-panel">
+  <div class="overview-welcome">
+   <div class="welcome-copy"><span class="overview-kicker">SMART AI · GLOBAL SOLUTIONS</span><h2>مرحباً بك في منصة</h2><div class="welcome-name">AHMED GLOBAL AI</div><p>منصة ذكاء اصطناعي لإدارة أعمالك بذكاء واحترافية</p><button class="welcome-explore" data-goto="aiSystemsPanel">استكشف قدرات المنصة <span>▷</span></button></div>
+   <div class="welcome-art" aria-hidden="true"><div class="art-orbit"></div><div class="art-globe">🌐</div><div class="art-robot">🤖</div></div>
   </div>
-  <div class="overview-bottom"><div class="overview-note"><span class="note-icon">✓</span><div><strong>حساب المالك</strong><p>أنت داخل مساحة إدارة المنصة. إعدادات الحساب وسجل الأمان متاحة من القائمة الجانبية.</p></div></div><div class="overview-note"><span class="note-icon note-blue">⌁</span><div><strong>حالة الخدمات</strong><p>تظهر حالة كل خدمة داخل قسمها بوضوح، ولن تُعرض الخدمة كفعّالة قبل ربطها واختبارها.</p></div></div></div>
+  <div class="overview-grid">
+   <section class="overview-card systems-overview">
+    <div class="overview-card-head"><div><h2>أنظمة الذكاء الاصطناعي</h2><p>استعرض الأنظمة المتاحة وحالة تجهيزها</p></div><button class="small-primary" data-goto="aiSystemsPanel">جميع الأنظمة ←</button></div>
+    <div class="system-shortcuts">
+     <button class="system-shortcut purple" data-goto="aiSystemsPanel"><i>✧</i><b>مساعد ذكي متعدد المهام</b><small>قيد التجهيز · عرض التفاصيل ←</small></button>
+     <button class="system-shortcut blue" data-goto="aiSystemsPanel"><i>◖</i><b>مكالمات ومؤتمرات صوتية</b><small>قيد التجهيز · عرض التفاصيل ←</small></button>
+     <button class="system-shortcut green" data-goto="aiSystemsPanel"><i>▦</i><b>الحجوزات والجدولة</b><small>قيد التجهيز · عرض التفاصيل ←</small></button>
+     <button class="system-shortcut orange" data-goto="aiSystemsPanel"><i>⌁</i><b>تحليلات وتقارير ذكية</b><small>قيد التجهيز · عرض التفاصيل ←</small></button>
+     <button class="system-shortcut teal" data-goto="aiSystemsPanel"><i>✎</i><b>إنشاء محتوى وتصميمات</b><small>قيد التجهيز · عرض التفاصيل ←</small></button>
+     <button class="system-shortcut pink" data-goto="aiSystemsPanel"><i>⚙</i><b>وكلاء أتمتة الأعمال</b><small>قيد التجهيز · عرض التفاصيل ←</small></button>
+    </div>
+   </section>
+   <section class="overview-card revenue-overview">
+    <div class="overview-card-head"><div><h2>إحصائيات الإيرادات</h2><p>عرض الدفعات المسجلة في المنصة</p></div></div>
+    <div class="chart-periods" role="group" aria-label="الفترة الزمنية"><button class="active" data-period="month">شهر</button><button data-period="week">أسبوع</button><button data-period="quarter">3 أشهر</button><button data-period="year">سنة</button></div>
+    <div class="chart-empty"><div class="chart-y"><span>8K</span><span>6K</span><span>4K</span><span>2K</span><span>0</span></div><div class="chart-lines"><div class="chart-line"></div><div class="chart-line"></div><div class="chart-line"></div><div class="chart-line"></div><div class="chart-line"></div><div class="chart-placeholder">سيظهر الرسم عند توفر دفعات مسجلة</div><div class="chart-x"><span>1 Dec</span><span>8 Dec</span><span>15 Dec</span><span>22 Dec</span><span>31 Dec</span></div></div></div>
+   </section>
+  </div>
+  <div class="overview-bottom-cards">
+   <section class="overview-card security-overview"><div class="overview-card-head"><h2>حالة الأمان</h2><span class="status-tag pending">مراجعة مطلوبة</span></div><div class="security-summary"><span class="security-shield">✓</span><div><b>حالة الحماية قيد التحقق</b><p>لن نعرض أنظمة حماية غير مختبرة على أنها مفعّلة.</p></div></div><div class="security-checks"><div>◷ تشفير البيانات أثناء النقل عبر الاتصال الآمن</div><div>! النسخ الاحتياطي: يحتاج إلى التحقق</div><div>! المراقبة المستمرة: غير مؤكدة حالياً</div></div><button class="text-link" data-goto="settingsPanel">إعدادات الأمان والصلاحيات ←</button></section>
+   <section class="overview-card latest-overview"><div class="overview-card-head"><h2>آخر الاشتراكات</h2><button class="text-link" data-goto="customersPanel">عرض الكل ←</button></div><div class="empty-state"><span>▤</span><b>لا توجد اشتراكات مسجلة بعد</b><small>ستظهر الاشتراكات هنا تلقائياً عند إضافتها.</small></div></section>
+   <section class="overview-card project-overview"><div class="overview-card-head"><h2>متابعة تجهيز المنصة</h2><span class="status-tag pending">قيد التطوير</span></div><div class="project-progress"><div><span>إدارة العملاء والاشتراكات</span><b>جاهز للإدارة</b></div><div><span>أنظمة الذكاء الاصطناعي</span><b>قيد التجهيز</b></div><div><span>بوابات الدفع والتحويل</span><b>غير مربوطة</b></div><div><span>التنبيهات الآلية</span><b>تحتاج ربط خدمة</b></div></div><button class="text-link" data-goto="alertsPanel">متابعة التنبيهات ←</button></section>
+  </div>
  </section>
 
  <section id="settingsPanel" class="panel content-panel hidden">
