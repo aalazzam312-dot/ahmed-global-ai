@@ -176,23 +176,21 @@ function startSignupOtpCooldown(seconds=60){
 }
 async function sendSignupOtp(){
  const email=$("signupEmail").value.trim().toLowerCase();
- const password=$("signupPassword").value;
  const phone=internationalPhone("signupCountryCode","signupPhone");
  if(!email)throw new Error("أدخل البريد الإلكتروني أولاً.");
- if(password.length<50)throw new Error("كلمة المرور يجب أن تكون 50 حرفاً على الأقل. عدد الأحرف المدخل: "+password.length);
- pendingSignupPassword=password;
+ pendingSignupPassword="";
  pendingSignupPhone=phone;
- const {data,error}=await db.auth.signUp({email,password,options:{data:signupMetadata()}});
+ const {data,error}=await db.auth.signInWithOtp({email,options:{shouldCreateUser:true,data:signupMetadata()}});
  if(error)throw error;
- if(data?.session)throw new Error("تأكيد البريد غير مفعّل في إعدادات المشروع؛ لا يمكن إكمال تسجيل OTP بأمان قبل تفعيل تأكيد البريد.");
  pendingSignupEmail=email;
+ pendingOtpType="email";
  sessionStorage.setItem(pendingPhoneStorageKey,phone);
  sessionStorage.setItem(pendingEmailStorageKey,email);
  sessionStorage.setItem(pendingTypeStorageKey,"signup");
  $("signupForm").classList.add("hidden");
  $("otpForm").classList.remove("hidden");
  document.querySelector('[data-otp-group="signupOtp"] .otp-cell')?.focus();
- msg("authNotice","أرسلنا رمز التحقق إلى بريدك. افحص الوارد والرسائل غير المرغوب فيها.");
+ msg("authNotice","تم طلب رمز التسجيل إلى بريدك. إذا لم تصلك رسالة، فتحقق من إعداد SMTP في المشروع.");
  startSignupOtpCooldown();
 }
 $("signupForm").onsubmit=async e=>{e.preventDefault();const b=$("signupBtn");b.disabled=true;try{await sendSignupOtp();}catch(err){msg("authNotice",err.message||"تعذر إرسال رمز التحقق. حاول لاحقاً.",true);}finally{b.disabled=false;}};
@@ -209,8 +207,6 @@ $("resendOtpBtn").onclick=async()=>{
 $("backToSignupBtn").onclick=()=>{$("otpForm").classList.add("hidden");$("signupForm").classList.remove("hidden");pendingSignupEmail="";clearOtpGroup("signupOtp");msg("authNotice","يمكنك تعديل بيانات التسجيل.");};
 $("otpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyOtpBtn");b.disabled=true;try{
  const token=$("signupOtp").value.trim();
- const chosenPassword=pendingSignupPassword;
- if(pendingOtpType==="signup"&&chosenPassword.length<50)throw new Error("كلمة المرور يجب أن تكون 50 حرفاً على الأقل. عدد الأحرف المحفوظ: "+chosenPassword.length);
  if(!/^\d{6}$/.test(token))throw new Error("أدخل رمزاً صحيحاً مكوّناً من 6 أرقام.");
  const {data,error}=await db.auth.verifyOtp({email:pendingSignupEmail,token,type:pendingOtpType});
  if(error)throw error;
