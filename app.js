@@ -236,7 +236,9 @@ async function sendAiChatMessage(){
  }finally{aiAbortController=null;button.disabled=false;if(stop)stop.hidden=true;input.focus();}
 }
 document.querySelectorAll("[data-ai-feature]").forEach(cardButton=>cardButton.addEventListener("click",()=>{
- activeAiFeature=cardButton.dataset.aiFeature||"assistant";
+ const nextFeature=cardButton.dataset.aiFeature||"assistant";
+ if(nextFeature!==activeAiFeature){aiConversationId=null;aiChatHistory.length=0;$("aiChatMessages").replaceChildren();addAiChatMessage("assistant","بدأت محادثة جديدة في النظام المحدد.");}
+ activeAiFeature=nextFeature;
  const input=$("aiChatInput");
  $("aiChatStatus").textContent="تم اختيار النظام: "+(cardButton.dataset.aiLabel||"المساعد الذكي")+". اكتب طلبك لتشغيله.";
  input.placeholder="اكتب طلبك لخدمة "+(cardButton.dataset.aiLabel||"المساعد الذكي")+"...";
