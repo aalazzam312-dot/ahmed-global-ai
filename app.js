@@ -12,8 +12,22 @@ const dict={
 };
 function say(message,error=false){const el=$("authMessage");el.textContent=message||"";el.className="notice"+(error?" error":"");}
 function startOtpCooldown(button,seconds=60){if(!button)return;const original=button.dataset.originalLabel||button.textContent;button.dataset.originalLabel=original;const until=Date.now()+seconds*1000;button.dataset.cooldownUntil=String(until);button.disabled=true;let timer=null;const tick=()=>{const left=Math.max(0,Math.ceil((until-Date.now())/1000));if(left===0){if(timer)clearInterval(timer);button.disabled=false;button.textContent=original;delete button.dataset.cooldownUntil;return;}button.textContent="إعادة الإرسال بعد "+left+" ثانية";};timer=setInterval(tick,1000);tick();}
-function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.querySelectorAll("[data-i18n]").forEach(el=>{const v=dict[lang][el.dataset.i18n];if(v)el.textContent=v;});$("langBtn").textContent=lang==="ar"?"EN":"عربي";}
-$("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";applyLang();};
+function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=["ar","he","fa","ur","ps","sd","ug","yi"].includes(lang)?"rtl":"ltr";document.querySelectorAll("[data-i18n]").forEach(el=>{const v=dict[lang]?.[el.dataset.i18n];if(v)el.textContent=v;});}
+function googleTranslateElementInit(){
+  new google.translate.TranslateElement({pageLanguage:"ar",autoDisplay:false,multilanguagePage:true},"google_translate_element");
+  const syncLanguages=()=>{
+    const source=document.querySelector(".goog-te-combo"),picker=$("languageSelect");
+    if(!source||!picker){setTimeout(syncLanguages,250);return;}
+    picker.innerHTML="";
+    Array.from(source.options).forEach(option=>{if(!option.value)return;const copy=document.createElement("option");copy.value=option.value;copy.textContent=option.textContent;picker.appendChild(copy);});
+    picker.value="ar";
+    picker.onchange=()=>{lang=picker.value||"ar";document.documentElement.lang=lang;document.documentElement.dir=["ar","he","fa","ur","ps","sd","ug","yi"].includes(lang)?"rtl":"ltr";source.value=lang;source.dispatchEvent(new Event("change",{bubbles:true}));};
+  };
+  syncLanguages();
+}
+window.googleTranslateElementInit=googleTranslateElementInit;
+(function loadTranslationEngine(){const script=document.createElement("script");script.src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";script.async=true;script.onerror=()=>{const picker=$("languageSelect");if(picker)picker.title="تعذر تحميل خدمة الترجمة. تحقق من اتصال الإنترنت.";};document.head.appendChild(script);})();
+
 $("emailOtpToggle").onclick=()=>{$("authForm").classList.add("hidden");$("emailOtpForm").classList.remove("hidden");$("forgotPasswordBtn").classList.add("hidden");$("emailOtpToggle").classList.add("hidden");say("سنرسل رمزاً إلى بريد المالك المسجّل.");};
 $("backFromEmailOtp").onclick=()=>{$("emailOtpForm").classList.add("hidden");$("ownerOtpEntry").classList.add("hidden");$("authForm").classList.remove("hidden");$("forgotPasswordBtn").classList.remove("hidden");$("emailOtpToggle").classList.remove("hidden");say("");};
 $("emailOtpForm").onsubmit=async e=>{e.preventDefault();const btn=$("sendOwnerOtp");btn.disabled=true;try{const {error}=await db.auth.signInWithOtp({email:OWNER_EMAIL,options:{shouldCreateUser:false}});if(error)throw error;$("ownerOtpEntry").classList.remove("hidden");say("تم طلب رمز الدخول. افحص بريد المالك.");}catch(err){say(err.message||"تعذر إرسال الرمز. قد يلزم إعداد SMTP وقالب OTP في Supabase.",true);}finally{startOtpCooldown(btn);}};
