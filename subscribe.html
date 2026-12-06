@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10264a"><title>الاشتراك | AHMED GLOBAL AI</title>
+<link rel="stylesheet" href="styles.css?v=20261206-11">
+<style>
+body{background:#f3f6fb;color:#17243b;font-family:Tahoma,Arial,sans-serif}
+.checkout-wrap{max-width:900px;margin:34px auto;padding:18px}
+.checkout-hero{padding:28px;border-radius:20px;background:linear-gradient(120deg,#0d1d3b,#2856a6);color:#fff}
+.checkout-hero h1{margin:0 0 8px;font-size:27px}.checkout-hero p{margin:0;color:#d9e5f8;line-height:1.8}
+.checkout-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.checkout-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:20px;box-shadow:0 8px 24px #172b4d0a}
+.checkout-card h2{margin:0 0 14px;font-size:17px}
+.checkout-form{display:grid;gap:12px}.checkout-form label{display:grid;gap:6px;font-size:12px;font-weight:700}
+.checkout-form input,.checkout-form select{width:100%;padding:12px;border:1px solid #d8e0ec;border-radius:9px;font:inherit;background:#fff}
+.pay-method{padding:13px;border:1px solid #e0e7f0;border-radius:12px;margin:10px 0}
+.pay-method strong{display:block;margin-bottom:6px}.pay-number{font-size:19px;font-weight:900;letter-spacing:.5px;direction:ltr;text-align:right;color:#173c79}
+.copy-btn{border:1px solid #d5deeb;border-radius:8px;background:#f6f8fc;padding:6px 10px;margin-top:8px}
+.notice-box{padding:12px;border-radius:10px;background:#fff8e9;color:#78531b;font-size:12px;line-height:1.8}
+#checkoutMessage{white-space:pre-wrap;line-height:1.8;font-size:13px}
+@media(max-width:700px){.checkout-grid{grid-template-columns:1fr}.checkout-wrap{margin:12px auto;padding:12px}.checkout-hero{padding:21px}.checkout-hero h1{font-size:22px}}
+</style>
+</head>
+<body>
+<main class="checkout-wrap">
+<header class="checkout-hero"><p style="font-size:11px;letter-spacing:1px">AHMED GLOBAL AI · GLOBAL SUBSCRIPTIONS</p><h1>اختر باقتك وابدأ الاشتراك</h1><p>أرسل طلب الاشتراك بعد التحويل. لن يتفعّل الحساب إلا بعد التحقق من وصول المبلغ.</p></header>
+<div class="checkout-grid">
+<section class="checkout-card">
+<h2>بيانات المشترك</h2>
+<form id="checkoutForm" class="checkout-form">
+<label>الاسم الكامل<input id="fullName" maxlength="120" required autocomplete="name"></label>
+<label>البريد الإلكتروني<input id="email" type="email" maxlength="254" required autocomplete="email"></label>
+<label>رقم الهاتف مع مفتاح الدولة<input id="phone" type="tel" maxlength="32" required autocomplete="tel" placeholder="+962..."></label>
+<label>الدولة<input id="country" maxlength="80" required autocomplete="country-name"></label>
+<label>اختر الباقة<select id="plan" required><option value="">جاري تحميل الباقات...</option></select></label>
+<label>طريقة التحويل<select id="method" required><option value="orange_money">Orange Money الأردن</option><option value="bank_transfer">البنك الإسلامي الأردني</option></select></label>
+<label>اسم الشخص الذي أرسل الحوالة<input id="senderName" maxlength="120" required></label>
+<label>رقم هاتف المحوّل<input id="senderPhone" type="tel" maxlength="32" required></label>
+<label>رقم العملية / مرجع الحوالة<input id="reference" maxlength="160" required placeholder="أدخل رقم العملية كما يظهر في الإيصال"></label>
+<button id="submitRequest" class="primary" type="submit">إرسال طلب الاشتراك</button>
+<p id="checkoutMessage" role="status" aria-live="polite"></p>
+</form>
+</section>
+<section class="checkout-card">
+<h2>حوّل قيمة الباقة إلى إحدى الوسيلتين</h2>
+<div class="pay-method"><strong>Orange Money الأردن</strong><div class="pay-number">0778321441</div><button class="copy-btn" type="button" data-copy="0778321441">نسخ الرقم</button></div>
+<div class="pay-method"><strong>البنك الإسلامي الأردني · رقم الهاتف المرتبط بالحساب</strong><div class="pay-number">0781974332</div><button class="copy-btn" type="button" data-copy="0781974332">نسخ الرقم</button></div>
+<div class="notice-box">قبل التحويل، تأكد من أن اسم المستفيد والرقم صحيحان من تطبيق البنك أو المحفظة. لا ترسل كلمة مرور أو رمز تحقق. احتفظ بإيصال التحويل وأدخل رقم العملية في النموذج.</div>
+<div class="notice-box" style="margin-top:10px">بعد إرسال الطلب سيظهر في لوحة المالك بحالة «بانتظار التحقق». لا يتم تفعيل الاشتراك تلقائياً عند إرسال النموذج.</div>
+<a href="index.html" style="display:inline-block;margin-top:16px;color:#2856a6">العودة إلى الصفحة الرئيسية</a>
+</section>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="checkout.js?v=20261206-1"></script>
+</body></html>
