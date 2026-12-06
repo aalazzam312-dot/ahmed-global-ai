@@ -1,1 +1,0 @@
-alter view public.subscription_expiry_queue set (security_invoker = true);
