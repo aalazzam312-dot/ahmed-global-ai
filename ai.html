@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مركز الذكاء الاصطناعي | AHMED GLOBAL AI</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d31;--line:#273751;--text:#edf3ff;--muted:#aab8ce;--accent:#83a9ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#0b1220,#14223a);color:var(--text);font-family:system-ui,Tahoma,Arial;min-height:100vh;padding:20px}
+main{max-width:900px;margin:24px auto}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 16px 50px #0003}
+h1{font-size:25px;margin:0 0 8px}h2{font-size:18px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px;line-height:1.8}
+label{display:block;font-size:13px;margin:12px 0 6px}input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0c1628;color:var(--text);font:inherit}
+button,.linkbtn{border:0;border-radius:10px;padding:11px 16px;background:#3159a5;color:white;font:inherit;cursor:pointer;margin-top:12px}button:disabled{opacity:.5;cursor:wait}.secondary{background:#273751}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}.hidden{display:none!important}
+#messages{display:flex;flex-direction:column;gap:9px;min-height:120px;max-height:420px;overflow:auto;background:#0c1628;padding:12px;border-radius:12px}
+.msg{padding:11px 13px;border-radius:12px;white-space:pre-wrap;line-height:1.8;max-width:92%;overflow-wrap:anywhere}.assistant{background:#1b2a43;align-self:flex-start}.user{background:#3159a5;align-self:flex-end}.system{background:#49351e;color:#ffdfa9;align-self:center}
+.quota{display:flex;gap:8px;flex-wrap:wrap}.pill{border:1px solid var(--line);border-radius:99px;padding:7px 11px;font-size:12px;color:var(--muted)}
+a{color:#a9c4ff}footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+</style>
+</head>
+<body><main>
+<header><h1>AHMED GLOBAL AI</h1><p class="muted">مساحة العمل الذكية للمشتركين — سجّل الدخول بالبريد الإلكتروني المسجل في اشتراكك.</p></header>
+<section id="auth" class="panel">
+<h2>تسجيل الدخول أو إنشاء حساب</h2>
+<label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com">
+<label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password" minlength="8">
+<div class="row"><button id="login">تسجيل الدخول</button><button id="signup" class="secondary">إنشاء حساب جديد</button></div>
+<p id="authStatus" class="muted">إذا أنشأت حساباً جديداً، أكّد بريدك الإلكتروني أولاً، واستخدم البريد نفسه المسجل في طلب اشتراكك.</p>
+</section>
+<section id="workspace" class="hidden">
+<div class="panel"><div class="row"><div><h2 id="welcome">مساحة العمل</h2><p id="plan" class="muted">جارٍ التحقق من الاشتراك...</p></div><button id="logout" class="secondary">تسجيل الخروج</button></div><div id="quota" class="quota"></div><p id="workspaceStatus" class="muted"></p></div>
+<div class="panel"><h2>اختر نظام الذكاء الاصطناعي</h2>
+<label>الخدمة</label><select id="feature">
+<option value="assistant">المساعد الذكي العام</option><option value="restaurant_support">خدمة عملاء المطاعم</option><option value="restaurant_orders">الطلبات والحجوزات</option><option value="restaurant_analytics">تحليل المطاعم</option><option value="employee_assistant">مساعد الموظفين</option><option value="document_analysis">تحليل المستندات والنصوص</option><option value="business_reports">تقارير الأعمال</option><option value="hotel_guest">مساعد نزلاء الفنادق</option><option value="hotel_requests">طلبات النزلاء</option><option value="shopping_assistant">مساعد التسوق</option><option value="marketing">التسويق والحملات</option><option value="sales_followup">متابعة العملاء المحتملين</option><option value="design_brief">إعداد موجز التصميم</option><option value="organization">التنظيم وإدارة المهام</option>
+</select>
+<div id="messages" aria-live="polite"><div class="msg assistant">أهلاً بك. اختر الخدمة واكتب طلبك للبدء.</div></div>
+<label>رسالتك</label><textarea id="prompt" rows="3" maxlength="4000" placeholder="اكتب المهمة أو السؤال..."></textarea>
+<button id="send">إرسال إلى الذكاء الاصطناعي</button><button id="clear" class="secondary">محادثة جديدة</button>
+<p class="muted">تُحتسب وحدات الاستخدام بحسب رد المزوّد وحدود باقتك. بعض الوظائف مثل المكالمات الهاتفية وتوليد الصور الفعلي تحتاج مزودات إضافية وليست ضمن هذه المحادثة النصية.</p>
+</div>
+</section>
+<footer>© AHMED GLOBAL AI</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=> {
+const URL="https://ldqyfoydrlktvzgcxiqn.supabase.co";
+const KEY="sb_publishable_hiHjChyOou8HGC8-IdDsgg_YrAfyiG-";
+const db=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);let history=[];
+function add(role,text){const el=document.createElement("div");el.className="msg "+role;el.textContent=text;$("messages").appendChild(el);$("messages").scrollTop=$("messages").scrollHeight;}
+function setAuthMessage(t){$("authStatus").textContent=t;}
+async function refreshQuota(){
+ const {data,error}=await db.rpc("get_my_ai_quota");
+ if(error){$("workspaceStatus").textContent="تعذر قراءة حالة الاشتراك: "+error.message;return false;}
+ if(data?.unlimited){$("plan").textContent="حساب مالك المنصة — استخدام إداري غير محدود";$("quota").innerHTML='<span class="pill">حساب المالك</span>';return true;}
+ if(!data?.linked){$("plan").textContent="لم يتم العثور على ملف عميل مرتبط بهذا البريد."; $("workspaceStatus").textContent="تأكد من أن بريد الدخول مطابق للبريد المسجل في اشتراكك وأن البريد مؤكّد.";return false;}
+ if(!data?.subscribed){$("plan").textContent="لا يوجد اشتراك نشط على الحساب."; $("workspaceStatus").textContent="جدّد اشتراكك أو تواصل مع إدارة المنصة.";return false;}
+ $("plan").textContent="الباقة: "+data.plan_name+" — تنتهي: "+data.subscription_end;
+ $("quota").innerHTML="";
+ [["الطلبات المتبقية",data.remaining_requests],["الطلبات المستخدمة",data.used_requests+"/"+data.monthly_request_limit],["التوكنز المتبقية",data.remaining_tokens],["حد التوكنز الشهري",data.monthly_token_limit]].forEach(([k,v])=>{const s=document.createElement("span");s.className="pill";s.textContent=k+": "+v;$("quota").appendChild(s);});
+ $("workspaceStatus").textContent="اشتراكك نشط. يتم تحديث الاستهلاك بعد كل طلب.";
+ return true;
+}
+async function openSession(session){
+ if(!session){$("auth").classList.remove("hidden");$("workspace").classList.add("hidden");return;}
+ $("auth").classList.add("hidden");$("workspace").classList.remove("hidden");
+ $("welcome").textContent="مرحباً "+(session.user.email||"");
+ const linked=await db.rpc("link_my_customer_account");
+ if(linked.error && !String(linked.error.message).includes("customer_account_already_linked")){
+   $("workspaceStatus").textContent="تعذر ربط ملف الاشتراك: "+linked.error.message;
+ }
+ await refreshQuota();
+}
+$("login").onclick=async()=>{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){setAuthMessage(error.message);return;}await openSession(data.session);};
+$("signup").onclick=async()=>{const {data,error}=await db.auth.signUp({email:$("email").value.trim(),password:$("password").value,options:{emailRedirectTo:location.origin+location.pathname}});if(error){setAuthMessage(error.message);return;}setAuthMessage(data.session?"تم إنشاء الحساب.":"أرسلنا رسالة تأكيد إلى بريدك. أكّد البريد ثم سجّل الدخول.");};
+$("logout").onclick=async()=>{await db.auth.signOut();history=[];openSession(null);};
+$("clear").onclick=()=>{history=[];$("messages").replaceChildren();add("assistant","بدأنا محادثة جديدة. كيف أساعدك؟");};
+$("send").onclick=async()=>{
+ const text=$("prompt").value.trim();if(!text)return;
+ const btn=$("send");btn.disabled=true;add("user",text);$("prompt").value="";history.push({role:"user",content:text});
+ try{
+  const {data,error}=await db.functions.invoke("business-ai-assistant",{body:{messages:history.slice(-12),feature:$("feature").value}});
+  if(error){let msg=error.message||"تعذر الاتصال.";try{const j=await error.context?.json?.();if(j?.error)msg=j.error;}catch(_){}throw new Error(msg);}
+  if(data?.error)throw new Error(data.error);
+  history.push({role:"assistant",content:data.answer});add("assistant",data.answer);
+  const u=data.usage||{};$("workspaceStatus").textContent="استهلاك هذا الرد: "+(u.total_tokens||0)+" توكنز.";
+  await refreshQuota();
+ }catch(e){add("system",e.message||"حدث خطأ.");history.pop();}finally{btn.disabled=false;}
+};
+$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("send").click();}});
+db.auth.getSession().then(({data})=>openSession(data.session));
+db.auth.onAuthStateChange((_event,session)=>{if(session)openSession(session);});
+})();
+</script>
+</body></html>
