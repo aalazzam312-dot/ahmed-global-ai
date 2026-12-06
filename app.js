@@ -223,6 +223,33 @@ document.querySelectorAll("[data-ai-feature]").forEach(cardButton=>cardButton.ad
  input.placeholder="اكتب طلبك لخدمة "+(cardButton.dataset.aiLabel||"المساعد الذكي")+"...";
  input.focus();
 }));
+$("refreshAiUsage")?.addEventListener("click",async()=>{
+ const body=$("aiUsageRows");if(!body)return;
+ if(!currentUser||currentUser.id!==OWNER_UID){body.innerHTML="<tr><td colspan='4'>غير مصرح.</td></tr>";return;}
+ body.innerHTML="<tr><td colspan='4'>جارٍ تحميل سجل الاستخدام...</td></tr>";
+ try{
+  const [{data:usage,error:usageError},{data:customersData,error:customersError}]=await Promise.all([
+   db.from("ai_usage").select("customer_id,total_tokens,created_at,status").order("created_at",{ascending:false}).limit(100),
+   db.from("customers").select("id,full_name")
+  ]);
+  if(usageError)throw usageError;if(customersError)throw customersError;
+  const names=new Map((customersData||[]).map(c=>[c.id,c.full_name]));
+  const grouped=new Map();
+  for(const row of usage||[]){
+   const key=row.customer_id;
+   if(!grouped.has(key))grouped.set(key,{name:names.get(key)||"عميل غير معروف",requests:0,tokens:0,last:row.created_at});
+   const item=grouped.get(key);if(row.status==="completed"){item.requests++;item.tokens+=Number(row.total_tokens)||0;}
+   if(new Date(row.created_at)>new Date(item.last))item.last=row.created_at;
+  }
+  body.replaceChildren();
+  if(!grouped.size){body.innerHTML="<tr><td colspan='4'>لا توجد طلبات مسجلة بعد.</td></tr>";return;}
+  for(const item of grouped.values()){
+   const tr=document.createElement("tr");
+   [item.name,String(item.requests),item.tokens.toLocaleString(),new Date(item.last).toLocaleString()].forEach(value=>{const td=document.createElement("td");td.textContent=value;tr.appendChild(td);});
+   body.appendChild(tr);
+  }
+ }catch(e){body.innerHTML="";const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=4;td.textContent="تعذر تحميل الاستهلاك: "+(e.message||"خطأ غير معروف");tr.appendChild(td);body.appendChild(tr);}
+});
 $("sendAiMessage").addEventListener("click",sendAiChatMessage);
 $("aiChatInput").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendAiChatMessage();}});
 $("clearAiChat").addEventListener("click",()=>{aiChatHistory.length=0;$("aiChatMessages").replaceChildren();addAiChatMessage("assistant","بدأنا محادثة جديدة. كيف أساعدك في أعمالك؟");$("aiChatStatus").textContent="محادثة جديدة — اكتب طلبك.";});
