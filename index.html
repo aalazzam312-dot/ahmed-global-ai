@@ -154,6 +154,12 @@
  <section id="alertsPanel" class="panel content-panel hidden"><h2 data-i18n="alerts">التنبيهات</h2><div id="alertList" class="alert-list"></div><p class="tiny muted" data-i18n="alertNote">تُجهّز قائمة تذكير قبل يومين من الانتهاء. إرسال رسائل SMS أو البريد تلقائياً يحتاج ربط مزود إرسال.</p></section>
  <section id="aiSystemsPanel" class="panel content-panel hidden">
   <div class="section-head"><div><h2>مركز أنظمة الذكاء الاصطناعي</h2><p class="tiny muted">كتالوج الخدمات المستهدف للشركات والمطاعم والفنادق والمتاجر في العالم العربي</p></div></div>
+  <section class="ai-assistant-shell" aria-labelledby="aiAssistantTitle">
+   <div class="ai-assistant-head"><div><span class="ai-live-dot"></span><h3 id="aiAssistantTitle">المساعد الذكي للأعمال</h3><p>محادثة مباشرة مع مساعدك التنفيذي — مفعّل بعد ربط مفتاح مزود الذكاء الاصطناعي</p></div><button type="button" id="clearAiChat" class="secondary mini">محادثة جديدة</button></div>
+   <div id="aiChatMessages" class="ai-chat-messages" aria-live="polite"><div class="ai-message assistant">مرحباً! أستطيع مساعدتك في تخطيط الأعمال، إعداد التقارير، التسويق، وخدمة العملاء. اكتب طلبك للبدء.</div></div>
+   <div class="ai-chat-compose"><textarea id="aiChatInput" rows="3" maxlength="4000" placeholder="اكتب سؤالك أو المهمة التي تريد المساعدة فيها..."></textarea><button type="button" id="sendAiMessage" class="primary">إرسال إلى المساعد</button></div>
+   <p id="aiChatStatus" class="tiny muted" role="status">المساعد متاح لمالك المنصة. لا يقرأ بيانات العملاء ولا ينفّذ عمليات على المنصة في هذه النسخة.</p>
+  </section>
   <div class="system-groups">
    <div class="system-group"><h3>المطاعم والكافيهات</h3><div class="system-grid">
     <article class="system-card"><span class="system-status">قيد الربط</span><h3>مساعد خدمة العملاء</h3><p>يرد على الأسئلة المتكررة حول المنيو والأسعار وساعات العمل.</p></article>
@@ -188,7 +194,7 @@
       return;
     }
     var app=document.createElement('script');
-    app.src='app.js?v=20261206-11';
+    app.src='app.js?v=20261206-12';
     document.body.appendChild(app);
   }
   var primary=document.createElement('script');
