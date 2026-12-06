@@ -219,7 +219,8 @@
     box.textContent=message;
   }
   window.addEventListener('error',function(e){
-    if(e&&e.message) showLoadError('تعذر تشغيل صفحة الدخول: '+e.message+' — حدّث الصفحة أو جرّب متصفحاً آخر.');
+    var file=String(e&&e.filename||'');
+    if(e&&e.message&&(/\/app\.js(?:\?|$)/.test(file)||!file)) showLoadError('تعذر تشغيل كود المنصة: '+e.message+(e.lineno?' (السطر '+e.lineno+')':'')+' — أرسل هذه الرسالة للدعم.');
   });
   window.addEventListener('unhandledrejection',function(e){
     var reason=e&&e.reason;
@@ -233,7 +234,7 @@
     }
     started=true;
     var app=document.createElement('script');
-    app.src='app.js?v=20261206-login-loader-fix-3';
+    app.src='app.js?v=20261206-login-loader-fix-4';
     app.onerror=function(){showLoadError('تعذر تحميل ملف تشغيل المنصة. أعد تحميل الصفحة بعد قليل.');};
     document.body.appendChild(app);
   }
