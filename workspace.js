@@ -1,6 +1,6 @@
 const SUPABASE_URL="https://ldqyfoydrlktvzgcxiqn.supabase.co";
 const SUPABASE_KEY="sb_publishable_hiHjChyOou8HGC8-IdDsgg_YrAfyiG-";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:"ahmed-global-ai-customer-auth",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
 let currentUser=null,organizations=[],activeOrg=null,currentMemberships=[];
 const show=(id,on=true)=>$(id).classList.toggle("hidden",!on);
