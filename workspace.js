@@ -144,6 +144,7 @@ function setupOtpGroup(id){
  });
 }
 setupOtpGroup("signupOtp");setupOtpGroup("phoneOtp");
+function clearOtpGroup(id){const group=document.querySelector('[data-otp-group="'+id+'"]');if(group)group.querySelectorAll(".otp-cell").forEach(x=>x.value="");$(id).value="";}
 function signupMetadata(){return {full_name:$("fullName").value.trim(),organization_name:$("orgName").value.trim(),country:$("country").value.trim(),industry:$("industry").value.trim(),language:"ar"};}
 function startSignupOtpCooldown(seconds=60){
  const button=$("resendOtpBtn");button.disabled=true;
@@ -171,7 +172,7 @@ async function sendSignupOtp(){
  sessionStorage.setItem(pendingTypeStorageKey,"signup");
  $("signupForm").classList.add("hidden");
  $("otpForm").classList.remove("hidden");
- $("signupOtp").focus();
+ document.querySelector('[data-otp-group="signupOtp"] .otp-cell')?.focus();
  msg("authNotice","أرسلنا رمز التحقق إلى بريدك. افحص الوارد والرسائل غير المرغوب فيها.");
  startSignupOtpCooldown();
 }
@@ -186,7 +187,7 @@ $("resendOtpBtn").onclick=async()=>{
   startSignupOtpCooldown();
  }catch(err){msg("authNotice",err.message||"تعذر إعادة إرسال الرمز.",true);b.disabled=false;}
 };
-$("backToSignupBtn").onclick=()=>{$("otpForm").classList.add("hidden");$("signupForm").classList.remove("hidden");pendingSignupEmail="";$("signupOtp").value="";msg("authNotice","يمكنك تعديل بيانات التسجيل.");};
+$("backToSignupBtn").onclick=()=>{$("otpForm").classList.add("hidden");$("signupForm").classList.remove("hidden");pendingSignupEmail="";clearOtpGroup("signupOtp");msg("authNotice","يمكنك تعديل بيانات التسجيل.");};
 $("otpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyOtpBtn");b.disabled=true;try{
  const token=$("signupOtp").value.trim();
  const chosenPassword=pendingSignupPassword;
