@@ -17,7 +17,7 @@ Deno.serve(async(req)=>{
  if(!sid||!secret||!verify)return out(503,{error:"Twilio Verify is not configured"});
  let body:any;try{body=await req.json()}catch{return out(400,{error:"Invalid request"})}
  const phone=String(body.phone||user.user_metadata?.phone_number||"").trim(),code=String(body.code||"").trim();
- if(!/^\+[1-9]\d{7,14}$/.test(phone)||!/^\d{6}$/.test(code))return out(400,{error:"Invalid phone or code"});
+ if((phone&&!/^\+[1-9]\d{7,14}$/.test(phone))||!/^\d{6}$/.test(code))return out(400,{error:"Invalid phone or code"});
  const admin=createClient(url,service);const {data:profile}=await admin.from("profiles").select("phone_verified").eq("id",user.id).maybeSingle();const {data:stored,error:storedError}=await admin.rpc(profile?.phone_verified?"get_verified_phone":"get_pending_phone",{p_user_id:user.id});if(storedError||!stored)return out(400,{error:"لا يوجد رقم هاتف محفوظ لطلب التحقق."});if(phone&&phone!==stored)return out(400,{error:"تعذر التحقق من بيانات الهاتف المسجلة."});const targetPhone=stored;const ip=(req.headers.get("x-forwarded-for")||"").split(",")[0].trim()||null;
  const {data:t}=await admin.from("phone_otp_throttle").select("*").eq("user_id",user.id).maybeSingle();
  if(t?.locked_until&&new Date(t.locked_until).getTime()>Date.now())return out(429,{error:"تم إيقاف المحاولات مؤقتاً لمدة 30 دقيقة."});
