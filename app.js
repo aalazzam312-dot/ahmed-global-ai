@@ -102,6 +102,7 @@ function renderPaymentRequests(){
   return '<tr><td>'+esc(r.full_name)+'<small>'+esc(r.email)+' · '+esc(r.phone)+'</small></td><td>'+esc(r.plan_name)+'<small>'+money(r.amount)+'</small></td><td>'+esc(method)+'</td><td>'+esc(r.sender_name)+'<small>'+esc(r.sender_phone)+'</small></td><td>'+esc(r.transfer_reference)+'</td><td>'+esc(labels[r.status]||r.status)+'</td><td>'+actions+'</td></tr>';
  }).join("")||'<tr><td colspan="7" class="muted">لا توجد طلبات اشتراك حتى الآن.</td></tr>';
 }
+$("refreshPaymentRequests").onclick=()=>refreshData();
 $("paymentRequestRows").onclick=async e=>{
  const approve=e.target.closest("[data-approve-request]"),reject=e.target.closest("[data-reject-request]");
  if(!approve&&!reject)return;
