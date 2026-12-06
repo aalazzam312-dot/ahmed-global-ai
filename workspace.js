@@ -9,7 +9,7 @@ function fillCountrySelect(id,preferred="JO"){
  const select=$(id);if(!select)return;
  const names=new Intl.DisplayNames(["ar"],{type:"region"});
  const unique=new Map(callingCountries);
- select.innerHTML=[...unique.entries()].sort((a,b)=>names.of(a[0]).localeCompare(names.of(b[0]),"ar")).map(([iso,dial])=>'<option value="'+dial+'" data-iso="'+iso+'">'+esc(names.of(iso)||iso)+' ('+dial+')</option>').join("");
+ select.replaceChildren();[...unique.entries()].sort((a,b)=>(names.of(a[0])||a[0]).localeCompare(names.of(b[0])||b[0],"ar")).forEach(([iso,dial])=>{const option=document.createElement("option");option.value=dial;option.dataset.iso=iso;option.textContent=(names.of(iso)||iso)+" ("+dial+")";select.appendChild(option);});
  const option=[...select.options].find(o=>o.dataset.iso===preferred);if(option)select.value=option.value;
 }
 fillCountrySelect("loginCountryCode");fillCountrySelect("signupCountryCode");
