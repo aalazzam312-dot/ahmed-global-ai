@@ -63,7 +63,7 @@ $("bookingForm").onsubmit=async e=>{e.preventDefault();if(!activeOrg)return;try{
  const start=new Date($("bookingStart").value),end=new Date($("bookingEnd").value);if(!(end>start))throw new Error("وقت نهاية الحجز يجب أن يكون بعد بدايته.");
  const {error}=await db.from("bookings").insert({org_id:activeOrg.id,customer_name:$("bookingName").value.trim(),contact:$("bookingContact").value.trim()||null,starts_at:start.toISOString(),ends_at:end.toISOString(),status:"pending"});
  if(error)throw error;$("bookingForm").reset();msg("workspaceNotice","تم حفظ الحجز.");await loadBookings();
- }catch(err){msg("workspaceNotice",err.message||"تعذر حفظ الحجز.",true);}};
+ }catch(err){msg("workspaceNotice",err.code==="23P01"?"يوجد حجز آخر يتعارض مع هذا الوقت في مساحة العمل. اختر وقتاً مختلفاً.":(err.message||"تعذر حفظ الحجز."),true);}};
 $("refreshBookings").onclick=()=>loadBookings().catch(e=>msg("workspaceNotice",e.message,true));
 $("logout").onclick=async()=>{await db.auth.signOut();currentUser=null;displayAuth();};
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"||!session){currentUser=null;displayAuth();}});
