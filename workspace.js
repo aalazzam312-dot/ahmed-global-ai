@@ -186,7 +186,7 @@ async function sendSignupOtp(){
  pendingOtpType="email";
  sessionStorage.setItem(pendingPhoneStorageKey,phone);
  sessionStorage.setItem(pendingEmailStorageKey,email);
- sessionStorage.setItem(pendingTypeStorageKey,"signup");
+ sessionStorage.setItem(pendingTypeStorageKey,pendingOtpType);
  $("signupForm").classList.add("hidden");
  $("otpForm").classList.remove("hidden");
  document.querySelector('[data-otp-group="signupOtp"] .otp-cell')?.focus();
