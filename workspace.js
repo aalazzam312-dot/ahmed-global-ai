@@ -150,11 +150,11 @@ $("otpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyOtpBtn");b.d
  const {data,error}=await db.auth.verifyOtp({email:pendingSignupEmail,token,type:"signup"});
  if(error)throw error;
  if(!data.session)throw new Error("تم التحقق من البريد، لكن تعذر إنشاء جلسة الدخول. أعد المحاولة.");
- const {error:phoneError}=await db.auth.updateUser({phone:pendingSignupPhone});
- if(phoneError)throw new Error("تم تأكيد البريد، لكن تعذر إرسال رمز SMS. تأكد أن مزود SMS مفعّل في Supabase ثم أعد المحاولة. التفاصيل: "+phoneError.message);
  $("otpForm").classList.add("hidden");
  $("phoneOtpForm").classList.remove("hidden");
  $("phoneOtp").focus();
+ const {error:phoneError}=await db.auth.updateUser({phone:pendingSignupPhone});
+ if(phoneError)throw new Error("تم تأكيد البريد، لكن تعذر إرسال رمز SMS. شاشة الهاتف جاهزة لإعادة المحاولة بعد إعداد مزود SMS في Supabase. التفاصيل: "+phoneError.message);
  msg("authNotice","تم تأكيد البريد. أرسلنا الآن رمز SMS إلى رقم هاتفك لإكمال التحقق.");
  }catch(err){msg("authNotice",err.message||"الرمز غير صحيح أو انتهت صلاحيته.",true);}finally{b.disabled=false;}};
 
