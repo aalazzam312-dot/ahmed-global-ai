@@ -47,7 +47,7 @@ revoke all on function private.has_verified_auth_session() from public, anon;
 grant execute on function private.has_verified_auth_session() to authenticated, service_role;
 
 do $$ declare t text; begin
- foreach t in array array['ai_conversations','ai_messages','ai_usage','audit_logs','bookings','channels','customers','knowledge_base','members','notifications','organizations','payment_requests','payments','profiles','security_logs','subscription_addons','subscriptions','support_access_grants','wallet_transactions']
+ foreach t in array array['ai_conversations','ai_messages','ai_usage','audit_logs','bookings','channels','customers','knowledge_base','members','notifications','organizations','payment_requests','payments','plan_limits','profiles','security_logs','subscription_addons','subscriptions','support_access_grants','wallet_transactions']
  loop
   if to_regclass('public.'||t) is not null then
    execute format('drop policy if exists require_two_step_verification on public.%I',t);
