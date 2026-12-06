@@ -332,6 +332,7 @@ $("loadAiConversations")?.addEventListener("click",async()=>{
   $("aiChatStatus").textContent=(conversations||[]).length?"تم تحميل المحادثات السابقة. اختر محادثة لفتحها.":"لا توجد محادثات محفوظة بعد.";
  }catch(e){$("aiChatStatus").textContent="تعذر تحميل المحادثات: "+(e.message||"خطأ");}
 });
-$("sendAiMessage").addEventListener("click",sendAiChatMessage);\n$("stopAiMessage")?.addEventListener("click",stopAiGeneration);
+$("sendAiMessage").addEventListener("click",sendAiChatMessage);
+$("stopAiMessage")?.addEventListener("click",stopAiGeneration);
 $("aiChatInput").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendAiChatMessage();}});
 $("clearAiChat").addEventListener("click",()=>{stopAiGeneration();aiConversationId=null;aiChatHistory.length=0;$("aiChatMessages").replaceChildren();addAiChatMessage("assistant","بدأنا محادثة جديدة. كيف أساعدك في أعمالك؟");$("aiChatStatus").textContent="محادثة جديدة — اكتب طلبك.";});
