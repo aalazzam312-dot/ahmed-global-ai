@@ -30,6 +30,7 @@
   <button class="navtab active" data-panel="overviewPanel"><span class="nav-icon">⌂</span>نظرة عامة</button>
   <p class="nav-caption">إدارة المنصة</p>
   <button class="navtab" data-panel="customersPanel" data-i18n="customers"><span class="nav-icon">♙</span>العملاء</button>
+  <button class="navtab" data-panel="organizationsPanel"><span class="nav-icon">▣</span>مؤسسات العملاء</button>
   <button class="navtab" data-panel="plansPanel" data-i18n="plans"><span class="nav-icon">▤</span>الباقات</button>
   <button class="navtab" data-panel="paymentsPanel" data-i18n="payments"><span class="nav-icon">◈</span>المدفوعات</button>
   <button class="navtab" data-panel="alertsPanel" data-i18n="alerts"><span class="nav-icon">♧</span>التنبيهات</button>
@@ -73,6 +74,25 @@
   </div>
  </section>
 
+ <section id="organizationsPanel" class="panel content-panel hidden">
+  <div class="section-head"><div><h2>مؤسسات العملاء ومساحات العمل</h2><p class="tiny muted">بيانات المؤسسة والاشتراك فقط؛ لا تعرض هذه الصفحة محادثات العملاء أو محتوى قاعدة معرفتهم.</p></div><button id="refreshOrganizations" class="secondary" type="button">تحديث</button></div>
+  <div class="table-wrap"><table><thead><tr><th>المؤسسة</th><th>الدولة</th><th>النشاط</th><th>الحالة</th><th>الاشتراك</th></tr></thead><tbody id="organizationRows"><tr><td colspan="5">جارٍ التحميل...</td></tr></tbody></table></div>
+  <div class="section-head" style="margin-top:24px"><div><h3>تفعيل اشتراك مؤسسة</h3><p class="tiny muted">لا تستخدم هذا الإجراء إلا بعد التحقق الفعلي من استلام المبلغ. العملية تسجل الدفعة والاشتراك معاً.</p></div></div>
+  <form id="orgSubscriptionForm" class="form-grid">
+   <label><span>المؤسسة</span><select id="orgSubscriptionOrg" required></select></label>
+   <label><span>الباقة</span><select id="orgSubscriptionPlan" required></select></label>
+   <label><span>تاريخ البداية</span><input id="orgSubscriptionStart" type="date" required></label>
+   <label><span>تاريخ الانتهاء</span><input id="orgSubscriptionEnd" type="date" required></label>
+   <label><span>طريقة الدفع المستلمة</span><select id="orgPaymentMethod" required><option value="Orange Money">Orange Money</option><option value="Bank transfer">تحويل بنكي</option><option value="Cash">نقداً</option><option value="Stripe">Stripe</option></select></label>
+   <label><span>مرجع التحويل (اختياري)</span><input id="orgPaymentReference" maxlength="160"></label>
+   <label class="full"><span><input id="orgPaymentVerified" type="checkbox" required> أؤكد أنني تحققت من استلام المبلغ فعلياً.</span></label>
+   <button id="activateOrgSubscription" class="primary" type="submit">تسجيل الدفعة وتفعيل الاشتراك</button>
+  </form><p id="orgSubscriptionMessage" class="notice" role="status"></p>
+  <div class="section-head" style="margin-top:24px"><div><h3>الإضافات الشهرية</h3><p class="tiny muted">أسعار الإضافات المسجلة في قاعدة البيانات.</p></div></div>
+  <div id="addonCatalogue" class="plan-list"></div>
+  <div class="section-head" style="margin-top:24px"><div><h3>استهلاك الذكاء الاصطناعي (مجمّع)</h3><p class="tiny muted">لا يتم عرض رسائل العملاء أو سجلاتهم الفردية هنا.</p></div></div>
+  <div id="ownerAiUsageSummary" class="notice">جارٍ تحميل إحصاءات الاستخدام...</div>
+ </section>
  <section id="settingsPanel" class="panel content-panel hidden">
   <div class="section-head"><div><h2>إعدادات الحساب</h2><p class="tiny muted">إدارة معلومات الحساب ووسائل الدخول والأمان</p></div><span class="state">حساب موثّق عبر Supabase</span></div>
   <nav class="settings-tabs" aria-label="تبويبات إعدادات الحساب">
