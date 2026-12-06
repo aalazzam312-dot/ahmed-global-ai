@@ -113,11 +113,12 @@ async function sendSignupOtp(){
  const email=$("signupEmail").value.trim().toLowerCase();
  const password=$("signupPassword").value;
  if(!email)throw new Error("أدخل البريد الإلكتروني أولاً.");
- if(password.length<8)throw new Error("كلمة المرور يجب ألا تقل عن 8 أحرف أو أرقام.");
+ if(password.length<50)throw new Error("كلمة المرور يجب أن تكون 50 حرفاً على الأقل. عدد الأحرف المدخل: "+password.length);
  pendingSignupPassword=password;
  
- const {error}=await db.auth.signInWithOtp({email,options:{shouldCreateUser:true,data:signupMetadata()}});
+ const {data,error}=await db.auth.signUp({email,password,options:{data:signupMetadata()}});
  if(error)throw error;
+ if(data?.session)throw new Error("تأكيد البريد غير مفعّل في إعدادات المشروع؛ لا يمكن إكمال تسجيل OTP بأمان قبل تفعيل تأكيد البريد.");
  pendingSignupEmail=email;
  $("signupForm").classList.add("hidden");
  $("otpForm").classList.remove("hidden");
@@ -131,13 +132,11 @@ $("backToSignupBtn").onclick=()=>{$("otpForm").classList.add("hidden");$("signup
 $("otpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyOtpBtn");b.disabled=true;try{
  const token=$("signupOtp").value.trim();
  const chosenPassword=pendingSignupPassword;
- if(chosenPassword.length<8)throw new Error("أدخل كلمة مرور لا تقل عن 8 أحرف أو أرقام.");
+ if(chosenPassword.length<50)throw new Error("كلمة المرور يجب أن تكون 50 حرفاً على الأقل. عدد الأحرف المحفوظ: "+chosenPassword.length);
  if(!/^\d{6}$/.test(token))throw new Error("أدخل رمزاً صحيحاً مكوّناً من 6 أرقام.");
- const {data,error}=await db.auth.verifyOtp({email:pendingSignupEmail,token,type:"email"});
+ const {data,error}=await db.auth.verifyOtp({email:pendingSignupEmail,token,type:"signup"});
  if(error)throw error;
  if(!data.session)throw new Error("تم التحقق، لكن تعذر إنشاء جلسة الدخول. أعد المحاولة.");
- const {error:passwordError}=await db.auth.updateUser({password:chosenPassword});
- if(passwordError)throw new Error("تم تأكيد البريد، لكن تعذر حفظ كلمة المرور: "+passwordError.message);
  pendingSignupPassword="";
  $("signupPassword").value="";
  await loadWorkspace();
