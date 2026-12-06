@@ -399,3 +399,37 @@ drop policy if exists "org members read payments" on public.payments;
 create policy "org members read payments" on public.payments for select to authenticated using(
  org_id is not null and (select private.is_org_member(org_id,null))
 );
+
+-- Atomic owner-only activation of an organization subscription after manual payment verification.
+create or replace function public.activate_org_subscription(
+ p_org_id uuid,p_plan_id uuid,p_start_date date,p_end_date date,
+ p_payment_method text,p_payment_reference text,p_payment_verified boolean
+)
+returns jsonb language plpgsql security definer set search_path=''
+as $function$
+declare v_plan public.plans%rowtype; v_subscription_id uuid; v_payment_id uuid;
+begin
+ if auth.uid() is null or not public.is_admin() then raise exception 'admin_required'; end if;
+ if p_payment_verified is distinct from true then raise exception 'payment_not_verified'; end if;
+ if p_start_date is null or p_end_date is null or p_end_date<p_start_date then raise exception 'invalid_subscription_dates'; end if;
+ if coalesce(length(trim(p_payment_method)),0)<2 then raise exception 'payment_method_required'; end if;
+ select * into v_plan from public.plans where id=p_plan_id and is_active=true for share;
+ if not found then raise exception 'active_plan_required'; end if;
+ perform 1 from public.organizations where id=p_org_id for update;
+ if not found then raise exception 'organization_not_found'; end if;
+ if exists(select 1 from public.subscriptions s where s.org_id=p_org_id and s.status='active'
+  and coalesce(s.current_period_end,s.end_date::timestamptz)>=now()) then raise exception 'active_subscription_exists'; end if;
+ insert into public.subscriptions(customer_id,org_id,plan_id,status,start_date,end_date,price,currency,current_period_end)
+ values(null,p_org_id,p_plan_id,'active',p_start_date,p_end_date,v_plan.price,v_plan.currency,(p_end_date+1)::timestamptz)
+ returning id into v_subscription_id;
+ insert into public.payments(customer_id,org_id,subscription_id,amount,currency,status,method,reference,paid_at)
+ values(null,p_org_id,v_subscription_id,v_plan.price,v_plan.currency,'paid',left(trim(p_payment_method),80),
+  nullif(left(trim(coalesce(p_payment_reference,'')),160),''),now()) returning id into v_payment_id;
+ update public.organizations set status='active' where id=p_org_id;
+ insert into public.audit_logs(actor_id,org_id,action,target)
+ values(auth.uid(),p_org_id,'org_subscription_activated',v_subscription_id::text);
+ return jsonb_build_object('subscription_id',v_subscription_id,'payment_id',v_payment_id,'amount',v_plan.price,'currency',v_plan.currency);
+end
+$function$;
+revoke all on function public.activate_org_subscription(uuid,uuid,date,date,text,text,boolean) from public,anon;
+grant execute on function public.activate_org_subscription(uuid,uuid,date,date,text,text,boolean) to authenticated;
