@@ -99,9 +99,10 @@ async function loadBookings(){
 }
 $("loginForm").onsubmit=async e=>{e.preventDefault();const b=$("loginBtn");b.disabled=true;try{const {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;await loadWorkspace();}catch(err){msg("authNotice",err.message||"تعذر تسجيل الدخول.",true);}finally{b.disabled=false;}};
 let pendingSignupEmail="";
+let pendingSignupPhone="";
 let pendingSignupPassword="";
 let signupOtpCooldown=null;
-function signupMetadata(){return {full_name:$("fullName").value.trim(),organization_name:$("orgName").value.trim(),country:$("country").value.trim(),industry:$("industry").value.trim(),language:"ar"};}
+function signupMetadata(){return {full_name:$("fullName").value.trim(),organization_name:$("orgName").value.trim(),country:$("country").value.trim(),industry:$("industry").value.trim(),phone:$("signupPhone").value.trim(),language:"ar"};}
 function startSignupOtpCooldown(seconds=60){
  const button=$("resendOtpBtn");button.disabled=true;
  const until=Date.now()+seconds*1000;
@@ -112,9 +113,12 @@ function startSignupOtpCooldown(seconds=60){
 async function sendSignupOtp(){
  const email=$("signupEmail").value.trim().toLowerCase();
  const password=$("signupPassword").value;
+ const phone=$("signupPhone").value.trim();
  if(!email)throw new Error("أدخل البريد الإلكتروني أولاً.");
+ if(!/^\\+[1-9]\\d{7,14}$/.test(phone))throw new Error("أدخل رقم هاتف بصيغة دولية صحيحة، مثل +9627XXXXXXXX.");
  if(password.length<50)throw new Error("كلمة المرور يجب أن تكون 50 حرفاً على الأقل. عدد الأحرف المدخل: "+password.length);
  pendingSignupPassword=password;
+ pendingSignupPhone=phone;
  
  const {data,error}=await db.auth.signUp({email,password,options:{data:signupMetadata()}});
  if(error)throw error;
@@ -145,12 +149,35 @@ $("otpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyOtpBtn");b.d
  if(!/^\d{6}$/.test(token))throw new Error("أدخل رمزاً صحيحاً مكوّناً من 6 أرقام.");
  const {data,error}=await db.auth.verifyOtp({email:pendingSignupEmail,token,type:"signup"});
  if(error)throw error;
- if(!data.session)throw new Error("تم التحقق، لكن تعذر إنشاء جلسة الدخول. أعد المحاولة.");
- pendingSignupPassword="";
- $("signupPassword").value="";
- await loadWorkspace();
- msg("workspaceNotice","تم تأكيد بريدك وإنشاء حسابك وكلمة المرور بنجاح.");
+ if(!data.session)throw new Error("تم التحقق من البريد، لكن تعذر إنشاء جلسة الدخول. أعد المحاولة.");
+ const {error:phoneError}=await db.auth.updateUser({phone:pendingSignupPhone});
+ if(phoneError)throw new Error("تم تأكيد البريد، لكن تعذر إرسال رمز SMS. تأكد أن مزود SMS مفعّل في Supabase ثم أعد المحاولة. التفاصيل: "+phoneError.message);
+ $("otpForm").classList.add("hidden");
+ $("phoneOtpForm").classList.remove("hidden");
+ $("phoneOtp").focus();
+ msg("authNotice","تم تأكيد البريد. أرسلنا الآن رمز SMS إلى رقم هاتفك لإكمال التحقق.");
  }catch(err){msg("authNotice",err.message||"الرمز غير صحيح أو انتهت صلاحيته.",true);}finally{b.disabled=false;}};
+
+$("resendPhoneOtpBtn").onclick=async()=>{
+ const b=$("resendPhoneOtpBtn");b.disabled=true;
+ try{
+  const {error}=await db.auth.updateUser({phone:pendingSignupPhone});
+  if(error)throw error;
+  msg("authNotice","تم طلب إعادة إرسال رمز SMS.");
+ }catch(err){msg("authNotice",err.message||"تعذر إعادة إرسال رمز SMS.",true);}
+ finally{b.disabled=false;}
+};
+$("phoneOtpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyPhoneOtpBtn");b.disabled=true;try{
+ const token=$("phoneOtp").value.trim();
+ if(!/^\\d{6}$/.test(token))throw new Error("أدخل رمز SMS صحيحاً من 6 أرقام.");
+ const {error}=await db.auth.verifyOtp({phone:pendingSignupPhone,token,type:"phone_change"});
+ if(error)throw error;
+ pendingSignupPassword="";pendingSignupPhone="";
+ $("signupPassword").value="";
+ $("phoneOtpForm").classList.add("hidden");
+ await loadWorkspace();
+ msg("workspaceNotice","تم تأكيد البريد ورقم الهاتف بنجاح وإنشاء الحساب.");
+ }catch(err){msg("authNotice",err.message||"رمز SMS غير صحيح أو منتهي الصلاحية.",true);}finally{b.disabled=false;}};
 
 $("setupForm").onsubmit=async e=>{e.preventDefault();try{activeOrg=await createWorkspace({name:$("setupOrgName").value.trim(),country:$("setupCountry").value.trim(),industry:$("setupIndustry").value.trim(),language:$("setupLanguage").value});organizations=[activeOrg];renderWorkspace();msg("workspaceNotice","تم إنشاء مساحة العمل وحفظها في قاعدة البيانات.");await loadBookings();}catch(err){msg("setupNotice",err.message||"تعذر إنشاء مساحة العمل.",true);}};
 $("orgPicker").onchange=async()=>{activeOrg=organizations.find(o=>o.id===$("orgPicker").value)||organizations[0];renderWorkspace();if(typeof resetAiChat==="function")resetAiChat();try{await loadBookings();}catch(err){msg("workspaceNotice",err.message,true);}};
