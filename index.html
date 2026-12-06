@@ -127,6 +127,7 @@
    <form id="passwordSettingsForm" class="settings-form">
     <label>كلمة السر الجديدة<input id="settingsNewPassword" type="password" autocomplete="new-password" minlength="8" required></label>
     <label>تأكيد كلمة السر الجديدة<input id="settingsConfirmPassword" type="password" autocomplete="new-password" minlength="8" required></label>
+    <div class="password-strength"><div class="strength-track"><div id="settingsStrengthBar" class="strength-fill"></div></div><small id="settingsStrengthText">قوة كلمة المرور</small></div>
     <button class="primary" id="saveSettingsPassword" type="submit">حفظ</button>
    </form>
    <p id="passwordSettingsMsg" class="settings-msg" role="status" aria-live="polite"></p>
