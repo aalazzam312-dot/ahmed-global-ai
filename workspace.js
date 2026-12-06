@@ -58,7 +58,7 @@ $("signupForm").onsubmit=async e=>{e.preventDefault();const b=$("signupBtn");b.d
  if(data.session){await loadWorkspace();}else{msg("authNotice","تم إنشاء الحساب. افتح رسالة التأكيد في بريدك، ثم ارجع إلى هذه الصفحة وسجّل الدخول.");}
  }catch(err){msg("authNotice",err.message||"تعذر إنشاء الحساب.",true);}finally{b.disabled=false;}};
 $("setupForm").onsubmit=async e=>{e.preventDefault();try{activeOrg=await createWorkspace({name:$("setupOrgName").value.trim(),country:$("setupCountry").value.trim(),industry:$("setupIndustry").value.trim(),language:$("setupLanguage").value});organizations=[activeOrg];renderWorkspace();msg("workspaceNotice","تم إنشاء مساحة العمل وحفظها في قاعدة البيانات.");await loadBookings();}catch(err){msg("setupNotice",err.message||"تعذر إنشاء مساحة العمل.",true);}};
-$("orgPicker").onchange=async()=>{activeOrg=organizations.find(o=>o.id===$("orgPicker").value)||organizations[0];renderWorkspace();try{await loadBookings();}catch(err){msg("workspaceNotice",err.message,true);}};
+$("orgPicker").onchange=async()=>{activeOrg=organizations.find(o=>o.id===$("orgPicker").value)||organizations[0];renderWorkspace();if(typeof resetAiChat==="function")resetAiChat();try{await loadBookings();}catch(err){msg("workspaceNotice",err.message,true);}};
 $("bookingForm").onsubmit=async e=>{e.preventDefault();if(!activeOrg)return;try{
  const start=new Date($("bookingStart").value),end=new Date($("bookingEnd").value);if(!(end>start))throw new Error("وقت نهاية الحجز يجب أن يكون بعد بدايته.");
  const {error}=await db.from("bookings").insert({org_id:activeOrg.id,customer_name:$("bookingName").value.trim(),contact:$("bookingContact").value.trim()||null,starts_at:start.toISOString(),ends_at:end.toISOString(),status:"pending"});
