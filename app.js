@@ -178,43 +178,60 @@ applyLang();
 $("resendConfirmationBtn").onclick=async()=>{const email=$("authEmail").value.trim();if(!email){say("اكتب بريدك الإلكتروني أولاً.",true);$("authEmail").focus();return;}const b=$("resendConfirmationBtn");b.disabled=true;try{const {error}=await db.auth.resend({type:"signup",email,options:{emailRedirectTo:"https://aalazzam312-dot.github.io/ahmed-global-ai/"}});if(error)throw error;say("إذا كان الحساب بانتظار التأكيد، أُعيد إرسال رسالة التأكيد. افحص الوارد والرسائل غير المرغوب فيها.");}catch(e){say(e.message||"تعذر إعادة إرسال رسالة التأكيد.",true);}finally{b.disabled=false;}};
 
 
-/* Owner AI assistant chat */
+/* AI gateway chat — authenticated, streamed, and conversation-persisted */
 const aiChatHistory=[];
-let activeAiFeature="assistant";
+let activeAiFeature="assistant",aiConversationId=null,aiAbortController=null;
 function addAiChatMessage(role,content){
  const box=$("aiChatMessages"),item=document.createElement("div");
- item.className="ai-message "+role;
- item.textContent=content;
- box.appendChild(item);
- box.scrollTop=box.scrollHeight;
+ item.className="ai-message "+role;item.textContent=content;
+ box.appendChild(item);box.scrollTop=box.scrollHeight;return item;
 }
+function stopAiGeneration(){if(aiAbortController){aiAbortController.abort();aiAbortController=null;}}
 async function sendAiChatMessage(){
- const input=$("aiChatInput"),button=$("sendAiMessage"),status=$("aiChatStatus");
- const content=input.value.trim();
- if(!content)return;
- if(!currentUser||currentUser.id!==OWNER_UID){status.textContent="يجب تسجيل الدخول بحساب مالك المنصة.";return;}
+ const input=$("aiChatInput"),button=$("sendAiMessage"),stop=$("stopAiMessage"),status=$("aiChatStatus");
+ const content=input.value.trim();if(!content)return;
+ if(!currentUser){status.textContent="سجّل الدخول أولاً لاستخدام الذكاء الاصطناعي.";return;}
  if(content.length>4000){status.textContent="الرسالة طويلة جداً. اختصرها ثم أعد المحاولة.";return;}
- aiChatHistory.push({role:"user",content});
- addAiChatMessage("user",content);
- input.value="";
- button.disabled=true;status.textContent="المساعد يفكر الآن...";
+ const {data:sessionData,error:sessionError}=await db.auth.getSession();
+ const accessToken=sessionData?.session?.access_token;
+ if(sessionError||!accessToken){status.textContent="انتهت جلسة الدخول. سجّل الدخول مجدداً.";return;}
+ aiChatHistory.push({role:"user",content});addAiChatMessage("user",content);input.value="";
+ button.disabled=true;if(stop)stop.hidden=false;status.textContent="جارٍ الاتصال بالمساعد الذكي...";
+ aiAbortController=new AbortController();
+ const assistantNode=addAiChatMessage("assistant","");let answer="";
  try{
-  const {data,error}=await db.functions.invoke("business-ai-assistant",{body:{messages:aiChatHistory.slice(-12),feature:activeAiFeature}});
-  if(error){
-   let message=error.message||"تعذر الاتصال بالمساعد.";
-   try{const context=error.context;if(context?.json){const payload=await context.json();if(payload?.error)message=payload.error;}}catch(_){}
-   throw new Error(message);
+  const response=await fetch(SUPABASE_URL+"/functions/v1/ai-gateway",{
+   method:"POST",
+   headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+accessToken},
+   body:JSON.stringify({messages:aiChatHistory.slice(-12),system_id:activeAiFeature,conversation_id:aiConversationId}),
+   signal:aiAbortController.signal
+  });
+  if(!response.ok){
+   const payload=await response.json().catch(()=>({}));
+   throw new Error(payload.error||"تعذر الاتصال بالبوابة الآمنة ("+response.status+").");
   }
-  if(data?.error)throw new Error(data.error);
-  if(typeof data?.answer!=="string"||!data.answer.trim())throw new Error("لم يصل رد صالح من المساعد.");
-  aiChatHistory.push({role:"assistant",content:data.answer});
-  addAiChatMessage("assistant",data.answer);
-  status.textContent="تم الرد بواسطة "+(data.model||"نموذج الذكاء الاصطناعي")+".";
+  aiConversationId=response.headers.get("X-Conversation-Id")||aiConversationId;
+  if(!response.body)throw new Error("المتصفح لا يدعم استقبال الرد التدريجي.");
+  const reader=response.body.getReader(),decoder=new TextDecoder();let buffer="";
+  while(true){
+   const {value,done}=await reader.read();if(done)break;
+   buffer+=decoder.decode(value,{stream:true});
+   const events=buffer.split("\n\n");buffer=events.pop()||"";
+   for(const event of events){
+    for(const line of event.split("\n")){
+     if(!line.startsWith("data:"))continue;
+     const raw=line.slice(5).trim();if(!raw||raw==="[DONE]")continue;
+     try{const part=JSON.parse(raw);const delta=part.choices?.[0]?.delta?.content;if(typeof delta==="string"){answer+=delta;assistantNode.textContent=answer;const box=$("aiChatMessages");box.scrollTop=box.scrollHeight;}}catch(_){}
+    }
+   }
+  }
+  if(!answer.trim())throw new Error("انتهى الاتصال دون وصول نص الرد.");
+  aiChatHistory.push({role:"assistant",content:answer});
+  status.textContent="اكتمل الرد من النموذج الذكي.";
  }catch(err){
-  const message=err.message||"حدث خطأ غير متوقع.";
-  addAiChatMessage("system","تعذر إكمال الطلب: "+message);
-  status.textContent=message;
- }finally{button.disabled=false;input.focus();}
+  if(err.name==="AbortError"){status.textContent="تم إيقاف التوليد.";if(!answer)assistantNode.remove();}
+  else{const message=err.message||"حدث خطأ غير متوقع.";if(!answer)assistantNode.remove();addAiChatMessage("system","تعذر إكمال الطلب: "+message);status.textContent=message;}
+ }finally{aiAbortController=null;button.disabled=false;if(stop)stop.hidden=true;input.focus();}
 }
 document.querySelectorAll("[data-ai-feature]").forEach(cardButton=>cardButton.addEventListener("click",()=>{
  activeAiFeature=cardButton.dataset.aiFeature||"assistant";
@@ -250,6 +267,6 @@ $("refreshAiUsage")?.addEventListener("click",async()=>{
   }
  }catch(e){body.innerHTML="";const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=4;td.textContent="تعذر تحميل الاستهلاك: "+(e.message||"خطأ غير معروف");tr.appendChild(td);body.appendChild(tr);}
 });
-$("sendAiMessage").addEventListener("click",sendAiChatMessage);
+$("sendAiMessage").addEventListener("click",sendAiChatMessage);\n$("stopAiMessage")?.addEventListener("click",stopAiGeneration);
 $("aiChatInput").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendAiChatMessage();}});
-$("clearAiChat").addEventListener("click",()=>{aiChatHistory.length=0;$("aiChatMessages").replaceChildren();addAiChatMessage("assistant","بدأنا محادثة جديدة. كيف أساعدك في أعمالك؟");$("aiChatStatus").textContent="محادثة جديدة — اكتب طلبك.";});
+$("clearAiChat").addEventListener("click",()=>{stopAiGeneration();aiConversationId=null;aiChatHistory.length=0;$("aiChatMessages").replaceChildren();addAiChatMessage("assistant","بدأنا محادثة جديدة. كيف أساعدك في أعمالك؟");$("aiChatStatus").textContent="محادثة جديدة — اكتب طلبك.";});
