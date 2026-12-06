@@ -154,3 +154,45 @@ db.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){curr
 db.auth.getSession().then(({data})=>{if(data.session)loadSession(data.session).catch(e=>say(e.message,true));else showAuth();});
 applyLang();
 $("resendConfirmationBtn").onclick=async()=>{const email=$("authEmail").value.trim();if(!email){say("اكتب بريدك الإلكتروني أولاً.",true);$("authEmail").focus();return;}const b=$("resendConfirmationBtn");b.disabled=true;try{const {error}=await db.auth.resend({type:"signup",email,options:{emailRedirectTo:"https://aalazzam312-dot.github.io/ahmed-global-ai/"}});if(error)throw error;say("إذا كان الحساب بانتظار التأكيد، أُعيد إرسال رسالة التأكيد. افحص الوارد والرسائل غير المرغوب فيها.");}catch(e){say(e.message||"تعذر إعادة إرسال رسالة التأكيد.",true);}finally{b.disabled=false;}};
+
+
+/* Owner AI assistant chat */
+const aiChatHistory=[];
+function addAiChatMessage(role,content){
+ const box=$("aiChatMessages"),item=document.createElement("div");
+ item.className="ai-message "+role;
+ item.textContent=content;
+ box.appendChild(item);
+ box.scrollTop=box.scrollHeight;
+}
+async function sendAiChatMessage(){
+ const input=$("aiChatInput"),button=$("sendAiMessage"),status=$("aiChatStatus");
+ const content=input.value.trim();
+ if(!content)return;
+ if(!currentUser||currentUser.id!==OWNER_UID){status.textContent="يجب تسجيل الدخول بحساب مالك المنصة.";return;}
+ if(content.length>4000){status.textContent="الرسالة طويلة جداً. اختصرها ثم أعد المحاولة.";return;}
+ aiChatHistory.push({role:"user",content});
+ addAiChatMessage("user",content);
+ input.value="";
+ button.disabled=true;status.textContent="المساعد يفكر الآن...";
+ try{
+  const {data,error}=await db.functions.invoke("business-ai-assistant",{body:{messages:aiChatHistory.slice(-12)}});
+  if(error){
+   let message=error.message||"تعذر الاتصال بالمساعد.";
+   try{const context=error.context;if(context?.json){const payload=await context.json();if(payload?.error)message=payload.error;}}catch(_){}
+   throw new Error(message);
+  }
+  if(data?.error)throw new Error(data.error);
+  if(typeof data?.answer!=="string"||!data.answer.trim())throw new Error("لم يصل رد صالح من المساعد.");
+  aiChatHistory.push({role:"assistant",content:data.answer});
+  addAiChatMessage("assistant",data.answer);
+  status.textContent="تم الرد بواسطة "+(data.model||"نموذج الذكاء الاصطناعي")+".";
+ }catch(err){
+  const message=err.message||"حدث خطأ غير متوقع.";
+  addAiChatMessage("system","تعذر إكمال الطلب: "+message);
+  status.textContent=message;
+ }finally{button.disabled=false;input.focus();}
+}
+$("sendAiMessage").addEventListener("click",sendAiChatMessage);
+$("aiChatInput").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendAiChatMessage();}});
+$("clearAiChat").addEventListener("click",()=>{aiChatHistory.length=0;$("aiChatMessages").replaceChildren();addAiChatMessage("assistant","بدأنا محادثة جديدة. كيف أساعدك في أعمالك؟");$("aiChatStatus").textContent="محادثة جديدة — اكتب طلبك.";});
