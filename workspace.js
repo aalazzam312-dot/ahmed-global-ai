@@ -115,7 +115,7 @@ async function sendSignupOtp(){
  if(!email)throw new Error("أدخل البريد الإلكتروني أولاً.");
  if(password.length<8)throw new Error("كلمة المرور يجب ألا تقل عن 8 أحرف أو أرقام.");
  pendingSignupPassword=password;
- $("otpPassword").value=password;
+ 
  const {error}=await db.auth.signInWithOtp({email,options:{shouldCreateUser:true,data:signupMetadata()}});
  if(error)throw error;
  pendingSignupEmail=email;
@@ -130,7 +130,7 @@ $("resendOtpBtn").onclick=async()=>{const b=$("resendOtpBtn");b.disabled=true;tr
 $("backToSignupBtn").onclick=()=>{$("otpForm").classList.add("hidden");$("signupForm").classList.remove("hidden");pendingSignupEmail="";$("signupOtp").value="";msg("authNotice","يمكنك تعديل بيانات التسجيل.");};
 $("otpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyOtpBtn");b.disabled=true;try{
  const token=$("signupOtp").value.trim();
- const chosenPassword=$("otpPassword").value;
+ const chosenPassword=pendingSignupPassword;
  if(chosenPassword.length<8)throw new Error("أدخل كلمة مرور لا تقل عن 8 أحرف أو أرقام.");
  if(!/^\d{6}$/.test(token))throw new Error("أدخل رمزاً صحيحاً مكوّناً من 6 أرقام.");
  const {data,error}=await db.auth.verifyOtp({email:pendingSignupEmail,token,type:"email"});
@@ -139,6 +139,7 @@ $("otpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyOtpBtn");b.d
  const {error:passwordError}=await db.auth.updateUser({password:chosenPassword});
  if(passwordError)throw new Error("تم تأكيد البريد، لكن تعذر حفظ كلمة المرور: "+passwordError.message);
  pendingSignupPassword="";
+ $("signupPassword").value="";
  await loadWorkspace();
  msg("workspaceNotice","تم تأكيد بريدك وإنشاء حسابك وكلمة المرور بنجاح.");
  }catch(err){msg("authNotice",err.message||"الرمز غير صحيح أو انتهت صلاحيته.",true);}finally{b.disabled=false;}};
