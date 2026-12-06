@@ -44,15 +44,6 @@ async function loadWorkspace(){
   msg("authNotice","أنت داخل بحساب مالك المنصة. مساحة العملاء مخصصة لحساب شركة منفصل. سجّل الخروج من الزر بالأعلى، ثم أنشئ حساب العميل ببريد مختلف.");
   return;
  }
- if(user.email_confirmed_at&&!user.phone_confirmed_at){
-  pendingSignupPhone=sessionStorage.getItem(pendingPhoneStorageKey)||user.user_metadata?.phone_number||user.phone||"";
-  if(pendingSignupPhone){
-   show("auth");show("setup",false);show("workspace",false);show("logout");
-   $("signupForm").classList.add("hidden");$("otpForm").classList.add("hidden");$("phoneOtpForm").classList.remove("hidden");
-   msg("authNotice","تم تأكيد البريد. يجب تأكيد رقم الهاتف قبل الدخول. أدخل رمز SMS أو أعد إرساله.");
-   return;
-  }
- }
  show("auth",false);show("logout",true);
  const {data:members,error:memberErr}=await db.from("members").select("org_id,role").eq("user_id",user.id);
  if(memberErr)throw memberErr;
@@ -127,7 +118,7 @@ async function loadBookings(){
  if(error)throw error;
  $("bookingList").innerHTML=data.length?data.map(b=>'<div class="booking"><strong>'+esc(b.customer_name)+'</strong><div class="muted">'+esc(b.contact||"بدون رقم")+' · '+new Date(b.starts_at).toLocaleString()+' — '+new Date(b.ends_at).toLocaleString()+'</div><small>'+esc(b.status)+'</small></div>').join(""):"لا توجد حجوزات بعد.";
 }
-$("loginForm").onsubmit=async e=>{e.preventDefault();const b=$("loginBtn");b.disabled=true;try{pendingSignupEmail=$("loginEmail").value.trim().toLowerCase();pendingSignupPhone=$("loginPhone").value.trim();if(!/^\\+[1-9]\\d{7,14}$/.test(pendingSignupPhone))throw new Error("أدخل رقم الهاتف بصيغة دولية صحيحة.");pendingOtpType="email";const {error}=await db.auth.signInWithOtp({email:pendingSignupEmail,options:{shouldCreateUser:false}});if(error)throw error;sessionStorage.setItem(pendingEmailStorageKey,pendingSignupEmail);sessionStorage.setItem(pendingPhoneStorageKey,pendingSignupPhone);$("loginForm").classList.add("hidden");$("signupForm").classList.add("hidden");$("otpForm").classList.remove("hidden");msg("authNotice","أرسلنا رمز الدخول إلى بريدك الإلكتروني. أدخله للانتقال إلى التحقق الثاني.");startSignupOtpCooldown();}catch(err){msg("authNotice","تعذر إتمام الطلب. تحقق من البيانات أو حاول لاحقاً.",true);}finally{b.disabled=false;}};
+$("loginForm").onsubmit=async e=>{e.preventDefault();const b=$("loginBtn");b.disabled=true;try{pendingSignupEmail=$("loginEmail").value.trim().toLowerCase();pendingSignupPhone=$("loginPhone").value.trim();if(!/^\\+[1-9]\\d{7,14}$/.test(pendingSignupPhone))throw new Error("أدخل رقم الهاتف بصيغة دولية صحيحة.");pendingOtpType="email";sessionStorage.setItem(pendingTypeStorageKey,"email");const {error}=await db.auth.signInWithOtp({email:pendingSignupEmail,options:{shouldCreateUser:false}});if(error)throw error;sessionStorage.setItem(pendingEmailStorageKey,pendingSignupEmail);sessionStorage.setItem(pendingPhoneStorageKey,pendingSignupPhone);$("loginForm").classList.add("hidden");$("signupForm").classList.add("hidden");$("otpForm").classList.remove("hidden");msg("authNotice","أرسلنا رمز الدخول إلى بريدك الإلكتروني. أدخله للانتقال إلى التحقق الثاني.");startSignupOtpCooldown();}catch(err){msg("authNotice","تعذر إتمام الطلب. تحقق من البيانات أو حاول لاحقاً.",true);}finally{b.disabled=false;}};
 let pendingSignupEmail="";
 let pendingOtpType="signup";
 let pendingPhoneChannel="sms";
@@ -136,6 +127,7 @@ let pendingSignupPassword="";
 let signupOtpCooldown=null;
 const pendingPhoneStorageKey="ahmed-global-ai-pending-phone-v1";
 const pendingEmailStorageKey="ahmed-global-ai-pending-email-v1";
+const pendingTypeStorageKey="ahmed-global-ai-pending-type-v1";
 function signupMetadata(){return {full_name:$("fullName").value.trim(),organization_name:$("orgName").value.trim(),country:$("country").value.trim(),industry:$("industry").value.trim(),language:"ar",phone_number:pendingSignupPhone};}
 function startSignupOtpCooldown(seconds=60){
  const button=$("resendOtpBtn");button.disabled=true;
@@ -160,6 +152,7 @@ async function sendSignupOtp(){
  pendingSignupEmail=email;
  sessionStorage.setItem(pendingPhoneStorageKey,phone);
  sessionStorage.setItem(pendingEmailStorageKey,email);
+ sessionStorage.setItem(pendingTypeStorageKey,"signup");
  $("signupForm").classList.add("hidden");
  $("otpForm").classList.remove("hidden");
  $("signupOtp").focus();
@@ -207,7 +200,7 @@ $("phoneOtpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyPhoneOt
  const {data:{session}}=await db.auth.getSession();if(!session)throw new Error("انتهت جلسة الدخول.");
  const response=await fetch(SUPABASE_URL+"/functions/v1/check-phone-code",{method:"POST",headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({phone:pendingSignupPhone,code:token})});
  const result=await response.json().catch(()=>({}));if(!response.ok||!result.verified)throw new Error(result.error||"تعذر تأكيد الهاتف.");
- pendingSignupPassword="";pendingSignupPhone="";sessionStorage.removeItem(pendingPhoneStorageKey);sessionStorage.removeItem(pendingEmailStorageKey);
+ pendingSignupPassword="";pendingSignupPhone="";sessionStorage.removeItem(pendingPhoneStorageKey);sessionStorage.removeItem(pendingEmailStorageKey);sessionStorage.removeItem(pendingTypeStorageKey);
  $("signupPassword").value="";
  $("phoneOtpForm").classList.add("hidden");
  await loadWorkspace();
@@ -224,7 +217,7 @@ $("bookingForm").onsubmit=async e=>{e.preventDefault();if(!activeOrg)return;try{
 $("refreshBookings").onclick=()=>loadBookings().catch(e=>msg("workspaceNotice",e.message,true));
 $("logout").onclick=async()=>{await db.auth.signOut();currentUser=null;pendingSignupPhone="";sessionStorage.removeItem(pendingPhoneStorageKey);sessionStorage.removeItem(pendingEmailStorageKey);displayAuth();};
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){currentUser=null;displayAuth();}});
-db.auth.getSession().then(({data,error})=>{if(error)throw error;if(data.session)return loadWorkspace();displayAuth();const savedEmail=sessionStorage.getItem(pendingEmailStorageKey);if(savedEmail){pendingSignupEmail=savedEmail;pendingSignupPhone=sessionStorage.getItem(pendingPhoneStorageKey)||"";$("signupForm").classList.add("hidden");$("phoneOtpForm").classList.add("hidden");$("otpForm").classList.remove("hidden");msg("authNotice","لديك تسجيل غير مكتمل. أدخل رمز البريد الذي وصلك أو أعد إرساله.");}}).catch(e=>msg("authNotice",e.message||"تعذر تحميل الحساب.",true));
+db.auth.getSession().then(({data,error})=>{if(error)throw error;if(data.session)return loadWorkspace();displayAuth();const savedEmail=sessionStorage.getItem(pendingEmailStorageKey);if(savedEmail){pendingSignupEmail=savedEmail;pendingSignupPhone=sessionStorage.getItem(pendingPhoneStorageKey)||"";pendingOtpType=sessionStorage.getItem(pendingTypeStorageKey)||"signup";$("signupForm").classList.add("hidden");$("phoneOtpForm").classList.add("hidden");$("otpForm").classList.remove("hidden");msg("authNotice","لديك تسجيل غير مكتمل. أدخل رمز البريد الذي وصلك أو أعد إرساله.");}}).catch(e=>msg("authNotice",e.message||"تعذر تحميل الحساب.",true));
 
 let aiHistory=[],aiConversationId=null,aiAbortController=null;
 function resetAiChat(){
