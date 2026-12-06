@@ -233,3 +233,34 @@ drop policy if exists "org members read payments" on public.payments;
 create policy "org members read payments" on public.payments for select to authenticated using(
  org_id is not null and exists(select 1 from public.members m where m.org_id=payments.org_id and m.user_id=(select auth.uid()))
 );
+
+-- Seed the add-on catalogue requested for launch.
+insert into public.addons(name,price_monthly,currency,is_active) values
+ ('CRM',80,'USD',true),
+ ('الفواتير والمحاسبة',100,'USD',true),
+ ('المخزون والمشتريات',90,'USD',true),
+ ('الموارد البشرية والرواتب',90,'USD',true),
+ ('إدارة الفنادق والمطاعم',150,'USD',true)
+on conflict(name) do update set price_monthly=excluded.price_monthly,currency=excluded.currency,is_active=true;
+
+-- Owner receives aggregate AI usage only, never customer message content or per-user rows.
+create or replace function public.owner_ai_usage_summary(
+ p_from timestamptz default now()-interval '30 days',
+ p_to timestamptz default now()
+)
+returns table(request_count bigint,tokens_in bigint,tokens_out bigint,known_cost numeric,cost_known_requests bigint)
+language plpgsql security definer set search_path = ''
+as $function$
+begin
+ if auth.uid() is null or not public.is_admin() then raise exception 'admin_required'; end if;
+ return query
+ select count(*)::bigint,coalesce(sum(u.tokens_in),0)::bigint,coalesce(sum(u.tokens_out),0)::bigint,
+        coalesce(sum(u.cost) filter(where u.cost_known),0)::numeric,
+        count(*) filter(where u.cost_known)::bigint
+ from public.ai_usage u
+ where u.created_at >= coalesce(p_from,now()-interval '30 days')
+   and u.created_at < coalesce(p_to,now());
+end
+$function$;
+revoke all on function public.owner_ai_usage_summary(timestamptz,timestamptz) from public,anon;
+grant execute on function public.owner_ai_usage_summary(timestamptz,timestamptz) to authenticated;
