@@ -264,3 +264,15 @@ end
 $function$;
 revoke all on function public.owner_ai_usage_summary(timestamptz,timestamptz) from public,anon;
 grant execute on function public.owner_ai_usage_summary(timestamptz,timestamptz) to authenticated;
+
+-- Reduce anonymous privileges; RLS remains the row-level enforcement layer.
+revoke all on public.organizations,public.members,public.addons,public.subscription_addons,
+ public.wallet_transactions,public.knowledge_base,public.channels,public.bookings,public.audit_logs from anon;
+grant select on public.addons to anon,authenticated;
+
+create index if not exists organizations_owner_idx on public.organizations(owner_user_id);
+create index if not exists subscription_addons_addon_idx on public.subscription_addons(addon_id);
+create index if not exists wallet_transactions_org_created_idx on public.wallet_transactions(org_id,created_at desc);
+create index if not exists knowledge_base_org_idx on public.knowledge_base(org_id);
+create index if not exists channels_org_idx on public.channels(org_id);
+create index if not exists audit_logs_org_created_idx on public.audit_logs(org_id,created_at desc);
