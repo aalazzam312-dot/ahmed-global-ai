@@ -267,6 +267,40 @@ $("refreshAiUsage")?.addEventListener("click",async()=>{
   }
  }catch(e){body.innerHTML="";const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=4;td.textContent="تعذر تحميل الاستهلاك: "+(e.message||"خطأ غير معروف");tr.appendChild(td);body.appendChild(tr);}
 });
+$("loadAiAdminSettings")?.addEventListener("click",async()=>{
+ const status=$("aiAdminStatus"),systemsBox=$("aiAdminSystems"),plansBox=$("aiAdminPlans");
+ if(!currentUser||currentUser.id!==OWNER_UID){status.textContent="هذه الإعدادات متاحة لمالك المنصة فقط.";return;}
+ status.textContent="جارٍ تحميل الإعدادات...";
+ try{
+  const [{data:systems,error:se},{data:plans,error:pe},{data:limits,error:le}]=await Promise.all([
+   db.from("ai_systems").select("id,name_key,description,system_prompt,is_active").order("name_key"),
+   db.from("plans").select("id,name,ai_monthly_token_limit,ai_monthly_request_limit").order("price"),
+   db.from("plan_limits").select("plan_id,monthly_token_limit,allowed_system_ids")
+  ]);
+  if(se)throw se;if(pe)throw pe;if(le)throw le;
+  systemsBox.replaceChildren();plansBox.replaceChildren();
+  for(const system of systems||[]){
+   const card=document.createElement("article");card.className="system-card";
+   const heading=document.createElement("h3");heading.textContent=system.name_key+" — "+system.description;
+   const enabled=document.createElement("label");enabled.style.cssText="display:flex;gap:8px;align-items:center;margin:8px 0";
+   const toggle=document.createElement("input");toggle.type="checkbox";toggle.checked=!!system.is_active;
+   enabled.append(toggle,document.createTextNode("النظام مفعّل"));
+   const prompt=document.createElement("textarea");prompt.rows=5;prompt.value=system.system_prompt;prompt.maxLength=12000;prompt.style.cssText="width:100%;margin:8px 0";
+   const save=document.createElement("button");save.type="button";save.className="secondary mini";save.textContent="حفظ تعليمات النظام";
+   save.addEventListener("click",async()=>{save.disabled=true;try{const {error}=await db.from("ai_systems").update({system_prompt:prompt.value,is_active:toggle.checked,updated_at:new Date().toISOString()}).eq("id",system.id);if(error)throw error;status.textContent="تم حفظ إعدادات "+system.name_key+".";}catch(e){status.textContent="تعذر الحفظ: "+(e.message||"خطأ");}finally{save.disabled=false;}});
+   card.append(heading,enabled,prompt,save);systemsBox.append(card);
+  }
+  for(const plan of plans||[]){
+   const card=document.createElement("article");card.className="system-card";
+   const heading=document.createElement("h3");heading.textContent="باقة "+plan.name;
+   const limit=document.createElement("input");limit.type="number";limit.min="0";limit.step="1000";limit.value=String((limits||[]).find(x=>x.plan_id===plan.id)?.monthly_token_limit??plan.ai_monthly_token_limit??100000);limit.style.width="100%";
+   const save=document.createElement("button");save.type="button";save.className="secondary mini";save.textContent="حفظ الحد الشهري للرموز";
+   save.addEventListener("click",async()=>{const n=Number(limit.value);if(!Number.isInteger(n)||n<0){status.textContent="أدخل رقماً صحيحاً للحد الشهري.";return;}save.disabled=true;try{const [{error:e1},{error:e2}]=await Promise.all([db.from("plans").update({ai_monthly_token_limit:n}).eq("id",plan.id),db.from("plan_limits").update({monthly_token_limit:n,updated_at:new Date().toISOString()}).eq("plan_id",plan.id)]);if(e1)throw e1;if(e2)throw e2;status.textContent="تم تحديث حد باقة "+plan.name+".";}catch(e){status.textContent="تعذر حفظ الحد: "+(e.message||"خطأ");}finally{save.disabled=false;}});
+   card.append(heading,document.createTextNode("الحد الشهري للرموز"),limit,save);plansBox.append(card);
+  }
+  status.textContent="تم تحميل إعدادات الأنظمة والباقات.";
+ }catch(e){status.textContent="تعذر تحميل الإعدادات: "+(e.message||"خطأ غير معروف");}
+});
 $("sendAiMessage").addEventListener("click",sendAiChatMessage);\n$("stopAiMessage")?.addEventListener("click",stopAiGeneration);
 $("aiChatInput").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendAiChatMessage();}});
 $("clearAiChat").addEventListener("click",()=>{stopAiGeneration();aiConversationId=null;aiChatHistory.length=0;$("aiChatMessages").replaceChildren();addAiChatMessage("assistant","بدأنا محادثة جديدة. كيف أساعدك في أعمالك؟");$("aiChatStatus").textContent="محادثة جديدة — اكتب طلبك.";});
