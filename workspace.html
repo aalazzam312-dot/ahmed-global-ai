@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#c6283d">
+<title>مساحة العملاء | AHMED GLOBAL AI</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#172033;background:#f4f6fb}
+*{box-sizing:border-box}body{margin:0}.wrap{max-width:1040px;margin:32px auto;padding:0 16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;background:#fff;border:1px solid #e5e9f2;border-radius:18px;padding:16px 20px;margin-bottom:20px}
+.brand{font-weight:800;color:#b42336}.brand small{display:block;color:#667085;font-weight:500}
+.panel{background:#fff;border:1px solid #e5e9f2;border-radius:18px;padding:22px;margin-bottom:18px;box-shadow:0 8px 24px #1720330a}
+h1,h2{margin:0 0 12px}p{color:#667085;line-height:1.7}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+label{display:block;font-size:14px;font-weight:650;margin:10px 0}input,select,textarea{width:100%;padding:12px;border:1px solid #d0d5dd;border-radius:10px;margin-top:6px;font:inherit;background:white}
+button,.button{border:0;border-radius:10px;padding:12px 18px;background:#b42336;color:white;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+button.secondary,.button.secondary{background:#eef1f6;color:#344054}button:disabled{opacity:.55;cursor:wait}
+.notice{padding:12px 14px;border-radius:10px;background:#f2f4f7;color:#344054;margin:12px 0}.notice.error{background:#fff1f2;color:#b42336}
+.hidden{display:none!important}.muted{color:#667085}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.card{border:1px solid #e5e9f2;border-radius:12px;padding:14px}.booking{padding:12px 0;border-bottom:1px solid #eef0f4}.booking:last-child{border:0}
+@media(max-width:600px){.wrap{margin:14px auto}.panel{padding:16px}header{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand">AHMED GLOBAL AI<small>مساحة عمل العميل</small></div><div class="row"><a class="button secondary" href="./index.html">لوحة المنصة</a><button id="logout" class="secondary hidden">تسجيل الخروج</button></div></header>
+<section id="auth" class="panel">
+<h1>الدخول إلى مساحة عملك</h1><p>أنشئ حساب شركتك أو سجّل الدخول لمتابعة أنظمتك وحجوزاتك.</p>
+<div class="grid">
+<form id="loginForm"><h2>تسجيل الدخول</h2><label>البريد الإلكتروني<input id="loginEmail" type="email" autocomplete="email" required></label><label>كلمة المرور<input id="loginPassword" type="password" autocomplete="current-password" minlength="8" required></label><button id="loginBtn">دخول</button></form>
+<form id="signupForm"><h2>إنشاء حساب شركة</h2><label>الاسم الكامل<input id="fullName" required maxlength="120"></label><label>اسم الشركة<input id="orgName" required maxlength="160"></label><div class="grid"><label>الدولة<input id="country" required placeholder="الأردن"></label><label>النشاط<input id="industry" required placeholder="فندق، مطعم، متجر..."></label></div><label>البريد الإلكتروني<input id="signupEmail" type="email" autocomplete="email" required></label><label>كلمة المرور<input id="signupPassword" type="password" autocomplete="new-password" minlength="8" required></label><button id="signupBtn">إنشاء الحساب</button></form>
+</div><div id="authNotice" class="notice" role="status"></div>
+</section>
+<section id="setup" class="panel hidden"><h1>إكمال إعداد الشركة</h1><p>أدخل معلومات شركتك لإنشاء مساحة العمل الخاصة بها.</p><form id="setupForm"><div class="grid"><label>اسم الشركة<input id="setupOrgName" required maxlength="160"></label><label>الدولة<input id="setupCountry" required></label><label>النشاط<input id="setupIndustry" required></label><label>اللغة<select id="setupLanguage"><option value="ar">العربية</option><option value="en">English</option></select></label></div><button>إنشاء مساحة العمل</button></form><div id="setupNotice" class="notice"></div></section>
+<section id="workspace" class="hidden">
+<div class="panel"><div class="row"><div><h1 id="orgTitle">مساحة العمل</h1><p id="orgMeta" class="muted"></p></div><select id="orgPicker" aria-label="اختيار المؤسسة"></select></div><div id="workspaceNotice" class="notice">تم تسجيل الدخول.</div></div>
+<div class="grid">
+<div class="panel"><h2>إضافة حجز</h2><form id="bookingForm"><label>اسم العميل<input id="bookingName" required maxlength="120"></label><label>رقم التواصل<input id="bookingContact" maxlength="80"></label><div class="grid"><label>بداية الحجز<input id="bookingStart" type="datetime-local" required></label><label>نهاية الحجز<input id="bookingEnd" type="datetime-local" required></label></div><button>حفظ الحجز</button></form></div>
+<div class="panel"><h2>حالة مساحة العمل</h2><div class="card"><strong>إدارة المؤسسة</strong><p>بيانات المؤسسة وأعضاءها معزولة عن المؤسسات الأخرى عبر صلاحيات قاعدة البيانات.</p></div><div class="card"><strong>القنوات الخارجية</strong><p>واتساب والمكالمات والبريد لن تظهر كمتصلة حتى يتم ربط الحسابات ومفاتيح المزودين واختبارها.</p></div><div class="card"><strong>قاعدة المعرفة</strong><p>سيتم تفعيل حفظ ملفات ومعلومات الشركة بعد إكمال طبقة التشفير؛ لا تضع بيانات سرية هنا حالياً.</p></div></div>
+</div>
+<div class="panel"><div class="row"><h2>الحجوزات</h2><button id="refreshBookings" class="secondary">تحديث</button></div><div id="bookingList" class="muted">لا توجد حجوزات بعد.</div></div>
+</section>
+</div>
+<script src="./workspace.js?v=2026120614"></script>
+</body></html>
