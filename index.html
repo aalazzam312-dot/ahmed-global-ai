@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#c6283d"><meta name="description" content="AHMED GLOBAL AI - منصة إدارة العملاء والاشتراكات والمدفوعات">
-<title>AHMED GLOBAL AI | إدارة الأعمال</title><link rel="stylesheet" href="styles.css?v=20261206-4">
+<title>AHMED GLOBAL AI | إدارة الأعمال</title><link rel="stylesheet" href="styles.css?v=20261206-6">
 </head>
 <body>
 <header><div class="brand"><b>A</b><span><strong>AHMED GLOBAL AI</strong><small data-i18n="tagline">منصة إدارة الأعمال والاشتراكات</small></span></div><div class="head-actions"><button id="langBtn" class="ghost">EN</button><button id="accountSettingsBtn" class="ghost hidden" type="button">⚙ إعدادات الحساب</button><button id="logoutBtn" class="ghost hidden">تسجيل الخروج</button></div></header>
@@ -19,7 +19,31 @@
 <section id="dashboard" class="hidden">
  <div class="dash-top"><div><p class="eyebrow" data-i18n="controlPanel">لوحة التحكم</p><h1 data-i18n="dashboardTitle">نظرة عامة على أعمالك</h1><p id="userLabel" class="muted"></p></div><span class="live-pill"><i></i><span data-i18n="connected">قاعدة البيانات متصلة</span></span></div>
  <div class="stats"><article><span data-i18n="customers">العملاء</span><strong id="totalCustomers">0</strong></article><article><span data-i18n="activeSubs">اشتراكات نشطة</span><strong id="activeSubs">0</strong></article><article><span data-i18n="expiring">تنتهي خلال يومين</span><strong id="expiring">0</strong></article><article><span data-i18n="paidRevenue">الإيرادات المسجلة</span><strong id="revenue">$0.00</strong></article></div>
- <section id="adminPhonePanel" class="panel content-panel" style="display:none!important" aria-hidden="true"><h2>أمان حساب المدير</h2><p class="muted">اربط رقم هاتف المدير بالحساب الحالي بعد تسجيل الدخول بالبريد. لا يتم إنشاء حساب مدير جديد.</p><form id="linkPhoneForm" class="form-grid compact"><label><span>رقم هاتف المدير</span><input id="adminPhoneNumber" type="tel" value="+962778321441" required></label><button id="sendPhoneChangeOtp" class="primary" type="submit">إرسال رمز ربط الهاتف</button></form><form id="verifyPhoneChangeForm" class="form-grid compact hidden"><label><span>رمز SMS</span><input id="phoneChangeOtp" inputmode="numeric" maxlength="6" required placeholder="أدخل الرمز المرسل"></label><button class="primary" type="submit">تأكيد ربط الهاتف</button></form><p id="phoneLinkMessage" class="notice" role="status"></p></section><nav class="navtabs"><button class="navtab active" data-panel="customersPanel" data-i18n="customers">العملاء</button><button class="navtab" data-panel="plansPanel" data-i18n="plans">الباقات</button><button class="navtab" data-panel="paymentsPanel" data-i18n="payments">المدفوعات</button><button class="navtab" data-panel="alertsPanel" data-i18n="alerts">التنبيهات</button><button class="navtab" data-panel="aiSystemsPanel">أنظمة الذكاء الاصطناعي</button><button class="navtab" data-panel="settingsPanel">⚙ الإعدادات</button></nav>
+ <section id="adminPhonePanel" class="panel content-panel" style="display:none!important" aria-hidden="true"><h2>أمان حساب المدير</h2><p class="muted">اربط رقم هاتف المدير بالحساب الحالي بعد تسجيل الدخول بالبريد. لا يتم إنشاء حساب مدير جديد.</p><form id="linkPhoneForm" class="form-grid compact"><label><span>رقم هاتف المدير</span><input id="adminPhoneNumber" type="tel" value="+962778321441" required></label><button id="sendPhoneChangeOtp" class="primary" type="submit">إرسال رمز ربط الهاتف</button></form><form id="verifyPhoneChangeForm" class="form-grid compact hidden"><label><span>رمز SMS</span><input id="phoneChangeOtp" inputmode="numeric" maxlength="6" required placeholder="أدخل الرمز المرسل"></label><button class="primary" type="submit">تأكيد ربط الهاتف</button></form><p id="phoneLinkMessage" class="notice" role="status"></p></section><nav class="navtabs" aria-label="القائمة الرئيسية">
+  <div class="sidebar-brand"><span class="sidebar-logo">A</span><span><strong>AHMED GLOBAL AI</strong><small>OWNER WORKSPACE</small></span></div>
+  <p class="nav-caption">الرئيسية</p>
+  <button class="navtab active" data-panel="overviewPanel"><span class="nav-icon">⌂</span>نظرة عامة</button>
+  <p class="nav-caption">إدارة المنصة</p>
+  <button class="navtab" data-panel="customersPanel" data-i18n="customers"><span class="nav-icon">♙</span>العملاء</button>
+  <button class="navtab" data-panel="plansPanel" data-i18n="plans"><span class="nav-icon">▤</span>الباقات</button>
+  <button class="navtab" data-panel="paymentsPanel" data-i18n="payments"><span class="nav-icon">◈</span>المدفوعات</button>
+  <button class="navtab" data-panel="alertsPanel" data-i18n="alerts"><span class="nav-icon">♧</span>التنبيهات</button>
+  <p class="nav-caption">الذكاء والتحكم</p>
+  <button class="navtab" data-panel="aiSystemsPanel"><span class="nav-icon">✧</span>أنظمة الذكاء الاصطناعي</button>
+  <button class="navtab" data-panel="settingsPanel"><span class="nav-icon">⚙</span>الإعدادات والأمان</button>
+  <div class="sidebar-footer"><span class="sidebar-status-dot"></span><span>مساحة المالك</span><small>تحكم كامل بالمنصة</small></div>
+ </nav>
+ <section id="overviewPanel" class="panel content-panel overview-panel">
+  <div class="overview-welcome"><div><span class="overview-kicker">AHMED GLOBAL AI · OWNER</span><h2>مرحباً بك في مركز التحكم</h2><p>تابع نشاط منصتك وأدر العملاء والاشتراكات وأنظمة الذكاء الاصطناعي من مكان واحد.</p></div><div class="welcome-mark">A</div></div>
+  <div class="overview-section-title"><div><h2>الوصول السريع</h2><p>انتقل مباشرة إلى القسم الذي تريد إدارته</p></div></div>
+  <div class="quick-grid">
+   <button class="quick-card quick-blue" data-goto="customersPanel"><span class="quick-symbol">♙</span><strong>إدارة العملاء</strong><small>العملاء والاشتراكات وتواريخ التجديد</small><span class="quick-arrow">←</span></button>
+   <button class="quick-card quick-red" data-goto="plansPanel"><span class="quick-symbol">▤</span><strong>الباقات والأسعار</strong><small>إدارة الخطط والأسعار ومدد الاشتراك</small><span class="quick-arrow">←</span></button>
+   <button class="quick-card quick-green" data-goto="paymentsPanel"><span class="quick-symbol">◈</span><strong>السجل المالي</strong><small>متابعة الدفعات والإيرادات المسجلة</small><span class="quick-arrow">←</span></button>
+   <button class="quick-card quick-gold" data-goto="aiSystemsPanel"><span class="quick-symbol">✧</span><strong>مركز الذكاء الاصطناعي</strong><small>استعراض الأنظمة والتخصصات المتاحة</small><span class="quick-arrow">←</span></button>
+  </div>
+  <div class="overview-bottom"><div class="overview-note"><span class="note-icon">✓</span><div><strong>حساب المالك</strong><p>أنت داخل مساحة إدارة المنصة. إعدادات الحساب وسجل الأمان متاحة من القائمة الجانبية.</p></div></div><div class="overview-note"><span class="note-icon note-blue">⌁</span><div><strong>حالة الخدمات</strong><p>تظهر حالة كل خدمة داخل قسمها بوضوح، ولن تُعرض الخدمة كفعّالة قبل ربطها واختبارها.</p></div></div></div>
+ </section>
 
  <section id="settingsPanel" class="panel content-panel hidden">
   <div class="section-head"><div><h2>إعدادات الحساب</h2><p class="tiny muted">إدارة معلومات الحساب ووسائل الدخول والأمان</p></div><span class="state">حساب موثّق عبر Supabase</span></div>
