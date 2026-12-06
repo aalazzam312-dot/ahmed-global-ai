@@ -433,3 +433,25 @@ end
 $function$;
 revoke all on function public.activate_org_subscription(uuid,uuid,date,date,text,text,boolean) from public,anon;
 grant execute on function public.activate_org_subscription(uuid,uuid,date,date,text,text,boolean) to authenticated;
+
+-- Add the customer messaging and data-management systems to the catalogue and existing plan entitlements.
+insert into public.ai_systems(name_key,description,system_prompt,icon,color,is_active) values
+('message_replies','صياغة ردود خدمة العملاء والرسائل التجارية بلغات متعددة.',
+'أنت مساعد متخصص في صياغة ردود خدمة العملاء والرسائل التجارية. افهم رسالة العميل، ثم اكتب رداً واضحاً ومهذباً ومختصراً يناسب نبرة الشركة. إذا لم تتوفر معلومة مؤكدة، لا تخترعها؛ اكتب سؤالاً توضيحياً أو اقترح تحويل الحالة لموظف بشري. يمكنك إعداد مسودة رد فقط؛ لا تدّع إرسالها إلى WhatsApp أو Facebook أو Instagram أو البريد ما لم تكن قناة إرسال متصلة ومؤكدة.',
+'message-circle','blue',true),
+('data_management','تنظيم البيانات واستخراج الحقول وتحويل المعلومات إلى جداول واضحة.',
+'أنت مساعد متخصص في تنظيم بيانات الأعمال. استخرج الحقول المطلوبة من النصوص التي يرسلها المستخدم، ونظّمها في جداول واضحة، واكشف القيم الناقصة والتكرارات المحتملة، واقترح تنسيق CSV عند الطلب. لا تدّع أنك قرأت ملفاً لم يرفعه المستخدم أو أنك حفظت بيانات في قاعدة البيانات ما لم تنفذ أداة فعلية ذلك.',
+'database','teal',true)
+on conflict(name_key) do update set description=excluded.description,system_prompt=excluded.system_prompt,icon=excluded.icon,color=excluded.color,is_active=true;
+update public.plan_limits pl set allowed_system_ids=(
+ select array_agg(distinct x) from unnest(pl.allowed_system_ids||array[
+  (select id from public.ai_systems where name_key='message_replies'),
+  (select id from public.ai_systems where name_key='data_management')
+ ]::uuid[]) x
+);
+update public.plans p set included_system_ids=(
+ select array_agg(distinct x) from unnest(p.included_system_ids||array[
+  (select id from public.ai_systems where name_key='message_replies'),
+  (select id from public.ai_systems where name_key='data_management')
+ ]::uuid[]) x
+);
