@@ -17,6 +17,27 @@ async function createWorkspace(data){
 async function loadWorkspace(){
  const {data:{user},error}=await db.auth.getUser();if(error)throw error;currentUser=user;
  if(!user){displayAuth();return;}
+ const {data:{session:authSession}}=await db.auth.getSession();
+ const tokenPayload=authSession?.access_token?.split(".")[1];
+ let currentSessionId=null;
+ try{currentSessionId=JSON.parse(atob(tokenPayload.replace(/-/g,"+").replace(/_/g,"/"))).session_id||null;}catch(_){}
+ let verified=false;
+ if(currentSessionId){
+  const {data:verifiedRow,error:verifiedErr}=await db.from("verified_sessions").select("session_id").eq("session_id",currentSessionId).maybeSingle();
+  verified=!verifiedErr&&!!verifiedRow;
+ }
+ if(!verified){
+  pendingSignupPhone=sessionStorage.getItem(pendingPhoneStorageKey)||user.user_metadata?.phone_number||user.phone||"";
+  if(pendingSignupPhone){
+   show("auth");show("setup",false);show("workspace",false);show("logout");
+   $("signupForm").classList.add("hidden");$("loginForm").classList.add("hidden");$("otpForm").classList.add("hidden");$("phoneOtpForm").classList.remove("hidden");
+   msg("authNotice","تم تأكيد البريد. يجب إكمال التحقق الثاني قبل فتح أي بيانات.");
+   return;
+  }
+  show("auth");show("setup",false);show("workspace",false);show("logout");
+  msg("authNotice","يلزم إكمال التحقق الثنائي قبل الوصول إلى المنصة.",true);
+  return;
+ }
  const {data:isOwner,error:ownerErr}=await db.rpc("is_admin");
  if(!ownerErr&&isOwner){
   show("auth");show("setup",false);show("workspace",false);show("logout");
