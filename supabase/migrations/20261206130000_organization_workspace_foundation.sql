@@ -319,3 +319,83 @@ end
 $function$;
 revoke all on function public.reserve_org_ai_request(uuid,text,text,integer,uuid) from public,anon;
 grant execute on function public.reserve_org_ai_request(uuid,text,text,integer,uuid) to authenticated;
+
+-- Use tightly scoped SECURITY DEFINER membership predicates to avoid RLS recursion.
+create schema if not exists private;
+revoke all on schema private from public,anon,authenticated;
+grant usage on schema private to authenticated;
+create or replace function private.is_org_member(p_org_id uuid,p_role text default null)
+returns boolean language sql stable security definer set search_path=''
+as $function$
+ select auth.uid() is not null and exists(
+  select 1 from public.members m where m.org_id=p_org_id and m.user_id=auth.uid()
+   and (p_role is null or m.role=p_role)
+ )
+$function$;
+create or replace function private.is_org_owner(p_org_id uuid)
+returns boolean language sql stable security definer set search_path=''
+as $function$
+ select auth.uid() is not null and exists(
+  select 1 from public.organizations o where o.id=p_org_id and o.owner_user_id=auth.uid()
+ )
+$function$;
+revoke all on function private.is_org_member(uuid,text) from public,anon;
+revoke all on function private.is_org_owner(uuid) from public,anon;
+grant execute on function private.is_org_member(uuid,text) to authenticated;
+grant execute on function private.is_org_owner(uuid) to authenticated;
+
+drop policy if exists "orgs read own or platform owner" on public.organizations;
+create policy "orgs read own or platform owner" on public.organizations for select to authenticated using(
+ owner_user_id=(select auth.uid()) or (select public.is_admin()) or (select private.is_org_member(id,null))
+);
+drop policy if exists "org admins update org" on public.organizations;
+create policy "org admins update org" on public.organizations for update to authenticated
+using(owner_user_id=(select auth.uid()) or (select private.is_org_member(id,'customer_admin')))
+with check(owner_user_id=(select auth.uid()) or (select private.is_org_member(id,'customer_admin')));
+drop policy if exists "first org admin or org admin adds members" on public.members;
+create policy "first org admin or org admin adds members" on public.members for insert to authenticated with check(
+ (user_id=(select auth.uid()) and role='customer_admin' and (select private.is_org_owner(org_id)))
+ or (role='customer_user' and (select private.is_org_member(org_id,'customer_admin')))
+);
+drop policy if exists "org admins update member roles" on public.members;
+create policy "org admins update member roles" on public.members for update to authenticated
+using((select private.is_org_member(org_id,'customer_admin')))
+with check(role='customer_user' and (select private.is_org_member(org_id,'customer_admin')));
+drop policy if exists "org admins remove members" on public.members;
+create policy "org admins remove members" on public.members for delete to authenticated using(
+ user_id<>(select auth.uid()) and (select private.is_org_member(org_id,'customer_admin'))
+);
+drop policy if exists "subscription addons org read" on public.subscription_addons;
+create policy "subscription addons org read" on public.subscription_addons for select to authenticated using(
+ (select public.is_admin()) or exists(select 1 from public.subscriptions s
+ where s.id=subscription_addons.subscription_id and (select private.is_org_member(s.org_id,null)))
+);
+drop policy if exists "org members read wallet transactions" on public.wallet_transactions;
+create policy "org members read wallet transactions" on public.wallet_transactions for select to authenticated using(
+ (select public.is_admin()) or (select private.is_org_member(org_id,null))
+);
+drop policy if exists "org members manage knowledge base" on public.knowledge_base;
+create policy "org members manage knowledge base" on public.knowledge_base for all to authenticated
+using((select private.is_org_member(org_id,null))) with check((select private.is_org_member(org_id,null)));
+drop policy if exists "org members manage channels" on public.channels;
+create policy "org members manage channels" on public.channels for all to authenticated
+using((select private.is_org_member(org_id,'customer_admin'))) with check((select private.is_org_member(org_id,'customer_admin')));
+drop policy if exists "org members manage bookings" on public.bookings;
+create policy "org members manage bookings" on public.bookings for all to authenticated
+using((select private.is_org_member(org_id,null))) with check((select private.is_org_member(org_id,null)));
+drop policy if exists "org members and owner read audit logs" on public.audit_logs;
+create policy "org members and owner read audit logs" on public.audit_logs for select to authenticated using(
+ (select public.is_admin()) or actor_id=(select auth.uid()) or (select private.is_org_member(org_id,null))
+);
+drop policy if exists "authenticated insert own audit logs" on public.audit_logs;
+create policy "authenticated insert own audit logs" on public.audit_logs for insert to authenticated with check(
+ actor_id=(select auth.uid()) and (org_id is null or (select private.is_org_member(org_id,null)))
+);
+drop policy if exists "org members read subscriptions" on public.subscriptions;
+create policy "org members read subscriptions" on public.subscriptions for select to authenticated using(
+ org_id is not null and (select private.is_org_member(org_id,null))
+);
+drop policy if exists "org members read payments" on public.payments;
+create policy "org members read payments" on public.payments for select to authenticated using(
+ org_id is not null and (select private.is_org_member(org_id,null))
+);
