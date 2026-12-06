@@ -198,9 +198,9 @@ $("resendOtpBtn").onclick=async()=>{
  const b=$("resendOtpBtn");b.disabled=true;
  try{
   if(!pendingSignupEmail)throw new Error("ارجع لخطوة التسجيل وأدخل بريدك من جديد.");
-  const {error}=await db.auth.resend({type:"signup",email:pendingSignupEmail});
+  const {error}=await db.auth.resend({type:pendingOtpType,email:pendingSignupEmail});
   if(error)throw error;
-  msg("authNotice","تم طلب إعادة إرسال رمز التأكيد إلى بريدك. إذا وصلك رابط بدل الرمز، فإعداد قالب البريد في Supabase يحتاج إلى تحويله إلى رمز OTP.");
+  msg("authNotice","تم طلب إعادة إرسال رمز التحقق إلى بريدك. إذا لم تصلك رسالة، تحقق من إعداد قالب OTP والبريد في Supabase.");
   startSignupOtpCooldown();
  }catch(err){msg("authNotice",err.message||"تعذر إعادة إرسال الرمز.",true);b.disabled=false;}
 };
