@@ -108,7 +108,7 @@ async function signOutOtherDevices(target){const b=target;b.disabled=true;try{co
 $("signOutOtherSessions").onclick=()=>signOutOtherDevices($("signOutOtherSessions"));
 $("settingsLanguage").onchange=()=>{};
 
-document.querySelectorAll(".navtab").forEach(btn=>btn.onclick=()=>{document.querySelectorAll(".navtab").forEach(b=>b.classList.toggle("active",b===btn));document.querySelectorAll(".content-panel").forEach(p=>p.classList.toggle("hidden",p.id!==btn.dataset.panel));if(btn.dataset.panel==="settingsPanel")loadAccountSettings();});
+function openDashboardPanel(panelId){const nav=document.querySelector(`.navtab[data-panel="${panelId}"]`);if(!nav)return;document.querySelectorAll(".navtab").forEach(b=>b.classList.toggle("active",b===nav));document.querySelectorAll(".content-panel").forEach(p=>p.classList.toggle("hidden",p.id!==panelId));if(panelId==="settingsPanel")loadAccountSettings();}document.querySelectorAll(".navtab").forEach(btn=>btn.onclick=()=>openDashboardPanel(btn.dataset.panel));document.querySelectorAll("[data-goto]").forEach(btn=>btn.addEventListener("click",()=>openDashboardPanel(btn.dataset.goto)));
 $("year").textContent=new Date().getFullYear();$("startDate").value=new Date().toISOString().slice(0,10);$("endDate").value=new Date(Date.now()+30*86400000).toISOString().slice(0,10);
 $("customerPlan").onchange=()=>{const p=plans.find(x=>x.id===$("customerPlan").value);if(p&&$("startDate").value){const d=new Date($("startDate").value+"T00:00:00");d.setDate(d.getDate()+p.duration_days);$("endDate").value=d.toISOString().slice(0,10);}};
 $("startDate").onchange=()=>$("customerPlan").dispatchEvent(new Event("change"));
