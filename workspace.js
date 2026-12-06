@@ -278,10 +278,15 @@ $("aiForm").onsubmit=async e=>{
  const assistantNode=addAiBubble("assistant","جارٍ إعداد الرد...");
  aiAbortController=new AbortController();
  try{
+  const {error:linkError}=await db.rpc("link_my_customer_account");
+  if(linkError&&!String(linkError.message||"").includes("customer_email_not_found"))throw linkError;
+  const {data:orgSubscription,error:orgSubscriptionError}=await db.from("subscriptions").select("id").eq("org_id",activeOrg.id).eq("status","active").gte("end_date",new Date().toISOString().slice(0,10)).limit(1).maybeSingle();
+  if(orgSubscriptionError)throw orgSubscriptionError;
+  const billingOrgId=orgSubscription?activeOrg.id:null;
   const response=await fetch(SUPABASE_URL+"/functions/v1/ai-gateway",{
    method:"POST",signal:aiAbortController.signal,
    headers:{"Authorization":"Bearer "+session.access_token,"apikey":SUPABASE_KEY,"Content-Type":"application/json"},
-   body:JSON.stringify({org_id:activeOrg.id,system_id:$("aiSystem").value,messages:aiHistory.slice(-12),conversation_id:aiConversationId})
+   body:JSON.stringify({org_id:billingOrgId,system_id:$("aiSystem").value,messages:aiHistory.slice(-12),conversation_id:aiConversationId})
   });
   if(!response.ok){
    const payload=await response.json().catch(()=>({}));
