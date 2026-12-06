@@ -24,6 +24,8 @@ const arabicErrors: Record<string,string> = {
   monthly_token_limit_reached:"وصلت إلى الحد الشهري لاستهلاك الذكاء الاصطناعي في باقتك.",
   admin_required:"هذه العملية مخصصة لمالك المنصة.",
   organization_access_denied:"لا تملك صلاحية الوصول إلى مساحة العمل هذه.",
+  two_step_verification_required:"أكمل التحقق من البريد والهاتف قبل استخدام خدمات المنصة.",
+  authentication_required:"انتهت جلسة الدخول. سجّل الدخول مجدداً.",
   ai_system_not_in_plan:"هذا النظام غير مشمول في باقتك الحالية."
 };
 const json = (body: unknown, status=200) => new Response(JSON.stringify(body), {
@@ -62,7 +64,7 @@ Deno.serve(async (req:Request) => {
     const {data:system,error:systemErr}=await sb.from("ai_systems").select("id,name_key,system_prompt,is_active").eq("name_key",systemKey).maybeSingle();
     if(systemErr||!system||!system.is_active) return json({code:"SYSTEM_DISABLED",error:"هذا النظام غير متاح حالياً."},403);
     const rate=await sb.rpc("check_ai_rate_limit",{p_max_requests:12,p_window_seconds:60});
-    if(rate.error) return json({error:"تعذر التحقق من معدل الطلبات."},503);
+    if(rate.error){const msg=String(rate.error.message||"");const key=Object.keys(arabicErrors).find(k=>msg.includes(k));return json({code:key||"RATE_LIMIT_CHECK_FAILED",error:key?arabicErrors[key]:"تعذر التحقق من معدل الطلبات."},key==="two_step_verification_required"?403:503);}
     if(rate.data!==true) return json({code:"RATE_LIMITED",error:"أرسلت طلبات كثيرة خلال دقيقة. انتظر قليلاً ثم حاول مجدداً."},429);
 
     const messages=body.messages.slice(-12);
@@ -106,14 +108,10 @@ Deno.serve(async (req:Request) => {
       }
     } else {
       const {data:ownerUsage,error}=await sb.rpc("create_owner_ai_usage",{p_model:model,p_feature:systemKey,p_system_id:system.id});
-      if(error) return json({error:"تعذر إنشاء سجل الاستخدام."},500);
+      if(error){const msg=String(error.message||"");const key=Object.keys(arabicErrors).find(k=>msg.includes(k));return json({code:key||"USAGE_RECORD_FAILED",error:key?arabicErrors[key]:"تعذر إنشاء سجل الاستخدام."},key==="two_step_verification_required"?403:500);}
       quota={usage_id:ownerUsage,unlimited:true};
     }
-    if(quota.usage_id){
-      await sb.from("ai_usage").update({system_id:system.id}).eq("id",quota.usage_id);
-    }
-
-    let conversationId=typeof body.conversation_id==="string"?body.conversation_id:null;
+let conversationId=typeof body.conversation_id==="string"?body.conversation_id:null;
     if(conversationId){
       let convQuery=sb.from("ai_conversations").select("id,system_id").eq("id",conversationId).eq("user_id",user.id);
       if(orgId) convQuery=convQuery.eq("org_id",orgId);
@@ -146,12 +144,12 @@ Deno.serve(async (req:Request) => {
         if(attempt===0&&(upstream.status===429||upstream.status>=500)){await upstream.text();upstream=null;await new Promise(r=>setTimeout(r,500));continue;}
         const payload=await upstream.json().catch(()=>null);
         const status=upstream.status; upstream=null;
-        if(quota.usage_id) await sb.rpc("finish_ai_request",{p_usage_id:quota.usage_id,p_status:"failed",p_prompt_tokens:0,p_completion_tokens:0,p_error_code:"provider_http_"+status});
+        if(quota.usage_id) await sb.rpc("finish_ai_request_secure",{p_usage_id:quota.usage_id,p_status:"failed",p_prompt_tokens:0,p_completion_tokens:0,p_error_code:"provider_http_"+status});
         return json({code:status===429?"PROVIDER_RATE_LIMIT":"PROVIDER_ERROR",error:readProviderError(payload)},status===429?429:status===401?503:502);
       }catch(e){lastError=e;if(attempt===0){await new Promise(r=>setTimeout(r,400));continue;}}
     }
     if(!upstream?.ok||!upstream.body){
-      if(quota.usage_id) await sb.rpc("finish_ai_request",{p_usage_id:quota.usage_id,p_status:"failed",p_prompt_tokens:0,p_completion_tokens:0,p_error_code:"provider_network_error"});
+      if(quota.usage_id) await sb.rpc("finish_ai_request_secure",{p_usage_id:quota.usage_id,p_status:"failed",p_prompt_tokens:0,p_completion_tokens:0,p_error_code:"provider_network_error"});
       return json({code:"PROVIDER_UNREACHABLE",error:"تعذر الاتصال بمزوّد الذكاء الاصطناعي بعد محاولة ثانية."},502);
     }
 
@@ -165,14 +163,13 @@ Deno.serve(async (req:Request) => {
           if(done){
             try{
               const userMsg=clean[clean.length-1].content;
-              await sb.from("ai_messages").insert([{conversation_id:conversationId,role:"user",content:userMsg},{conversation_id:conversationId,role:"assistant",content:answer}]);
-              await sb.from("ai_conversations").update({updated_at:new Date().toISOString()}).eq("id",conversationId);
-              await sb.rpc("finish_ai_request",{p_usage_id:quota.usage_id,p_status:"completed",p_prompt_tokens:promptTokens,p_completion_tokens:completionTokens,p_error_code:null});
+              const {error:storeError}=await sb.rpc("store_ai_messages_encrypted",{p_conversation_id:conversationId,p_user_content:userMsg,p_assistant_content:answer});
+              if(storeError) throw storeError;
               const inRate=Number(Deno.env.get("AI_INPUT_USD_PER_1M"));
               const outRate=Number(Deno.env.get("AI_OUTPUT_USD_PER_1M"));
               const known=Number.isFinite(inRate)&&Number.isFinite(outRate)&&Deno.env.get("AI_INPUT_USD_PER_1M")!==null&&Deno.env.get("AI_OUTPUT_USD_PER_1M")!==null;
               const cost=known?(promptTokens*inRate+completionTokens*outRate)/1000000:0;
-              await sb.from("ai_usage").update({system_id:system.id,tokens_in:promptTokens,tokens_out:completionTokens,cost,cost_known:known}).eq("id",quota.usage_id);
+              await sb.rpc("finish_ai_request_secure",{p_usage_id:quota.usage_id,p_status:"completed",p_prompt_tokens:promptTokens,p_completion_tokens:completionTokens,p_error_code:null,p_cost:cost,p_cost_known:known});
             }catch(_){}
             controller.enqueue(encoder.encode("data: [DONE]\n\n"));controller.close();return;
           }
@@ -194,11 +191,11 @@ Deno.serve(async (req:Request) => {
             controller.enqueue(encoder.encode(event+"\n\n"));
           }
         }catch(e){
-          try{await sb.rpc("finish_ai_request",{p_usage_id:quota.usage_id,p_status:"failed",p_prompt_tokens:promptTokens,p_completion_tokens:completionTokens,p_error_code:"stream_interrupted"});}catch(_){}
+          try{await sb.rpc("finish_ai_request_secure",{p_usage_id:quota.usage_id,p_status:"failed",p_prompt_tokens:promptTokens,p_completion_tokens:completionTokens,p_error_code:"stream_interrupted"});}catch(_){}
           controller.error(e);
         }
       },
-      async cancel(){try{await reader.cancel();await sb.rpc("finish_ai_request",{p_usage_id:quota.usage_id,p_status:"failed",p_prompt_tokens:promptTokens,p_completion_tokens:completionTokens,p_error_code:"client_cancelled"});}catch(_){}}
+      async cancel(){try{await reader.cancel();await sb.rpc("finish_ai_request_secure",{p_usage_id:quota.usage_id,p_status:"failed",p_prompt_tokens:promptTokens,p_completion_tokens:completionTokens,p_error_code:"client_cancelled"});}catch(_){}}
     });
     const decoder=new TextDecoder();
     return new Response(stream,{status:200,headers:{...cors,"Content-Type":"text/event-stream; charset=utf-8","Cache-Control":"no-cache, no-transform","Connection":"keep-alive","X-Accel-Buffering":"no","X-Conversation-Id":conversationId||"",
