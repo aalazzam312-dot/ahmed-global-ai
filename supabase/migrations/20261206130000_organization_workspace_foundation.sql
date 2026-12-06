@@ -455,3 +455,10 @@ update public.plans p set included_system_ids=(
   (select id from public.ai_systems where name_key='data_management')
  ]::uuid[]) x
 );
+
+-- Prevent overlapping pending/confirmed bookings within the same organization.
+create extension if not exists btree_gist with schema extensions;
+alter table public.bookings drop constraint if exists bookings_no_overlap;
+alter table public.bookings add constraint bookings_no_overlap
+exclude using gist (org_id with =,tstzrange(starts_at,ends_at,'[)') with &&)
+where (status in ('pending','confirmed'));
