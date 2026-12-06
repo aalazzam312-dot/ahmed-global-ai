@@ -20,13 +20,15 @@ Deno.serve(async(req)=>{
  if(t?.locked_until&&new Date(t.locked_until).getTime()>now)return out(429,{error:"تم إيقاف المحاولات مؤقتاً لمدة 30 دقيقة."});
  if(t?.last_sent_at&&now-new Date(t.last_sent_at).getTime()<60000)return out(429,{error:"انتظر 60 ثانية قبل إعادة الإرسال."});
  const sameUserWindow=!!t&&now-new Date(t.window_started_at).getTime()<3600000;
- const sameIpWindow=!!t&&t.ip===ip&&t.ip_window_started_at&&now-new Date(t.ip_window_started_at).getTime()<3600000;
- const userSends=sameUserWindow?(t.sends||0):0,ipSends=sameIpWindow?(t.ip_sends||0):0;
+ const {data:ipRow}=ip?await admin.from("phone_otp_ip_throttle").select("*").eq("ip",ip).maybeSingle():{data:null};
+ const sameIpWindow=!!ipRow&&now-new Date(ipRow.window_started_at).getTime()<3600000;
+ const userSends=sameUserWindow?(t.sends||0):0,ipSends=sameIpWindow?(ipRow.sends||0):0;
  if(userSends>=5||ipSends>=5)return out(429,{error:"تجاوزت الحد الأقصى وهو 5 رسائل خلال ساعة لهذا الحساب أو الاتصال."});
  const resp=await fetch("https://verify.twilio.com/v2/Services/"+verify+"/Verifications",{method:"POST",headers:{Authorization:"Basic "+btoa(sid+":"+secret),"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({To:targetPhone,Channel:channel})});
  const result=await resp.json();
  await admin.from("auth_audit_events").insert({user_id:user.id,event:"phone_code_send_"+channel,success:resp.ok,ip,user_agent:req.headers.get("user-agent")});
  if(!resp.ok)return out(502,{error:"تعذر إرسال رمز التحقق. جرّب القناة الأخرى."});
- await admin.from("phone_otp_throttle").upsert({user_id:user.id,window_started_at:sameUserWindow?t.window_started_at:new Date().toISOString(),sends:userSends+1,failed_checks:t?.failed_checks||0,locked_until:null,last_sent_at:new Date().toISOString(),ip,ip_window_started_at:sameIpWindow?t.ip_window_started_at:new Date().toISOString(),ip_sends:ipSends+1});
+ await admin.from("phone_otp_throttle").upsert({user_id:user.id,window_started_at:sameUserWindow?t.window_started_at:new Date().toISOString(),sends:userSends+1,failed_checks:t?.failed_checks||0,locked_until:null,last_sent_at:new Date().toISOString(),ip,ip_window_started_at:sameIpWindow?ipRow.window_started_at:new Date().toISOString(),ip_sends:ipSends+1});
+ if(ip)await admin.from("phone_otp_ip_throttle").upsert({ip,window_started_at:sameIpWindow?ipRow.window_started_at:new Date().toISOString(),sends:ipSends+1},{onConflict:"ip"});
  return out(200,{ok:true,channel,phone_hint:targetPhone.slice(-3),status:result.status||"pending",resend_after:60});
 });
