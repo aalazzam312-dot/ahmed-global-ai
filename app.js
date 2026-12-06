@@ -15,18 +15,30 @@ function startOtpCooldown(button,seconds=60){if(!button)return;const original=bu
 function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=["ar","he","fa","ur","ps","sd","ug","yi"].includes(lang)?"rtl":"ltr";document.querySelectorAll("[data-i18n]").forEach(el=>{const v=dict[lang]?.[el.dataset.i18n];if(v)el.textContent=v;});}
 function googleTranslateElementInit(){
   new google.translate.TranslateElement({pageLanguage:"ar",autoDisplay:false,multilanguagePage:true},"google_translate_element");
-  const syncLanguages=()=>{
-    const source=document.querySelector(".goog-te-combo"),picker=$("languageSelect");
-    if(!source||!picker){setTimeout(syncLanguages,250);return;}
-    picker.innerHTML="";
-    Array.from(source.options).forEach(option=>{if(!option.value)return;const copy=document.createElement("option");copy.value=option.value;copy.textContent=option.textContent;picker.appendChild(copy);});
-    picker.value="ar";
-    picker.onchange=()=>{lang=picker.value||"ar";document.documentElement.lang=lang;document.documentElement.dir=["ar","he","fa","ur","ps","sd","ug","yi"].includes(lang)?"rtl":"ltr";source.value=lang;source.dispatchEvent(new Event("change",{bubbles:true}));};
+  connectLanguagePicker();
+}
+function connectLanguagePicker(){
+  const picker=$("languageSelect");
+  if(!picker)return;
+  const source=document.querySelector(".goog-te-combo");
+  if(!source){setTimeout(connectLanguagePicker,300);return;}
+  picker.onchange=()=>{
+    const selected=picker.value||"ar";
+    lang=selected;
+    document.documentElement.lang=selected;
+    document.documentElement.dir=["ar","he","fa","ur","ps","sd","ug","yi"].includes(selected)?"rtl":"ltr";
+    source.value=selected;
+    source.dispatchEvent(new Event("change",{bubbles:true}));
   };
-  syncLanguages();
 }
 window.googleTranslateElementInit=googleTranslateElementInit;
-(function loadTranslationEngine(){const script=document.createElement("script");script.src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";script.async=true;script.onerror=()=>{const picker=$("languageSelect");if(picker)picker.title="تعذر تحميل خدمة الترجمة. تحقق من اتصال الإنترنت.";};document.head.appendChild(script);})();
+(function loadTranslationEngine(){
+  const script=document.createElement("script");
+  script.src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+  script.async=true;
+  script.onerror=()=>{const picker=$("languageSelect");if(picker)picker.title="قائمة اللغات ظاهرة، لكن خدمة الترجمة لم تُحمّل. تحقق من الإنترنت.";};
+  document.head.appendChild(script);
+})();
 
 $("emailOtpToggle").onclick=()=>{$("authForm").classList.add("hidden");$("emailOtpForm").classList.remove("hidden");$("forgotPasswordBtn").classList.add("hidden");$("emailOtpToggle").classList.add("hidden");say("سنرسل رمزاً إلى بريد المالك المسجّل.");};
 $("backFromEmailOtp").onclick=()=>{$("emailOtpForm").classList.add("hidden");$("ownerOtpEntry").classList.add("hidden");$("authForm").classList.remove("hidden");$("forgotPasswordBtn").classList.remove("hidden");$("emailOtpToggle").classList.remove("hidden");say("");};
