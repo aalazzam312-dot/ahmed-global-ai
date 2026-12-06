@@ -9,7 +9,7 @@ const cors = {
   "Vary": "Origin"
 };
 const legacyMap: Record<string,string> = {
-  assistant:"assistant", voice_meetings:"voice_meetings", booking_scheduler:"booking_scheduler",
+  assistant:"assistant", message_replies:"message_replies", data_management:"data_management", voice_meetings:"voice_meetings", booking_scheduler:"booking_scheduler",
   analytics_reports:"analytics_reports", content_design:"content_design", automation_agents:"automation_agents",
   restaurant_support:"assistant", restaurant_orders:"booking_scheduler", restaurant_analytics:"analytics_reports",
   employee_assistant:"assistant", document_analysis:"analytics_reports", business_reports:"analytics_reports",
