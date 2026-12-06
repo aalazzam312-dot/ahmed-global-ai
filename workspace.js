@@ -238,7 +238,6 @@ $("phoneOtpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyPhoneOt
  const response=await fetch(SUPABASE_URL+"/functions/v1/check-phone-code",{method:"POST",headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({phone:pendingSignupPhone,code:token})});
  const result=await response.json().catch(()=>({}));if(!response.ok||!result.verified)throw new Error(result.error||"تعذر تأكيد الهاتف.");
  pendingSignupPassword="";pendingSignupPhone="";sessionStorage.removeItem(pendingPhoneStorageKey);sessionStorage.removeItem(pendingEmailStorageKey);sessionStorage.removeItem(pendingTypeStorageKey);
- $("signupPassword").value="";
  $("phoneOtpForm").classList.add("hidden");
  await loadWorkspace();
  msg("workspaceNotice","تم تأكيد البريد ورقم الهاتف بنجاح وإنشاء الحساب.");
