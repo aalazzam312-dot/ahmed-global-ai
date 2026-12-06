@@ -127,7 +127,16 @@ async function sendSignupOtp(){
  startSignupOtpCooldown();
 }
 $("signupForm").onsubmit=async e=>{e.preventDefault();const b=$("signupBtn");b.disabled=true;try{await sendSignupOtp();}catch(err){msg("authNotice",err.message||"تعذر إرسال رمز التحقق. حاول لاحقاً.",true);}finally{b.disabled=false;}};
-$("resendOtpBtn").onclick=async()=>{const b=$("resendOtpBtn");b.disabled=true;try{await sendSignupOtp();}catch(err){msg("authNotice",err.message||"تعذر إعادة إرسال الرمز.",true);b.disabled=false;}};
+$("resendOtpBtn").onclick=async()=>{
+ const b=$("resendOtpBtn");b.disabled=true;
+ try{
+  if(!pendingSignupEmail)throw new Error("ارجع لخطوة التسجيل وأدخل بريدك من جديد.");
+  const {error}=await db.auth.resend({type:"signup",email:pendingSignupEmail});
+  if(error)throw error;
+  msg("authNotice","تم طلب إعادة إرسال رمز التأكيد إلى بريدك. إذا وصلك رابط بدل الرمز، فإعداد قالب البريد في Supabase يحتاج إلى تحويله إلى رمز OTP.");
+  startSignupOtpCooldown();
+ }catch(err){msg("authNotice",err.message||"تعذر إعادة إرسال الرمز.",true);b.disabled=false;}
+};
 $("backToSignupBtn").onclick=()=>{$("otpForm").classList.add("hidden");$("signupForm").classList.remove("hidden");pendingSignupEmail="";$("signupOtp").value="";msg("authNotice","يمكنك تعديل بيانات التسجيل.");};
 $("otpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyOtpBtn");b.disabled=true;try{
  const token=$("signupOtp").value.trim();
