@@ -19,7 +19,7 @@
 @media(max-width:600px){.settings-form{grid-template-columns:1fr}.settings-tabs{gap:6px}.settings-tab{font-size:13px;padding:8px 10px}}
 
 
-/* AHMED GLOBAL AI — premium red, white & royal blue visual identity */
+/* AHMAD GLOBAL AI — premium red, white & royal blue visual identity */
 :root{
  --bg:#f3f6fb;--panel:#ffffff;--panel2:#f7f9fd;--line:#dce4ef;
  --text:#17243a;--muted:#68778d;--blue:#2457c5;--green:#16845d;
@@ -177,7 +177,7 @@ footer{padding:38px 0 25px}
 }
 
 
-/* AHMED GLOBAL AI — owner workspace layout inspired by the approved dashboard references */
+/* AHMAD GLOBAL AI — owner workspace layout inspired by the approved dashboard references */
 @media(min-width:1001px){
   #dashboard{width:calc(100% - 276px);margin-right:276px}
   #dashboard .navtabs{
