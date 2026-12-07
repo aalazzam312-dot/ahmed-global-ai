@@ -1,0 +1,268 @@
+[
+  {
+    "type": "uuid",
+    "table": "plan_limits",
+    "column": "plan_id",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "integer",
+    "table": "plan_limits",
+    "column": "monthly_token_limit",
+    "default": "100000",
+    "nullable": "NO"
+  },
+  {
+    "type": "ARRAY",
+    "table": "plan_limits",
+    "column": "allowed_system_ids",
+    "default": "'{}'::uuid[]",
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "plan_limits",
+    "column": "updated_at",
+    "default": "now()",
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "plans",
+    "column": "id",
+    "default": "gen_random_uuid()",
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "plans",
+    "column": "name",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "plans",
+    "column": "description",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "numeric",
+    "table": "plans",
+    "column": "price",
+    "default": "0",
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "plans",
+    "column": "currency",
+    "default": "'JOD'::text",
+    "nullable": "NO"
+  },
+  {
+    "type": "integer",
+    "table": "plans",
+    "column": "duration_days",
+    "default": "30",
+    "nullable": "NO"
+  },
+  {
+    "type": "boolean",
+    "table": "plans",
+    "column": "is_active",
+    "default": "true",
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "plans",
+    "column": "created_at",
+    "default": "now()",
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "plans",
+    "column": "updated_at",
+    "default": "now()",
+    "nullable": "NO"
+  },
+  {
+    "type": "integer",
+    "table": "plans",
+    "column": "ai_monthly_request_limit",
+    "default": "100",
+    "nullable": "NO"
+  },
+  {
+    "type": "integer",
+    "table": "plans",
+    "column": "ai_monthly_token_limit",
+    "default": "100000",
+    "nullable": "NO"
+  },
+  {
+    "type": "numeric",
+    "table": "plans",
+    "column": "price_monthly",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "integer",
+    "table": "plans",
+    "column": "monthly_ai_limit",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "ARRAY",
+    "table": "plans",
+    "column": "included_system_ids",
+    "default": "'{}'::uuid[]",
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "profiles",
+    "column": "id",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "profiles",
+    "column": "full_name",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "text",
+    "table": "profiles",
+    "column": "role",
+    "default": "'customer'::text",
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "profiles",
+    "column": "created_at",
+    "default": "now()",
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "profiles",
+    "column": "updated_at",
+    "default": "now()",
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "profiles",
+    "column": "phone",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "boolean",
+    "table": "profiles",
+    "column": "phone_verified",
+    "default": "false",
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "profiles",
+    "column": "email_backup",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "text",
+    "table": "profiles",
+    "column": "language",
+    "default": "'ar'::text",
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "profiles",
+    "column": "phone_verified_at",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "text",
+    "table": "profiles",
+    "column": "phone_encrypted",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "uuid",
+    "table": "security_logs",
+    "column": "id",
+    "default": "gen_random_uuid()",
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "security_logs",
+    "column": "user_id",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "security_logs",
+    "column": "action",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "security_logs",
+    "column": "device",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "inet",
+    "table": "security_logs",
+    "column": "ip",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "security_logs",
+    "column": "created_at",
+    "default": "now()",
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "subscription_addons",
+    "column": "subscription_id",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "subscription_addons",
+    "column": "addon_id",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "subscription_addons",
+    "column": "created_at",
+    "default": "now()",
+    "nullable": "NO"
+  }
+]
