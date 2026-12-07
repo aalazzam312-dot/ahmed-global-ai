@@ -3,7 +3,7 @@
 ## 1) إنشاء الخدمة
 1. افتح https://www.twilio.com/try-twilio وأنشئ حساب Twilio باسمك.
 2. أكمل توثيق البريد ورقم الهاتف المطلوب من Twilio.
-3. من لوحة Twilio افتح Verify ثم Services وأنشئ Verify Service باسم AHMED GLOBAL AI.
+3. من لوحة Twilio افتح Verify ثم Services وأنشئ Verify Service باسم AHMAD GLOBAL AI.
 4. فعّل SMS. لتفعيل WhatsApp، اتبع متطلبات WhatsApp sender / Business profile المعروضة في لوحة Twilio؛ قد تتطلب موافقة Meta أو قالباً معتمداً.
 5. احتفظ بمعرّف الخدمة الذي يبدأ عادةً بـ VA.
 
