@@ -28,7 +28,7 @@ Deno.serve(async (req: Request) => {
       const {error}=await admin.from("profiles").update({phone,phone_verified:true,phone_verified_at:user.phone_confirmed_at,updated_at:new Date().toISOString()}).eq("id",user.id);
       if(error){console.error("Profile phone sync failed:",error);if(error.code==="23505")return json({error:"هذا الرقم مرتبط بحساب آخر."},409);return json({error:"تم توثيق الهاتف في Auth لكن تعذّر مزامنة ملف الحساب."},500);}
       await admin.from("security_logs").insert({user_id:user.id,action:"phone_verified",device});
-      const emailSent=await notify("تم توثيق رقم الهاتف في AHMED GLOBAL AI",`تم توثيق رقم الهاتف ${phone} في حسابك بتاريخ ${new Date().toISOString()}.`);
+      const emailSent=await notify("تم توثيق رقم الهاتف في AHMAD GLOBAL AI",`تم توثيق رقم الهاتف ${phone} في حسابك بتاريخ ${new Date().toISOString()}.`);
       return json({success:true,phone,phone_verified_at:user.phone_confirmed_at,email_notification_sent:emailSent});
     }
     if(action==="remove_phone"){
@@ -37,7 +37,7 @@ Deno.serve(async (req: Request) => {
       const {error}=await admin.from("profiles").update({phone:null,phone_verified:false,phone_verified_at:null,updated_at:new Date().toISOString()}).eq("id",user.id);
       if(error){console.error("Profile phone removal failed:",error);return json({error:"حُذف الرقم من المصادقة لكن تعذّر تحديث الملف الشخصي."},500);}
       await admin.from("security_logs").insert({user_id:user.id,action:"phone_removed",device});
-      const emailSent=await notify("تم حذف رقم الهاتف من AHMED GLOBAL AI","تم حذف رقم الهاتف المرتبط بحسابك. إذا لم تكن أنت من نفّذ ذلك، غيّر كلمة مرورك فوراً.");
+      const emailSent=await notify("تم حذف رقم الهاتف من AHMAD GLOBAL AI","تم حذف رقم الهاتف المرتبط بحسابك. إذا لم تكن أنت من نفّذ ذلك، غيّر كلمة مرورك فوراً.");
       return json({success:true,email_notification_sent:emailSent});
     }
     return json({error:"طلب غير معروف."},400);
