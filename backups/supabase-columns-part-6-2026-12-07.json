@@ -1,0 +1,261 @@
+[
+  {
+    "type": "uuid",
+    "table": "subscription_expiry_queue",
+    "column": "subscription_id",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "uuid",
+    "table": "subscription_expiry_queue",
+    "column": "customer_id",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "text",
+    "table": "subscription_expiry_queue",
+    "column": "full_name",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "text",
+    "table": "subscription_expiry_queue",
+    "column": "email",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "text",
+    "table": "subscription_expiry_queue",
+    "column": "phone",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "date",
+    "table": "subscription_expiry_queue",
+    "column": "end_date",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "integer",
+    "table": "subscription_expiry_queue",
+    "column": "days_remaining",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "uuid",
+    "table": "subscriptions",
+    "column": "id",
+    "default": "gen_random_uuid()",
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "subscriptions",
+    "column": "customer_id",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "uuid",
+    "table": "subscriptions",
+    "column": "plan_id",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "text",
+    "table": "subscriptions",
+    "column": "status",
+    "default": "'pending'::text",
+    "nullable": "NO"
+  },
+  {
+    "type": "date",
+    "table": "subscriptions",
+    "column": "start_date",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "date",
+    "table": "subscriptions",
+    "column": "end_date",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "numeric",
+    "table": "subscriptions",
+    "column": "price",
+    "default": "0",
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "subscriptions",
+    "column": "currency",
+    "default": "'JOD'::text",
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "subscriptions",
+    "column": "created_at",
+    "default": "now()",
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "subscriptions",
+    "column": "updated_at",
+    "default": "now()",
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "subscriptions",
+    "column": "org_id",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "text",
+    "table": "subscriptions",
+    "column": "stripe_subscription_id",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "subscriptions",
+    "column": "current_period_end",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "uuid",
+    "table": "support_access_grants",
+    "column": "id",
+    "default": "gen_random_uuid()",
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "support_access_grants",
+    "column": "org_id",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "support_access_grants",
+    "column": "granted_by",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "support_access_grants",
+    "column": "purpose",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "support_access_grants",
+    "column": "granted_at",
+    "default": "now()",
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "support_access_grants",
+    "column": "expires_at",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "support_access_grants",
+    "column": "revoked_at",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "uuid",
+    "table": "verified_sessions",
+    "column": "user_id",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "verified_sessions",
+    "column": "session_id",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "verified_sessions",
+    "column": "verified_at",
+    "default": "now()",
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "verified_sessions",
+    "column": "expires_at",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "wallet_transactions",
+    "column": "id",
+    "default": "gen_random_uuid()",
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "wallet_transactions",
+    "column": "org_id",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "numeric",
+    "table": "wallet_transactions",
+    "column": "amount",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "wallet_transactions",
+    "column": "type",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "wallet_transactions",
+    "column": "description",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "wallet_transactions",
+    "column": "created_at",
+    "default": "now()",
+    "nullable": "NO"
+  }
+]
