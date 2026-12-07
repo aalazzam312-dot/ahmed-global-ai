@@ -1,0 +1,254 @@
+[
+  {
+    "type": "uuid",
+    "table": "customers",
+    "column": "id",
+    "default": "gen_random_uuid()",
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "customers",
+    "column": "auth_user_id",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "text",
+    "table": "customers",
+    "column": "full_name",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "customers",
+    "column": "email",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "text",
+    "table": "customers",
+    "column": "phone",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "text",
+    "table": "customers",
+    "column": "country",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "text",
+    "table": "customers",
+    "column": "notes",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "customers",
+    "column": "created_at",
+    "default": "now()",
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "customers",
+    "column": "updated_at",
+    "default": "now()",
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "knowledge_base",
+    "column": "id",
+    "default": "gen_random_uuid()",
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "knowledge_base",
+    "column": "org_id",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "knowledge_base",
+    "column": "type",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "knowledge_base",
+    "column": "title",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "knowledge_base",
+    "column": "content_encrypted",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "knowledge_base",
+    "column": "created_at",
+    "default": "now()",
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "members",
+    "column": "org_id",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "members",
+    "column": "user_id",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "members",
+    "column": "role",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "members",
+    "column": "created_at",
+    "default": "now()",
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "notifications",
+    "column": "id",
+    "default": "gen_random_uuid()",
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "notifications",
+    "column": "customer_id",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "uuid",
+    "table": "notifications",
+    "column": "subscription_id",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "text",
+    "table": "notifications",
+    "column": "type",
+    "default": "'subscription_expiry'::text",
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "notifications",
+    "column": "title",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "notifications",
+    "column": "message",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "notifications",
+    "column": "scheduled_for",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "notifications",
+    "column": "sent_at",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "notifications",
+    "column": "created_at",
+    "default": "now()",
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "organizations",
+    "column": "id",
+    "default": "gen_random_uuid()",
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "organizations",
+    "column": "name",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "organizations",
+    "column": "country",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "text",
+    "table": "organizations",
+    "column": "industry",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "text",
+    "table": "organizations",
+    "column": "language",
+    "default": "'ar'::text",
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "organizations",
+    "column": "owner_user_id",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "organizations",
+    "column": "status",
+    "default": "'setup'::text",
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "organizations",
+    "column": "created_at",
+    "default": "now()",
+    "nullable": "NO"
+  }
+]
