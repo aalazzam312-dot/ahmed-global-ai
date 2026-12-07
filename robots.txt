@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /owner-console-9f2c7a81d4e6b3a0.html
+Disallow: /owner-growth.html
+Sitemap: https://aalazzam312-dot.github.io/ahmed-global-ai/sitemap.xml
