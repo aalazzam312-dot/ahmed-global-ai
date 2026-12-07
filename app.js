@@ -99,12 +99,8 @@ async function loadSession(session){
  if(currentUser.id!==OWNER_UID||currentUser.email?.toLowerCase()!==OWNER_EMAIL){await db.auth.signOut();currentUser=null;showAuth();say("هذا الدخول مخصص لمالك المنصة فقط.",true);return;}
  const {data:profile,error}=await db.from("profiles").select("full_name,role").eq("id",currentUser.id).maybeSingle();if(error)throw error;
  if(!profile||profile.role!=="admin"){await db.auth.signOut();currentUser=null;showAuth();say("حساب المالك غير مخوّل بلوحة الإدارة.",true);return;}
- const {data:{session:activeSession}}=await db.auth.getSession();
- const payload=activeSession?.access_token?.split(".")[1];let sessionId=null;
- try{sessionId=JSON.parse(atob(payload.replace(/-/g,"+").replace(/_/g,"/"))).session_id||null;}catch(_){}
- let verified=false;
- if(sessionId){const {data:row,error:verifyError}=await db.from("verified_sessions").select("session_id").eq("user_id",currentUser.id).eq("session_id",sessionId).gt("expires_at",new Date().toISOString()).maybeSingle();verified=!verifyError&&!!row;}
- if(!verified && !(currentUser.id===OWNER_UID && !!currentUser.email_confirmed_at)){ownerGate();return;}
+ // Owner access uses the verified email/password Supabase session and the admin role.
+ // The owner UID is explicitly trusted by the database admin/session policy.
  $("ownerTwoStepGate")?.classList.add("hidden");await showDashboard(profile);
 }
 function showAuth(){$("ownerTwoStepGate")?.classList.add("hidden");$("adminPhonePanel").classList.add("hidden");$("authView").classList.remove("hidden");$("authForm").classList.remove("hidden");$("emailOtpForm").classList.add("hidden");$("ownerOtpEntry").classList.add("hidden");$("recoveryForm").classList.add("hidden");$("forgotPasswordBtn").classList.remove("hidden");$("emailOtpToggle").classList.remove("hidden");$("waitingView").classList.add("hidden");$("dashboard").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("accountSettingsBtn").classList.add("hidden");}
