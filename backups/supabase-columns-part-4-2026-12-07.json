@@ -1,0 +1,310 @@
+[
+  {
+    "type": "uuid",
+    "table": "payment_requests",
+    "column": "id",
+    "default": "gen_random_uuid()",
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "payment_requests",
+    "column": "created_at",
+    "default": "now()",
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "payment_requests",
+    "column": "full_name",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "payment_requests",
+    "column": "email",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "payment_requests",
+    "column": "phone",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "payment_requests",
+    "column": "country",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "payment_requests",
+    "column": "plan_id",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "payment_requests",
+    "column": "plan_name",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "numeric",
+    "table": "payment_requests",
+    "column": "amount",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "payment_requests",
+    "column": "currency",
+    "default": "'USD'::text",
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "payment_requests",
+    "column": "payment_method",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "payment_requests",
+    "column": "sender_name",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "payment_requests",
+    "column": "sender_phone",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "payment_requests",
+    "column": "transfer_reference",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "payment_requests",
+    "column": "status",
+    "default": "'pending'::text",
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "payment_requests",
+    "column": "reviewed_at",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "uuid",
+    "table": "payment_requests",
+    "column": "reviewed_by",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "uuid",
+    "table": "payments",
+    "column": "id",
+    "default": "gen_random_uuid()",
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "payments",
+    "column": "customer_id",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "uuid",
+    "table": "payments",
+    "column": "subscription_id",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "numeric",
+    "table": "payments",
+    "column": "amount",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "payments",
+    "column": "currency",
+    "default": "'JOD'::text",
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "payments",
+    "column": "status",
+    "default": "'pending'::text",
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "payments",
+    "column": "method",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "text",
+    "table": "payments",
+    "column": "reference",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "payments",
+    "column": "paid_at",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "payments",
+    "column": "created_at",
+    "default": "now()",
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "payments",
+    "column": "org_id",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "text",
+    "table": "payments",
+    "column": "stripe_invoice_id",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "inet",
+    "table": "phone_otp_ip_throttle",
+    "column": "ip",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "phone_otp_ip_throttle",
+    "column": "window_started_at",
+    "default": "now()",
+    "nullable": "NO"
+  },
+  {
+    "type": "integer",
+    "table": "phone_otp_ip_throttle",
+    "column": "sends",
+    "default": "0",
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "phone_otp_pending",
+    "column": "user_id",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "phone_otp_pending",
+    "column": "phone_encrypted",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "phone_otp_pending",
+    "column": "updated_at",
+    "default": "now()",
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "phone_otp_throttle",
+    "column": "user_id",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "phone_otp_throttle",
+    "column": "window_started_at",
+    "default": "now()",
+    "nullable": "NO"
+  },
+  {
+    "type": "integer",
+    "table": "phone_otp_throttle",
+    "column": "sends",
+    "default": "0",
+    "nullable": "NO"
+  },
+  {
+    "type": "integer",
+    "table": "phone_otp_throttle",
+    "column": "failed_checks",
+    "default": "0",
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "phone_otp_throttle",
+    "column": "locked_until",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "phone_otp_throttle",
+    "column": "last_sent_at",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "inet",
+    "table": "phone_otp_throttle",
+    "column": "ip",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "phone_otp_throttle",
+    "column": "ip_window_started_at",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "integer",
+    "table": "phone_otp_throttle",
+    "column": "ip_sends",
+    "default": "0",
+    "nullable": "NO"
+  }
+]
