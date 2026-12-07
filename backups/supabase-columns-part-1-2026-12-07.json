@@ -1,0 +1,212 @@
+[
+  {
+    "type": "uuid",
+    "table": "addons",
+    "column": "id",
+    "default": "gen_random_uuid()",
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "addons",
+    "column": "name",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "numeric",
+    "table": "addons",
+    "column": "price_monthly",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "addons",
+    "column": "currency",
+    "default": "'USD'::text",
+    "nullable": "NO"
+  },
+  {
+    "type": "boolean",
+    "table": "addons",
+    "column": "is_active",
+    "default": "true",
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "addons",
+    "column": "created_at",
+    "default": "now()",
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "ai_conversations",
+    "column": "id",
+    "default": "gen_random_uuid()",
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "ai_conversations",
+    "column": "user_id",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "ai_conversations",
+    "column": "system_id",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "ai_conversations",
+    "column": "title",
+    "default": "'محادثة جديدة'::text",
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "ai_conversations",
+    "column": "created_at",
+    "default": "now()",
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "ai_conversations",
+    "column": "updated_at",
+    "default": "now()",
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "ai_conversations",
+    "column": "org_id",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "type": "uuid",
+    "table": "ai_messages",
+    "column": "id",
+    "default": "gen_random_uuid()",
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "ai_messages",
+    "column": "conversation_id",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "ai_messages",
+    "column": "role",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "ai_messages",
+    "column": "content",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "ai_messages",
+    "column": "created_at",
+    "default": "now()",
+    "nullable": "NO"
+  },
+  {
+    "type": "bigint",
+    "table": "ai_rate_limit_events",
+    "column": "id",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "ai_rate_limit_events",
+    "column": "user_id",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "ai_rate_limit_events",
+    "column": "created_at",
+    "default": "now()",
+    "nullable": "NO"
+  },
+  {
+    "type": "uuid",
+    "table": "ai_systems",
+    "column": "id",
+    "default": "gen_random_uuid()",
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "ai_systems",
+    "column": "name_key",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "ai_systems",
+    "column": "description",
+    "default": "''::text",
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "ai_systems",
+    "column": "system_prompt",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "ai_systems",
+    "column": "icon",
+    "default": "'sparkles'::text",
+    "nullable": "NO"
+  },
+  {
+    "type": "text",
+    "table": "ai_systems",
+    "column": "color",
+    "default": "'blue'::text",
+    "nullable": "NO"
+  },
+  {
+    "type": "boolean",
+    "table": "ai_systems",
+    "column": "is_active",
+    "default": "true",
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "ai_systems",
+    "column": "created_at",
+    "default": "now()",
+    "nullable": "NO"
+  },
+  {
+    "type": "timestamp with time zone",
+    "table": "ai_systems",
+    "column": "updated_at",
+    "default": "now()",
+    "nullable": "NO"
+  }
+]
