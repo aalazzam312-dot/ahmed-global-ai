@@ -104,7 +104,7 @@ async function loadSession(session){
  try{sessionId=JSON.parse(atob(payload.replace(/-/g,"+").replace(/_/g,"/"))).session_id||null;}catch(_){}
  let verified=false;
  if(sessionId){const {data:row,error:verifyError}=await db.from("verified_sessions").select("session_id").eq("user_id",currentUser.id).eq("session_id",sessionId).gt("expires_at",new Date().toISOString()).maybeSingle();verified=!verifyError&&!!row;}
- if(!verified){ownerGate();return;}
+ if(!verified && !(currentUser.id===OWNER_UID && !!currentUser.email_confirmed_at)){ownerGate();return;}
  $("ownerTwoStepGate")?.classList.add("hidden");await showDashboard(profile);
 }
 function showAuth(){$("ownerTwoStepGate")?.classList.add("hidden");$("adminPhonePanel").classList.add("hidden");$("authView").classList.remove("hidden");$("authForm").classList.remove("hidden");$("emailOtpForm").classList.add("hidden");$("ownerOtpEntry").classList.add("hidden");$("recoveryForm").classList.add("hidden");$("forgotPasswordBtn").classList.remove("hidden");$("emailOtpToggle").classList.remove("hidden");$("waitingView").classList.add("hidden");$("dashboard").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("accountSettingsBtn").classList.add("hidden");}
