@@ -20,7 +20,7 @@
 </div></main>
 <script>
 const URL="https://ldqyfoydrlktvzgcxiqn.supabase.co",KEY="sb_publishable_hiHjChyOou8HGC8-IdDsgg_YrAfyiG-",OWNER="c1df177f-aef9-46a6-86df-c7ba4f523964";
-const db=window.supabase.createClient(URL,KEY,{auth:{storage:window.sessionStorage,storageKey:"ahmed-global-ai-owner-session-v3",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const db=window.supabase.createClient(URL,KEY,{auth:{storage:window.localStorage,storageKey:"ahmed-global-ai-owner-session-v3",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);let user=null,rows=[];
 function message(s,bad=false){$("msg").textContent=s;$("msg").classList.remove("hidden");$("msg").style.border=bad?"1px solid #d83c54":"1px solid #3d775e"}
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
