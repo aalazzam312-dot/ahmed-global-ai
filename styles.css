@@ -338,3 +338,17 @@ body{background:#f4f7fb;color:#1c2b43;font-family:'Cairo','Inter',Tahoma,sans-se
 .ai-chat-compose button{align-self:stretch;min-width:120px}
 #aiChatStatus{margin:9px 2px 0;line-height:1.6}
 @media(max-width:560px){.ai-assistant-shell{padding:12px}.ai-assistant-head{align-items:flex-start}.ai-chat-compose{flex-direction:column}.ai-chat-compose button{min-height:42px}.ai-message{max-width:100%}}
+
+/* Live owner overview widgets */
+.chart-lines{min-height:180px;position:relative}
+.chart-lines>svg{position:absolute;inset:0 0 25px;width:100%;height:calc(100% - 25px);overflow:visible}
+.chart-lines .chart-x{position:absolute;bottom:0;left:0;right:0}
+.chart-placeholder{inset:42% 0 auto!important;z-index:1}
+.overview-bottom-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.latest-list{display:grid;gap:8px;min-height:125px}
+.latest-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 10px;border:1px solid #e7edf5;border-radius:10px;background:#f8faff;min-width:0}
+.latest-row b{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.latest-row span{font-size:10px;color:#2457c5;white-space:nowrap}
+.latest-row small{grid-column:1/-1;color:#78869a;font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:1000px){.overview-bottom-cards{grid-template-columns:1fr 1fr}.overview-bottom-cards .project-overview{grid-column:1/-1}}
+@media(max-width:650px){.overview-bottom-cards{grid-template-columns:1fr}.overview-bottom-cards .project-overview{grid-column:auto}}
