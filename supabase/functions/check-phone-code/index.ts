@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 const cors={"Access-Control-Allow-Origin":"https://aalazzam312-dot.github.io","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
-const out=(status:number,data:Record<string,unknown>)=>new Response(JSON.stringify(data),{status,headers:{...cors,"Content-Type":"application/json"}});
+const out=(status:number,data:Record<string,unknown>)=>new Response(JSON.stringify(data),{status,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","X-Frame-Options":"DENY"}});
 function claims(token:string){try{return JSON.parse(atob(token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")))}catch{return null}}
 Deno.serve(async(req)=>{
  const origin=req.headers.get("Origin");if(origin&&origin!=="https://aalazzam312-dot.github.io")return new Response("Origin not allowed",{status:403});
@@ -29,6 +29,8 @@ Deno.serve(async(req)=>{
   await admin.from("phone_otp_throttle").upsert({user_id:user.id,window_started_at:t?.window_started_at||new Date().toISOString(),sends:t?.sends||0,last_sent_at:t?.last_sent_at||null,failed_checks:locked?0:failures,locked_until:locked?new Date(Date.now()+30*60*1000).toISOString():null,ip:t?.ip||ip,ip_window_started_at:t?.ip_window_started_at||new Date().toISOString(),ip_sends:t?.ip_sends||0});
   return out(locked?429:400,{error:locked?"تم قفل المحاولات لمدة 30 دقيقة بسبب تكرار الرموز الخاطئة.":"الرمز غير صحيح أو منتهي الصلاحية."});
  }
+ const {error:authPhoneError}=await admin.auth.admin.updateUserById(user.id,{phone:targetPhone,phone_confirm:true});
+ if(authPhoneError)return out(409,{error:"تعذر ربط رقم الهاتف بحساب الدخول. قد يكون الرقم مستخدماً بحساب آخر."});
  const expires=new Date(Date.now()+12*60*60*1000).toISOString();
  const {error:saveError}=await admin.from("verified_sessions").upsert({user_id:user.id,session_id:sessionId,verified_at:new Date().toISOString(),expires_at:expires},{onConflict:"user_id,session_id"});
  if(saveError)return out(500,{error:"Could not activate verified session"});
