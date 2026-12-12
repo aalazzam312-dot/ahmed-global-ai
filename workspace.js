@@ -139,33 +139,91 @@ async function loadKnowledge(){
  const {data,error}=await db.rpc("read_my_knowledge_base_encrypted",{p_org_id:activeOrg.id});
  if(error)throw error;
  list.replaceChildren();
- if(!data||!data.length){list.textContent="لا توجد معلومات محفوظة بعد. أضف الخدمات والأسعار وساعات العمل ليستخدمها المساعد.";return;}
+ if(!data||!data.length){list.textContent="لا توجد معلومات محفوظة بعد. أضف الخدمات والأسعار أو ارفع ملفاً ليستخدمه المساعد.";return;}
  for(const entry of data){
   const card=document.createElement("article");card.className="booking";
   const title=document.createElement("strong");title.textContent=entry.title||"معلومة";
   const type=document.createElement("small");type.textContent=" · "+(entry.type||"معلومة");
   const content=document.createElement("p");const full=String(entry.content||"");content.textContent=full.length>260?full.slice(0,260)+"…":full;
+  const actions=document.createElement("div");actions.className="row";
+  if(entry.source_file_path){
+   const download=document.createElement("button");download.type="button";download.className="secondary";download.textContent="تنزيل الملف الأصلي";
+   download.onclick=async()=>{download.disabled=true;try{const {data:signed,error}=await db.storage.from("organization-documents").createSignedUrl(entry.source_file_path,60);if(error)throw error;const a=document.createElement("a");a.href=signed.signedUrl;a.target="_blank";a.rel="noopener noreferrer";a.click();}catch(err){msg("knowledgeNotice",err.message||"تعذر إنشاء رابط تنزيل آمن.",true);}finally{download.disabled=false;}};
+   actions.append(download);
+  }
   const remove=document.createElement("button");remove.type="button";remove.className="secondary";remove.textContent="حذف";
-  remove.onclick=async()=>{remove.disabled=true;try{const {error}=await db.from("knowledge_base").delete().eq("id",entry.id).eq("org_id",activeOrg.id);if(error)throw error;msg("knowledgeNotice","تم حذف المعلومة.");await loadKnowledge();}catch(err){msg("knowledgeNotice",err.message||"تعذر حذف المعلومة.",true);remove.disabled=false;}};
+  remove.onclick=async()=>{remove.disabled=true;try{const {error}=await db.from("knowledge_base").delete().eq("id",entry.id).eq("org_id",activeOrg.id);if(error)throw error;if(entry.source_file_path){const {error:storageError}=await db.storage.from("organization-documents").remove([entry.source_file_path]);if(storageError)msg("knowledgeNotice","حُذفت المعلومة، لكن تعذّر حذف الملف الأصلي من التخزين.",true);else msg("knowledgeNotice","تم حذف المعلومة والملف الأصلي.");}else msg("knowledgeNotice","تم حذف المعلومة.");await loadKnowledge();}catch(err){msg("knowledgeNotice",err.message||"تعذر حذف المعلومة.",true);remove.disabled=false;}};
+  actions.append(remove);
   const heading=document.createElement("div");heading.append(title,type);
-  card.append(heading,content,remove);list.append(card);
+  card.append(heading,content,actions);list.append(card);
  }
+}
+async function extractDocumentText(file){
+ const ext=file.name.split(".").pop().toLowerCase();
+ let text="";
+ if(ext==="txt"||ext==="csv"){text=await file.text();}
+ else if(ext==="pdf"){
+  const pdfjs=await import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";
+  const pdf=await pdfjs.getDocument({data:await file.arrayBuffer()}).promise;
+  if(pdf.numPages>30)throw new Error("الملف يتجاوز 30 صفحة. قسّمه إلى ملفات أصغر.");
+  const pages=[];
+  for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n);const content=await page.getTextContent();pages.push(content.items.map(item=>item.str||"").join(" "));if(pages.join("\n").length>12000)break;}
+  text=pages.join("\n");
+ }else if(ext==="docx"){
+  if(!window.mammoth)throw new Error("مكتبة قراءة Word لم تُحمّل. تحقق من اتصال الإنترنت ثم أعد المحاولة.");
+  const result=await window.mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});text=result.value||"";
+ }else if(ext==="xlsx"){
+  if(!window.XLSX)throw new Error("مكتبة قراءة Excel لم تُحمّل. تحقق من اتصال الإنترنت ثم أعد المحاولة.");
+  const workbook=window.XLSX.read(await file.arrayBuffer(),{type:"array"});
+  text=workbook.SheetNames.slice(0,8).map(name=>"ورقة: "+name+"\n"+window.XLSX.utils.sheet_to_csv(workbook.Sheets[name])).join("\n\n");
+ }else throw new Error("نوع الملف غير مدعوم. استخدم PDF أو DOCX أو XLSX أو CSV أو TXT.");
+ text=String(text).replace(/\u0000/g,"").trim();
+ if(text.length<10)throw new Error("لم أستطع استخراج نص كافٍ من الملف. تأكد أنه يحتوي على نص قابل للقراءة وليس صوراً فقط.");
+ return text.slice(0,12000);
 }
 $("knowledgeForm").onsubmit=async e=>{
  e.preventDefault();if(!activeOrg){msg("knowledgeNotice","اختر مساحة عمل أولاً.",true);return;}
  const button=$("saveKnowledgeBtn");button.disabled=true;
  try{
   const {error}=await db.rpc("save_my_knowledge_base_encrypted",{
-   p_org_id:activeOrg.id,
-   p_type:$("knowledgeType").value,
-   p_title:$("knowledgeTitle").value.trim(),
-   p_content:$("knowledgeContent").value.trim()
+   p_org_id:activeOrg.id,p_type:$("knowledgeType").value,
+   p_title:$("knowledgeTitle").value.trim(),p_content:$("knowledgeContent").value.trim()
   });
   if(error)throw error;
   $("knowledgeForm").reset();msg("knowledgeNotice","تم حفظ المعلومة مشفّرة بنجاح.");await loadKnowledge();
  }catch(err){
   const message=String(err?.message||"");
   const friendly=message.includes("two_step_verification_required")?"يلزم إكمال التحقق الثنائي قبل حفظ معلومات الشركة.":message.includes("knowledge_base_limit_reached")?"وصلت مساحة العمل إلى الحد الأقصى للمعلومات المحفوظة.":message.includes("encryption_key_unavailable")?"مفتاح التشفير غير متاح على الخادم.":message||"تعذر حفظ المعلومة.";
+  msg("knowledgeNotice",friendly,true);
+ }finally{button.disabled=false;}
+};
+$("documentForm").onsubmit=async e=>{
+ e.preventDefault();if(!activeOrg){msg("knowledgeNotice","اختر مساحة عمل أولاً.",true);return;}
+ const input=$("documentFile"),file=input.files?.[0];if(!file)return;
+ const button=$("uploadDocumentBtn");button.disabled=true;msg("knowledgeNotice","جارٍ فحص الملف واستخراج النص...");
+ let uploadedPath=null;
+ try{
+  if(file.size>10*1024*1024)throw new Error("حجم الملف يتجاوز 10 MB.");
+  const ext=file.name.split(".").pop().toLowerCase();
+  const mimeMap={pdf:"application/pdf",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",csv:"text/csv",txt:"text/plain"};
+  if(!mimeMap[ext])throw new Error("نوع الملف غير مدعوم.");
+  const extracted=await extractDocumentText(file);
+  const safeName=file.name.replace(/[^\w.\-\u0600-\u06FF]+/g,"_").slice(0,90)||("document."+ext);
+  uploadedPath=activeOrg.id+"/"+crypto.randomUUID()+"-"+safeName;
+  const {error:uploadError}=await db.storage.from("organization-documents").upload(uploadedPath,file,{upsert:false,contentType:mimeMap[ext]});
+  if(uploadError)throw uploadError;
+  const {error:saveError}=await db.rpc("save_my_knowledge_base_encrypted",{
+   p_org_id:activeOrg.id,p_type:"document",p_title:file.name.slice(0,120),
+   p_content:"محتوى مستخرج من الملف "+file.name+":\n"+extracted,p_source_file_path:uploadedPath
+  });
+  if(saveError)throw saveError;
+  $("documentForm").reset();msg("knowledgeNotice","تم رفع الملف واستخراج نصه وحفظه مشفّراً. يستطيع المساعد الاستناد إلى محتواه.");
+  await loadKnowledge();
+ }catch(err){
+  if(uploadedPath)await db.storage.from("organization-documents").remove([uploadedPath]).catch(()=>{});
+  const message=String(err?.message||"");
+  const friendly=message.includes("two_step_verification_required")?"يلزم إكمال التحقق الثنائي قبل رفع الملفات.":message.includes("organization_access_denied")?"ليس لديك صلاحية الوصول إلى مساحة العمل.":message.includes("source_file_not_found")?"تعذر التحقق من الملف بعد رفعه.":message||"تعذر معالجة الملف.";
   msg("knowledgeNotice",friendly,true);
  }finally{button.disabled=false;}
 };
