@@ -6,9 +6,9 @@ Updated: 2026-12-12 (UTC) — ongoing implementation
 - Repository: `aalazzam312-dot/ahmed-global-ai`
 - Default branch: `main`; GitHub repository is public.
 - Latest owner-login privacy changes: commits `018e58391e01c4999f1391383d0b4a14a0dd6baa` and `3b66ccb1a605ddc087a30e219a3d1f0b24e873f6`.
-- GitHub Actions deployment run #335 (`49012436414`) completed with conclusion `success`; JavaScript syntax checks and Pages deploy step passed.
+- GitHub Actions deployment run #335 (`49012436414`) and run #341 (`49013574934`) completed with conclusion `success`; run #341 deployed commit `2b10b1625320a522b0ffc06d1b8ab9fbc401ea62`, including the versioned cache references. The latest public pricing-page change is newer and requires its own workflow completion check.
 - The deployment workflow source path could not be retrieved by the available GitHub file API during this run. Repository README states Pages deploys from `main` and the repository root.
-- Direct HTTP verification of the live Pages URL was attempted from the execution environment but DNS resolution failed. Therefore the live-served bytes are **not independently verified**.
+- GitHub Actions reported `Pages deployment: success` and emitted the public Pages URL. Direct HTTP verification from this execution environment still failed at DNS resolution, so response bytes were not independently fetched.
 - Versioned cache references were added to the owner console (`app.js` + `styles.css`), customer workspace (`workspace.js`), and subscription page (`checkout.js` + `styles.css`). The latest deployment for these cache changes is pending/needs final status check; live HTTP response remains unverified due DNS failure from this runtime.
 - README.md already exists and documents the current Pages/Supabase architecture and external setup prerequisites.
 
@@ -26,7 +26,7 @@ Updated: 2026-12-12 (UTC) — ongoing implementation
 
 ## Phase 2 — Database and security
 ### Verified
-- 33 public tables were inspected; all 33 have RLS enabled (none missing RLS).
+- 35 public tables were inspected after the new rate-limit tables were added; all 35 have RLS enabled (none missing RLS).
 - None currently has FORCE ROW LEVEL SECURITY enabled.
 - Security/Performance/Health advisor checks completed. Findings include leaked-password protection disabled, email OTP expiry longer than recommended, 11 authenticated-executable SECURITY DEFINER functions, 6 RLS init-plan performance findings, and multiple permissive policies on 11 tables.
 - Existing migrations are present in Supabase migration history. New migrations applied and saved under `supabase/migrations/`: `20261212190114_optimize_owner_growth_rls_initplans`, `20261212190126_remove_duplicate_owner_growth_delete_policy`, `20261212190230_rate_limit_public_payment_requests`, and `20261212190340_reduce_anon_public_table_privileges`.
@@ -37,12 +37,12 @@ Updated: 2026-12-12 (UTC) — ongoing implementation
 - No secret/service-role scan of the full Git history was completed; no credential rotation was performed.
 - No Auth settings, SMTP, leaked-password protection, or OTP expiry settings were changed.
 - SECURITY DEFINER function grants have not been changed because source review shows several functions intentionally enforce user/admin/session checks or are called by the app. The advisor still flags 11 callable functions; each needs an authenticated API-level test before any grant changes.
-- Anonymous table privileges were reduced: anon now has only SELECT on `plans`/`addons` and INSERT on `public_subscription_requests`; direct access to customer/profile/financial/AI tables was revoked. Privilege checks confirmed this.\n- Added a database trigger rate limiter to the separate landing-page subscription-request form: 3 requests per 10 minutes per hashed contact. A rollback test inserted three rows and confirmed the fourth is rejected; no test rows persisted.\n- Owner-growth RLS policies were rewritten to wrap auth helpers in SELECT; the RLS init-plan advisor findings cleared. A duplicate DELETE policy was removed; remaining performance warnings are 11 multiple-permissive-policy findings on other tables.\n- A service-role-only rate limiter was added for manual payment requests (5 requests per 10 minutes per hashed IP/email key). A rollback SQL test returned `[true,true,true,true,true,false]`; RLS is enabled and anon/authenticated cannot execute the function. Edge Function version 13 now calls it and fails closed on limiter errors. HTTP-level invocation is not available in the current toolset, so the endpoint itself remains untested.\n- Audit log immutability, backup restore drill, CSP/HTTP security headers, and comprehensive Edge Function input/XSS audit remain outstanding.
+- Anonymous table privileges were reduced: anon now has only SELECT on `plans`/`addons` and INSERT on `public_subscription_requests`; direct access to customer/profile/financial/AI tables was revoked. Privilege checks confirmed this.\n- Added a database trigger rate limiter to the separate landing-page subscription-request form: 3 requests per 10 minutes per hashed contact. A rollback test inserted three rows and confirmed the fourth is rejected; no test rows persisted.\n- Owner-growth RLS policies were rewritten to wrap auth helpers in SELECT; the RLS init-plan advisor findings cleared. A duplicate DELETE policy was removed; remaining performance warnings are 11 multiple-permissive-policy findings on other tables.\n- A service-role-only rate limiter was added for manual payment requests (5 requests per 10 minutes per hashed IP/email key). A rollback SQL test returned `[true,true,true,true,true,false]`; RLS is enabled and anon/authenticated cannot execute the function. Edge Function version 13 now calls it and fails closed on limiter errors. HTTP-level invocation is not available in the current toolset, so the endpoint itself remains untested.\n- A private `organization-documents` Storage bucket was created with a 10 MB limit and PDF/DOCX/XLSX/CSV/TXT allowlist. Four Storage policies restrict read/write/update/delete to authenticated members of the organization encoded in the first folder. Bucket and policy metadata verified; no actual upload/download test or file-analysis UI is complete.\n- Audit log immutability, backup restore drill, CSP/HTTP security headers, and comprehensive Edge Function input/XSS audit remain outstanding.
 
 ## Phase 3 — Customers and subscriptions
 - Plans and subscription tables exist; current plans include Free Trial, Starter $400, Professional $500, Business $600, Enterprise $700, and Ultimate $1,300 (USD).
 - Customers, subscriptions, organizations, payment requests, payments and wallet transaction tables were empty at the last measured baseline.
-- No complete customer registration, subscription lifecycle, plan entitlements, billing notifications, or cancellation/upgrade journey has been tested end-to-end.
+- Plan entitlements were changed server-side: Starter includes 4 systems/100 requests/100k tokens; Professional 6/300/300k; Business 8/700/700k; Enterprise 8/1,500/1.5M. Free Trial remains 3 systems/40/40k. Ultimate ($1,300) was deactivated. A rollback SQL fixture test passed: Starter allows assistant and rejects analytics; Professional allows analytics and rejects automation; Business and Enterprise allow voice_meetings. All fixture data was rolled back.\n- Public landing-page pricing was updated to the four requested paid tiers and the $1,300 option removed from the visible form. That latest page commit still needs deployment confirmation.
 - Expiry reminder cron exists hourly; queue and email/SMS delivery have not been proven end-to-end.
 
 ## Phase 4 — Owner console
@@ -72,10 +72,10 @@ Updated: 2026-12-12 (UTC) — ongoing implementation
 - Do not advertise any AI channel or payment method as connected until its live test succeeds.
 
 ## Next actions
-1. Confirm the latest Pages workflow after cache-version and README commits; verify the deployed Pages response from a network-enabled browser/runtime.
+1. Confirm the latest Pages workflow after the four-tier pricing update; verify the deployed Pages response from a network-enabled browser/runtime.
 2. Complete a source-level authorization call graph for the 11 SECURITY DEFINER functions before changing grants.
 3. Run a live API test of both public request forms; their database/edge rate-limit logic has passed isolated SQL tests.
-4. Complete owner auth and tenant-isolation tests with controlled test identities.
+4. Complete owner auth and tenant-isolation tests with controlled test identities; plan-entitlement function tests are already passed in rollback-only SQL fixtures.
 5. Inventory and remediate secrets, Edge Function validation, storage, audit log, backups and scheduled jobs.
 6. Complete customer onboarding, plan entitlements, AI provider, payments and the full end-to-end test only after external provider credentials and KYC are available.
 
