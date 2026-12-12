@@ -79,7 +79,7 @@ async function loadWorkspace(){
    $("setupIndustry").value=meta.industry||"";
    show("setup");show("workspace",false);return;
  }
- activeOrg=organizations[0];renderWorkspace();await loadBookings();await loadKnowledge();
+ activeOrg=organizations[0];renderWorkspace();await loadBookings();await loadKnowledge();await loadSubscriptionSummary();
 }
 function renderWorkspace(){
  show("setup",false);show("workspace");
@@ -130,6 +130,45 @@ $("supportGrantForm").onsubmit=async e=>{
  }catch(err){msg("supportGrantNotice",err.message||"تعذر منح إذن الدعم.",true);}
  finally{button.disabled=false;}
 };
+async function loadSubscriptionSummary(){
+ if(!activeOrg)return;
+ const box=$("subscriptionSummary");if(!box)return;
+ box.textContent="جارٍ تحميل الاشتراك والاستهلاك...";
+ const {data:rows,error}=await db.from("subscriptions")
+  .select("id,status,start_date,end_date,current_period_end,trial_started_at,trial_expires_at,price,currency,plan:plans(name,ai_monthly_request_limit,ai_monthly_token_limit)")
+  .eq("org_id",activeOrg.id).order("created_at",{ascending:false}).limit(1);
+ if(error)throw error;
+ const sub=rows?.[0];
+ if(!sub){box.textContent="لا يوجد اشتراك مسجل لهذه الشركة بعد.";return;}
+ const plan=Array.isArray(sub.plan)?sub.plan[0]:sub.plan;
+ const monthStart=new Date();monthStart.setDate(1);monthStart.setHours(0,0,0,0);
+ const {data:usage,error:usageError}=await db.from("ai_usage")
+  .select("status,reserved_tokens,tokens_in,tokens_out,created_at")
+  .eq("org_id",activeOrg.id).gte("created_at",monthStart.toISOString())
+  .in("status",["reserved","completed"]).limit(2000);
+ if(usageError)throw usageError;
+ const requestUsed=(usage||[]).length;
+ const tokenUsed=(usage||[]).reduce((sum,item)=>sum+
+  (Number(item.tokens_in)||0)+(Number(item.tokens_out)||0)+
+  (item.status==="reserved"?(Number(item.reserved_tokens)||0):0),0);
+ const requestLimit=Number(plan?.ai_monthly_request_limit)||0;
+ const tokenLimit=Number(plan?.ai_monthly_token_limit)||0;
+ const expiry=sub.current_period_end||sub.trial_expires_at||sub.end_date;
+ const isTrial=!!sub.trial_expires_at&&new Date(sub.trial_expires_at)>new Date();
+ const statusLabel=isTrial?"تجريبي":({active:"فعّال",pending:"بانتظار التفعيل",expired:"منتهٍ",cancelled:"ملغى"}[sub.status]||sub.status);
+ const locale=activeOrg.language==="en"?"en-US":"ar-JO";
+ const heading=document.createElement("strong");heading.textContent=(plan?.name||"الباقة الحالية")+" · "+statusLabel;
+ const expiryLine=document.createElement("p");expiryLine.textContent="تاريخ الانتهاء: "+(expiry?new Date(expiry).toLocaleString(locale):"غير محدد");
+ const usageLine=document.createElement("p");usageLine.textContent="الطلبات هذا الشهر: "+requestUsed+" / "+(requestLimit||"غير محدد");
+ const requestBar=document.createElement("div");requestBar.style.cssText="height:7px;background:#e6ebf3;border-radius:8px;overflow:hidden;margin:6px 0 12px";
+ const requestFill=document.createElement("div");requestFill.style.cssText="height:100%;background:#1e6bff;width:"+Math.min(100,requestLimit?requestUsed/requestLimit*100:0)+"%";requestBar.append(requestFill);
+ const tokenLine=document.createElement("p");tokenLine.textContent="الرموز المستخدمة: "+tokenUsed.toLocaleString(locale)+" / "+(tokenLimit?tokenLimit.toLocaleString(locale):"غير محدد");
+ const tokenBar=document.createElement("div");tokenBar.style.cssText="height:7px;background:#e6ebf3;border-radius:8px;overflow:hidden;margin:6px 0 12px";
+ const tokenFill=document.createElement("div");tokenFill.style.cssText="height:100%;background:#16a34a;width:"+Math.min(100,tokenLimit?tokenUsed/tokenLimit*100:0)+"%";tokenBar.append(tokenFill);
+ box.replaceChildren(heading,expiryLine,usageLine,requestBar,tokenLine,tokenBar);
+ if((requestLimit&&requestUsed>=requestLimit)||(tokenLimit&&tokenUsed>=tokenLimit)){const warning=document.createElement("p");warning.textContent="وصلت إلى الحد الشهري لهذه الباقة. اطلب ترقية الباقة لمتابعة الاستخدام.";warning.style.color="#b91c1c";box.append(warning);}
+ else if((requestLimit&&requestUsed/requestLimit>=.8)||(tokenLimit&&tokenUsed/tokenLimit>=.8)){const warning=document.createElement("p");warning.textContent="تنبيه: تجاوز استهلاكك 80% من الحصة الشهرية.";warning.style.color="#9a6700";box.append(warning);}
+}
 async function loadKnowledge(){
  if(!activeOrg)return;
  const list=$("knowledgeList");list.textContent="جارٍ تحميل معلومات الشركة...";
