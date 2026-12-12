@@ -1,6 +1,6 @@
 const SUPABASE_URL="https://ldqyfoydrlktvzgcxiqn.supabase.co";
 const SUPABASE_KEY="sb_publishable_hiHjChyOou8HGC8-IdDsgg_YrAfyiG-";
-const SITE_URL="https://aalazzam312-dot.github.io/ahmed-global-ai/";
+const SITE_URL="https://aalazzam312-dot.github.io/ahmed-global-ai/owner-console-9f2c7a81d4e6b3a0.html";
 const OWNER_EMAIL="aalazzam312@gmail.com";
 const OWNER_UID="c1df177f-aef9-46a6-86df-c7ba4f523964";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storage:window.localStorage,storageKey:"ahmed-global-ai-owner-session-v3",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
