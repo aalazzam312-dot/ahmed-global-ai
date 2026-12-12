@@ -91,7 +91,7 @@ Updated: 2026-12-12 (UTC)
 
 - Manual bank-transfer and Orange Money request flow exists. Payment-request Edge Function version 14 has input validation, request-size limits, rate limiting and security response headers.
 - Manual requests must remain pending until the owner verifies receipt. A manual request is not an electronic card payment and must not activate a subscription automatically.
-- No licensed payment provider, recurring checkout, test-card payment, signed webhook, invoice PDF, immutable double-entry ledger, payout or real-money transfer has been integrated or tested.
+- No licensed payment provider, recurring checkout, test-card payment, signed webhook, invoice PDF, immutable double-entry ledger, payout or real-money transfer has been integrated or tested. Manual approval remains an owner-confirmed bank/Orange Money transfer, not electronic card payment.
 - The required payment-provider account, KYC, bank account and live credentials are not available through current tools.
 
 ## Phase 7 — Design, SEO and launch
