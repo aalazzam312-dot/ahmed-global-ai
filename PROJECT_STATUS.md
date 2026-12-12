@@ -26,7 +26,7 @@ Updated: 2026-12-12 (UTC)
 - There are currently zero active owner rows in `verified_sessions`, and no owner phone verification event is recorded. The required second-factor path is not proven active.
 - SMTP/Auth mail configuration and secrets cannot be inspected or changed with the available connected actions. Email delivery, OTP delivery and password recovery were not tested end-to-end.
 - Twilio Verify secrets cannot be inspected or changed here. SMS/WhatsApp delivery and phone verification were not tested.
-- The customer password flow and the new verified-session RPC are code-complete but not browser-tested.
+- The customer password flow and the new verified-session RPC are code-complete but not browser-tested. Phone OTP Edge Functions now log phone-code checks and implement a 10-failure/30-minute lockout; this is code-reviewed but not tested against Twilio.
 - A custom lockout after exactly five incorrect password attempts is not implemented or tested. Supabase's built-in limits remain unverified.
 - TOTP enrollment, session expiry, owner route guarding, non-owner denial, and login audit events have not been tested.
 - The database role remains named `admin`; it is the existing owner role used by the code.
@@ -72,7 +72,7 @@ Updated: 2026-12-12 (UTC)
 ## Phase 4 — Owner console
 
 - Owner console exists. Its plan editor now exposes token limits, request limits and the system entitlements per plan.
-- The owner console's plan editor and CRUD operations have not been tested through a live authenticated browser session. There is no active verified owner session at the last check.
+- The owner console's plan editor and CRUD operations have not been tested through a live authenticated browser session.\n- The manual-payment approval RPC was exercised in a rollback transaction: it created a customer, active subscription and paid ledger row after simulated owner approval; customer email linking then attached that subscription to a newly created organization. The transaction was rolled back; no real funds were involved. There is no active verified owner session at the last check.
 - Customer CRUD, subscription changes, staff roles, reporting, CSV export, coupons, support tickets, notifications, impersonation and system-health UI remain unverified or incomplete.
 - Empty dashboard metrics must remain empty states; do not display invented customer, revenue or subscription figures.
 
