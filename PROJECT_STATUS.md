@@ -20,13 +20,13 @@ Updated: 2026-12-12 (UTC)
 - Owner email was removed from hard-coded frontend constants and prefilled login inputs.
 - Owner email OTP and password recovery controls are exposed. Recovery redirects to the owner console.
 - Owner password creation/change now requires at least 12 characters, uppercase and lowercase letters, a number and a symbol; the recovery UI has strength feedback and show/hide controls.
-- Customer registration code now follows email OTP → strong password creation → phone verification. Existing customers can use email OTP or email/password followed by phone verification.
+- Customer registration code now follows email OTP → strong password creation → phone verification. Existing customers can use email OTP or email/password followed by phone verification. The workspace previously attempted to SELECT the service-only `verified_sessions` table directly; this was corrected with `has_my_verified_session()` RPC. A rollback SQL test confirmed it returns true for the matching current session and false for a different session; the workspace now calls the RPC.
 
 ### Not verified / blocked
 - There are currently zero active owner rows in `verified_sessions`, and no owner phone verification event is recorded. The required second-factor path is not proven active.
 - SMTP/Auth mail configuration and secrets cannot be inspected or changed with the available connected actions. Email delivery, OTP delivery and password recovery were not tested end-to-end.
 - Twilio Verify secrets cannot be inspected or changed here. SMS/WhatsApp delivery and phone verification were not tested.
-- The customer password flow is code-complete but not browser-tested.
+- The customer password flow and the new verified-session RPC are code-complete but not browser-tested.
 - A custom lockout after exactly five incorrect password attempts is not implemented or tested. Supabase's built-in limits remain unverified.
 - TOTP enrollment, session expiry, owner route guarding, non-owner denial, and login audit events have not been tested.
 - The database role remains named `admin`; it is the existing owner role used by the code.
