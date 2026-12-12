@@ -375,7 +375,7 @@ $("loadAiConversations")?.addEventListener("click",async()=>{
    btn.addEventListener("click",async()=>{
     try{
      const [{data:messages,error:me},{data:system,error:se}]=await Promise.all([
-      db.from("ai_messages").select("role,content").eq("conversation_id",conversation.id).order("created_at",{ascending:true}),
+      db.rpc("read_my_ai_messages_encrypted",{p_conversation_id:conversation.id}),
       db.from("ai_systems").select("name_key").eq("id",conversation.system_id).maybeSingle()
      ]);
      if(me)throw me;if(se)throw se;
