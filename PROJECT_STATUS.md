@@ -42,7 +42,7 @@ Updated: 2026-12-12 (UTC) — ongoing implementation
 ## Phase 3 — Customers and subscriptions
 - Plans and subscription tables exist; current plans include Free Trial, Starter $400, Professional $500, Business $600, Enterprise $700, and Ultimate $1,300 (USD).
 - Customers, subscriptions, organizations, payment requests, payments and wallet transaction tables were empty at the last measured baseline.
-- Plan entitlements were changed server-side: Starter includes 4 systems/100 requests/100k tokens; Professional 6/300/300k; Business 8/700/700k; Enterprise 8/1,500/1.5M. Free Trial remains 3 systems/40/40k. Ultimate ($1,300) was deactivated. A rollback SQL fixture test passed: Starter allows assistant and rejects analytics; Professional allows analytics and rejects automation; Business and Enterprise allow voice_meetings. All fixture data was rolled back.\n- Public landing-page pricing was updated to the four requested paid tiers and the $1,300 option removed from the visible form. That latest page commit still needs deployment confirmation.
+- Plan entitlements are now server-enforced across 12 distinct active systems: Starter includes 4 systems/100 requests/100k tokens; Professional 6/300/300k; Business 8/700/700k; Enterprise 12/1,500/1.5M. Free Trial remains 3 systems/40/40k. Ultimate ($1,300) was deactivated. A rollback SQL fixture test passed: Starter allows assistant and rejects inquiry_management; Professional allows inquiry_management and rejects hotel_guest; Business allows hotel_guest and rejects document_analysis; Enterprise allows document_analysis. All fixture data was rolled back.\n- Public landing-page pricing was updated to the four requested paid tiers and the $1,300 option removed from the visible form. That latest page commit still needs deployment confirmation.
 - Expiry reminder cron exists hourly; queue and email/SMS delivery have not been proven end-to-end.
 
 ## Phase 4 — Owner console
@@ -54,7 +54,7 @@ Updated: 2026-12-12 (UTC) — ongoing implementation
 - 8 AI systems are active in the database.
 - Edge Functions include `ai-gateway`, `business-ai-assistant`, and `ai-provider-status`.
 - The presence/value/validity of `AI_API_KEY` could not be checked with available secret-management actions. No real model response or latency test was executed.
-- `ai-gateway` is now version 24 with streaming, a 64 KB body limit, prompt-injection safeguards, encrypted company knowledge retrieval, and server-side plan/quota checks. Twelve prompt templates exist in source, but the gateway now rejects unregistered aliases to prevent plan-entitlement bypass; only the 8 registered active system keys are currently callable. The 12 distinct sellable systems are not yet complete. Plan entitlement fixtures passed in rollback-only SQL tests. The 3 historical AI requests in `ai_usage` all failed with `provider_network_error`, zero tokens, and no stored messages; there are no successful model responses. Document/file analysis and external actions remain unimplemented/unverified.
+- `ai-gateway` is now version 25 with streaming, a 64 KB body limit, prompt-injection safeguards, encrypted company knowledge retrieval, and server-side plan/quota checks. There are now 12 active registered system keys; the legacy voice_meetings key was deactivated. Unregistered aliases are rejected to prevent plan-entitlement bypass. Plan entitlement fixtures passed in rollback-only SQL tests. The 3 historical AI requests in `ai_usage` all failed with `provider_network_error`, zero tokens, and no stored messages; there are no successful model responses. Document/file analysis and external actions remain unimplemented/unverified.
 
 ## Phase 6 — Payments
 - Manual Orange Money / bank transfer request flow exists. The public request Edge Function is now version 13 with body-size checks, field validation, hashed-key rate limiting, fail-closed behavior, and no-store/nosniff response headers. It still requires a valid `SUPABASE_SERVICE_ROLE_KEY` secret; that secret could not be inspected.
@@ -72,7 +72,7 @@ Updated: 2026-12-12 (UTC) — ongoing implementation
 - Do not advertise any AI channel or payment method as connected until its live test succeeds.
 
 ## Next actions
-1. Confirm the latest Pages workflow after the customer document-upload UI changes; verify the deployed Pages response from a network-enabled browser/runtime.
+1. Confirm the latest Pages workflow after the 12-system selector, Arabic/English service catalogue, sitemap, and customer document-upload UI changes; verify the deployed Pages response from a network-enabled browser/runtime.
 2. Complete a source-level authorization call graph for the 11 SECURITY DEFINER functions before changing grants.
 3. Run a live API test of both public request forms; their database/edge rate-limit logic has passed isolated SQL tests.
 4. Complete owner auth and tenant-isolation tests with controlled test identities; plan-entitlement function tests are already passed in rollback-only SQL fixtures.
