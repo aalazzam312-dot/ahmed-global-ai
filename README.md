@@ -3,7 +3,7 @@
 منصة SaaS لإدارة أعمال العملاء والاشتراكات وخدمات الذكاء الاصطناعي.
 
 ## النشر الحالي
-- الواجهة: GitHub Pages من الفرع `main` والمجلد الجذري.
+- الواجهة: GitHub Pages من الفرع `main` والمجلد الجذري.\n- النشر التلقائي: ملف `.github/workflows/deploy-pages.yml` يعمل عند كل push إلى `main`، ويفحص صياغة `app.js` و`workspace.js` ثم ينشر محتويات الجذر. يمكن تشغيله يدوياً من GitHub Actions عبر `workflow_dispatch`.\n- ملفات JavaScript وCSS المرتبطة بالصفحات تستخدم query version لتحديث cache عند تغيير الأصول؛ ارفع رقم الإصدار في الصفحة عند كل تغيير للأصل.
 - قاعدة البيانات والمصادقة: Supabase.
 - بوابة الذكاء الاصطناعي: Supabase Edge Function باسم `ai-gateway`.
 - لوحة المالك: `index.html`, `app.js`, `styles.css`.
