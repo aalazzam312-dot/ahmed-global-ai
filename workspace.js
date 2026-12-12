@@ -82,7 +82,7 @@ async function loadWorkspace(){
    $("setupIndustry").value=meta.industry||"";
    show("setup");show("workspace",false);return;
  }
- activeOrg=organizations[0];renderWorkspace();await loadBookings();
+ activeOrg=organizations[0];renderWorkspace();await loadBookings();await loadKnowledge();
 }
 function renderWorkspace(){
  show("setup",false);show("workspace");
@@ -132,6 +132,42 @@ $("supportGrantForm").onsubmit=async e=>{
   await loadSupportGrants();
  }catch(err){msg("supportGrantNotice",err.message||"تعذر منح إذن الدعم.",true);}
  finally{button.disabled=false;}
+};
+async function loadKnowledge(){
+ if(!activeOrg)return;
+ const list=$("knowledgeList");list.textContent="جارٍ تحميل معلومات الشركة...";
+ const {data,error}=await db.rpc("read_my_knowledge_base_encrypted",{p_org_id:activeOrg.id});
+ if(error)throw error;
+ list.replaceChildren();
+ if(!data||!data.length){list.textContent="لا توجد معلومات محفوظة بعد. أضف الخدمات والأسعار وساعات العمل ليستخدمها المساعد.";return;}
+ for(const entry of data){
+  const card=document.createElement("article");card.className="booking";
+  const title=document.createElement("strong");title.textContent=entry.title||"معلومة";
+  const type=document.createElement("small");type.textContent=" · "+(entry.type||"معلومة");
+  const content=document.createElement("p");const full=String(entry.content||"");content.textContent=full.length>260?full.slice(0,260)+"…":full;
+  const remove=document.createElement("button");remove.type="button";remove.className="secondary";remove.textContent="حذف";
+  remove.onclick=async()=>{remove.disabled=true;try{const {error}=await db.from("knowledge_base").delete().eq("id",entry.id).eq("org_id",activeOrg.id);if(error)throw error;msg("knowledgeNotice","تم حذف المعلومة.");await loadKnowledge();}catch(err){msg("knowledgeNotice",err.message||"تعذر حذف المعلومة.",true);remove.disabled=false;}};
+  const heading=document.createElement("div");heading.append(title,type);
+  card.append(heading,content,remove);list.append(card);
+ }
+}
+$("knowledgeForm").onsubmit=async e=>{
+ e.preventDefault();if(!activeOrg){msg("knowledgeNotice","اختر مساحة عمل أولاً.",true);return;}
+ const button=$("saveKnowledgeBtn");button.disabled=true;
+ try{
+  const {error}=await db.rpc("save_my_knowledge_base_encrypted",{
+   p_org_id:activeOrg.id,
+   p_type:$("knowledgeType").value,
+   p_title:$("knowledgeTitle").value.trim(),
+   p_content:$("knowledgeContent").value.trim()
+  });
+  if(error)throw error;
+  $("knowledgeForm").reset();msg("knowledgeNotice","تم حفظ المعلومة مشفّرة بنجاح.");await loadKnowledge();
+ }catch(err){
+  const message=String(err?.message||"");
+  const friendly=message.includes("two_step_verification_required")?"يلزم إكمال التحقق الثنائي قبل حفظ معلومات الشركة.":message.includes("knowledge_base_limit_reached")?"وصلت مساحة العمل إلى الحد الأقصى للمعلومات المحفوظة.":message.includes("encryption_key_unavailable")?"مفتاح التشفير غير متاح على الخادم.":message||"تعذر حفظ المعلومة.";
+  msg("knowledgeNotice",friendly,true);
+ }finally{button.disabled=false;}
 };
 async function loadBookings(){
  if(!activeOrg)return;
@@ -243,8 +279,8 @@ $("phoneOtpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyPhoneOt
  msg("workspaceNotice","تم تأكيد البريد ورقم الهاتف بنجاح وإنشاء الحساب.");
  }catch(err){msg("authNotice",err.message||"رمز SMS غير صحيح أو منتهي الصلاحية.",true);}finally{b.disabled=false;}};
 
-$("setupForm").onsubmit=async e=>{e.preventDefault();try{activeOrg=await createWorkspace({name:$("setupOrgName").value.trim(),country:$("setupCountry").value.trim(),industry:$("setupIndustry").value.trim(),language:$("setupLanguage").value});organizations=[activeOrg];renderWorkspace();msg("workspaceNotice","تم إنشاء مساحة العمل وحفظها في قاعدة البيانات.");await loadBookings();}catch(err){msg("setupNotice",err.message||"تعذر إنشاء مساحة العمل.",true);}};
-$("orgPicker").onchange=async()=>{activeOrg=organizations.find(o=>o.id===$("orgPicker").value)||organizations[0];renderWorkspace();if(typeof resetAiChat==="function")resetAiChat();try{await loadBookings();}catch(err){msg("workspaceNotice",err.message,true);}};
+$("setupForm").onsubmit=async e=>{e.preventDefault();try{activeOrg=await createWorkspace({name:$("setupOrgName").value.trim(),country:$("setupCountry").value.trim(),industry:$("setupIndustry").value.trim(),language:$("setupLanguage").value});organizations=[activeOrg];renderWorkspace();msg("workspaceNotice","تم إنشاء مساحة العمل وحفظها في قاعدة البيانات.");await loadBookings();await loadKnowledge();}catch(err){msg("setupNotice",err.message||"تعذر إنشاء مساحة العمل.",true);}};
+$("orgPicker").onchange=async()=>{activeOrg=organizations.find(o=>o.id===$("orgPicker").value)||organizations[0];renderWorkspace();if(typeof resetAiChat==="function")resetAiChat();try{await loadBookings();await loadKnowledge();}catch(err){msg("workspaceNotice",err.message,true);}};
 $("bookingForm").onsubmit=async e=>{e.preventDefault();if(!activeOrg)return;try{
  const start=new Date($("bookingStart").value),end=new Date($("bookingEnd").value);if(!(end>start))throw new Error("وقت نهاية الحجز يجب أن يكون بعد بدايته.");
  const {error}=await db.from("bookings").insert({org_id:activeOrg.id,customer_name:$("bookingName").value.trim(),contact:$("bookingContact").value.trim()||null,starts_at:start.toISOString(),ends_at:end.toISOString(),status:"pending"});
