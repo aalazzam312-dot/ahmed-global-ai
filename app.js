@@ -358,7 +358,17 @@ $("loadAiAdminSettings")?.addEventListener("click",async()=>{
    const limit=document.createElement("input");limit.type="number";limit.min="0";limit.step="1000";limit.value=String((limits||[]).find(x=>x.plan_id===plan.id)?.monthly_token_limit??plan.ai_monthly_token_limit??100000);limit.style.width="100%";
    const save=document.createElement("button");save.type="button";save.className="secondary mini";save.textContent="حفظ الحد الشهري للرموز";
    save.addEventListener("click",async()=>{const n=Number(limit.value);if(!Number.isInteger(n)||n<0){status.textContent="أدخل رقماً صحيحاً للحد الشهري.";return;}save.disabled=true;try{const [{error:e1},{error:e2}]=await Promise.all([db.from("plans").update({ai_monthly_token_limit:n}).eq("id",plan.id),db.from("plan_limits").update({monthly_token_limit:n,updated_at:new Date().toISOString()}).eq("plan_id",plan.id)]);if(e1)throw e1;if(e2)throw e2;status.textContent="تم تحديث حد باقة "+plan.name+".";}catch(e){status.textContent="تعذر حفظ الحد: "+(e.message||"خطأ");}finally{save.disabled=false;}});
-   card.append(heading,document.createTextNode("الحد الشهري للرموز"),limit,save);plansBox.append(card);
+   const systemWrap=document.createElement("div");systemWrap.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:10px 0";
+   const row=(limits||[]).find(x=>x.plan_id===plan.id);
+   const allowed=new Set(row?.allowed_system_ids||[]);
+   for(const system of systems||[]){
+    const label=document.createElement("label");label.style.cssText="display:flex;gap:6px;align-items:center;font-size:13px";
+    const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.value=system.id;checkbox.checked=allowed.has(system.id);
+    label.append(checkbox,document.createTextNode(system.name_key));systemWrap.append(label);
+   }
+   const saveSystems=document.createElement("button");saveSystems.type="button";saveSystems.className="secondary mini";saveSystems.textContent="حفظ الأنظمة المسموحة";
+   saveSystems.addEventListener("click",async()=>{const selected=[...systemWrap.querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);if(!selected.length){status.textContent="يجب اختيار نظام واحد على الأقل.";return;}saveSystems.disabled=true;try{const [{error:e1},{error:e2}]=await Promise.all([db.from("plans").update({included_system_ids:selected,updated_at:new Date().toISOString()}).eq("id",plan.id),db.from("plan_limits").update({allowed_system_ids:selected,updated_at:new Date().toISOString()}).eq("plan_id",plan.id)]);if(e1)throw e1;if(e2)throw e2;status.textContent="تم تحديث الأنظمة المسموحة لباقة "+plan.name+"."; }catch(e){status.textContent="تعذر حفظ الأنظمة: "+(e.message||"خطأ");}finally{saveSystems.disabled=false;}});
+   card.append(heading,document.createTextNode("الحد الشهري للرموز"),limit,save,document.createElement("hr"),document.createTextNode("الأنظمة المتاحة في هذه الباقة"),systemWrap,saveSystems);plansBox.append(card);
   }
   status.textContent="تم تحميل إعدادات الأنظمة والباقات.";
  }catch(e){status.textContent="تعذر تحميل الإعدادات: "+(e.message||"خطأ غير معروف");}
