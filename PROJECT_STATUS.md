@@ -54,7 +54,7 @@ Updated: 2026-12-12 (UTC) — ongoing implementation
 - 8 AI systems are active in the database.
 - Edge Functions include `ai-gateway`, `business-ai-assistant`, and `ai-provider-status`.
 - The presence/value/validity of `AI_API_KEY` could not be checked with available secret-management actions. No real model response or latency test was executed.
-- `ai-gateway` is now version 22 with 12 feature-specific system-instruction modes, streaming, a 64 KB body limit, prompt-injection safeguards, and server-side plan/quota checks. Plan entitlement fixtures passed in rollback-only SQL tests. The 3 historical AI requests in `ai_usage` all failed with `provider_network_error`, zero tokens, and no stored messages; there are no successful model responses. Document/file analysis and external actions remain unimplemented/unverified.
+- `ai-gateway` is now version 23 with 12 feature-specific system-instruction modes, streaming, a 64 KB body limit, prompt-injection safeguards, encrypted company knowledge retrieval, and server-side plan/quota checks. Plan entitlement fixtures passed in rollback-only SQL tests. The 3 historical AI requests in `ai_usage` all failed with `provider_network_error`, zero tokens, and no stored messages; there are no successful model responses. Document/file analysis and external actions remain unimplemented/unverified.
 
 ## Phase 6 — Payments
 - Manual Orange Money / bank transfer request flow exists. The public request Edge Function is now version 13 with body-size checks, field validation, hashed-key rate limiting, fail-closed behavior, and no-store/nosniff response headers. It still requires a valid `SUPABASE_SERVICE_ROLE_KEY` secret; that secret could not be inspected.
@@ -72,7 +72,7 @@ Updated: 2026-12-12 (UTC) — ongoing implementation
 - Do not advertise any AI channel or payment method as connected until its live test succeeds.
 
 ## Next actions
-1. Confirm the latest Pages workflow after the four-tier pricing and owner-console changes; verify the deployed Pages response from a network-enabled browser/runtime.
+1. Confirm the latest Pages workflow after the customer knowledge-base UI changes; verify the deployed Pages response from a network-enabled browser/runtime.
 2. Complete a source-level authorization call graph for the 11 SECURITY DEFINER functions before changing grants.
 3. Run a live API test of both public request forms; their database/edge rate-limit logic has passed isolated SQL tests.
 4. Complete owner auth and tenant-isolation tests with controlled test identities; plan-entitlement function tests are already passed in rollback-only SQL fixtures.
