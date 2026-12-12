@@ -30,11 +30,13 @@ const msg=(id,text,error=false)=>{$(id).textContent=text||"";$(id).className="no
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function displayAuth(){show("auth");show("setup",false);show("workspace",false);show("logout",false);}
 async function createWorkspace(data){
- const {data:org,error:orgErr}=await db.from("organizations").insert({name:data.name,country:data.country,industry:data.industry,language:data.language||"ar",owner_user_id:currentUser.id,status:"setup"}).select("*").single();
- if(orgErr)throw orgErr;
- const {error:memberErr}=await db.from("members").insert({org_id:org.id,user_id:currentUser.id,role:"customer_admin"});
- if(memberErr)throw memberErr;
- return org;
+ const {data:org,error}=await db.rpc("create_customer_workspace_with_trial",{
+  p_name:data.name,p_country:data.country,p_industry:data.industry,p_language:data.language||"ar"
+ });
+ if(error)throw error;
+ const created=Array.isArray(org)?org[0]:org;
+ if(!created?.id)throw new Error("تعذر إنشاء مساحة العمل والاشتراك التجريبي.");
+ return created;
 }
 async function loadWorkspace(){
  const {data:{user},error}=await db.auth.getUser();if(error)throw error;currentUser=user;
@@ -341,8 +343,8 @@ $("phoneOtpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyPhoneOt
  msg("workspaceNotice","تم تأكيد البريد ورقم الهاتف بنجاح وإنشاء الحساب.");
  }catch(err){msg("authNotice",err.message||"رمز SMS غير صحيح أو منتهي الصلاحية.",true);}finally{b.disabled=false;}};
 
-$("setupForm").onsubmit=async e=>{e.preventDefault();try{activeOrg=await createWorkspace({name:$("setupOrgName").value.trim(),country:$("setupCountry").value.trim(),industry:$("setupIndustry").value.trim(),language:$("setupLanguage").value});organizations=[activeOrg];renderWorkspace();msg("workspaceNotice","تم إنشاء مساحة العمل وحفظها في قاعدة البيانات.");await loadBookings();await loadKnowledge();}catch(err){msg("setupNotice",err.message||"تعذر إنشاء مساحة العمل.",true);}};
-$("orgPicker").onchange=async()=>{activeOrg=organizations.find(o=>o.id===$("orgPicker").value)||organizations[0];renderWorkspace();if(typeof resetAiChat==="function")resetAiChat();try{await loadBookings();await loadKnowledge();}catch(err){msg("workspaceNotice",err.message,true);}};
+$("setupForm").onsubmit=async e=>{e.preventDefault();try{activeOrg=await createWorkspace({name:$("setupOrgName").value.trim(),country:$("setupCountry").value.trim(),industry:$("setupIndustry").value.trim(),language:$("setupLanguage").value});organizations=[activeOrg];renderWorkspace();msg("workspaceNotice","تم إنشاء مساحة العمل وحفظها في قاعدة البيانات.");await loadBookings();await loadKnowledge();await loadSubscriptionSummary();}catch(err){const m=String(err?.message||"");const friendly=m.includes("free_trial_already_used")?"استخدمت التجربة المجانية مسبقاً. تواصل مع الإدارة لتفعيل باقة مدفوعة.":m.includes("two_step_verification_required")?"أكمل التحقق الثنائي ثم أعد المحاولة.":m||"تعذر إنشاء مساحة العمل.";msg("setupNotice",friendly,true);}};
+$("orgPicker").onchange=async()=>{activeOrg=organizations.find(o=>o.id===$("orgPicker").value)||organizations[0];renderWorkspace();if(typeof resetAiChat==="function")resetAiChat();try{await loadBookings();await loadKnowledge();await loadSubscriptionSummary();}catch(err){msg("workspaceNotice",err.message,true);}};
 $("bookingForm").onsubmit=async e=>{e.preventDefault();if(!activeOrg)return;try{
  const start=new Date($("bookingStart").value),end=new Date($("bookingEnd").value);if(!(end>start))throw new Error("وقت نهاية الحجز يجب أن يكون بعد بدايته.");
  const {error}=await db.from("bookings").insert({org_id:activeOrg.id,customer_name:$("bookingName").value.trim(),contact:$("bookingContact").value.trim()||null,starts_at:start.toISOString(),ends_at:end.toISOString(),status:"pending"});
