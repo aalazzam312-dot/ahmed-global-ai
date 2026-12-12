@@ -1,6 +1,6 @@
 # AHMAD GLOBAL AI — Project Status
 
-Updated: 2026-12-12 (UTC)
+Updated: 2026-12-12 (UTC) — ongoing implementation
 
 ## Current deployment baseline (Phase 0)
 - Repository: `aalazzam312-dot/ahmed-global-ai`
@@ -9,7 +9,7 @@ Updated: 2026-12-12 (UTC)
 - GitHub Actions deployment run #335 (`49012436414`) completed with conclusion `success`; JavaScript syntax checks and Pages deploy step passed.
 - The deployment workflow source path could not be retrieved by the available GitHub file API during this run. Repository README states Pages deploys from `main` and the repository root.
 - Direct HTTP verification of the live Pages URL was attempted from the execution environment but DNS resolution failed. Therefore the live-served bytes are **not independently verified**.
-- Cache busting is not yet complete across all JS/CSS references. Do not claim browser cache behavior was verified.
+- Versioned cache references were added to the owner console (`app.js` + `styles.css`), customer workspace (`workspace.js`), and subscription page (`checkout.js` + `styles.css`). The latest deployment for these cache changes is pending/needs final status check; live HTTP response remains unverified due DNS failure from this runtime.
 - README.md already exists and documents the current Pages/Supabase architecture and external setup prerequisites.
 
 ## Phase 1 — Owner authentication
@@ -29,15 +29,15 @@ Updated: 2026-12-12 (UTC)
 - 33 public tables were inspected; all 33 have RLS enabled (none missing RLS).
 - None currently has FORCE ROW LEVEL SECURITY enabled.
 - Security/Performance/Health advisor checks completed. Findings include leaked-password protection disabled, email OTP expiry longer than recommended, 11 authenticated-executable SECURITY DEFINER functions, 6 RLS init-plan performance findings, and multiple permissive policies on 11 tables.
-- Existing migrations are present in Supabase migration history, through `20261207224906_create_public_subscription_requests`.
+- Existing migrations are present in Supabase migration history. New migrations applied and saved under `supabase/migrations/`: `20261212190114_optimize_owner_growth_rls_initplans`, `20261212190126_remove_duplicate_owner_growth_delete_policy`, `20261212190230_rate_limit_public_payment_requests`, and `20261212190340_reduce_anon_public_table_privileges`.
 - Current Supabase Storage has no configured buckets; file-upload features are not ready.
 ### Not completed
 - No two-tenant adversarial isolation test was run.
 - No role-escalation write test was executed; only RLS/grant/policy inspection was performed.
 - No secret/service-role scan of the full Git history was completed; no credential rotation was performed.
 - No Auth settings, SMTP, leaked-password protection, or OTP expiry settings were changed.
-- SECURITY DEFINER function grants have not been changed because some are used by app/Edge Function flows and require call-graph validation first.
-- Audit log immutability, backup restore drill, CSP/HTTP security headers, and comprehensive Edge Function input/XSS audit remain outstanding.
+- SECURITY DEFINER function grants have not been changed because source review shows several functions intentionally enforce user/admin/session checks or are called by the app. The advisor still flags 11 callable functions; each needs an authenticated API-level test before any grant changes.
+- Anonymous table privileges were reduced: anon now has only SELECT on `plans`/`addons` and INSERT on `public_subscription_requests`; direct access to customer/profile/financial/AI tables was revoked. Privilege checks confirmed this.\n- Owner-growth RLS policies were rewritten to wrap auth helpers in SELECT; the RLS init-plan advisor findings cleared. A duplicate DELETE policy was removed; remaining performance warnings are 11 multiple-permissive-policy findings on other tables.\n- A service-role-only rate limiter was added for manual payment requests (5 requests per 10 minutes per hashed IP/email key). A rollback SQL test returned `[true,true,true,true,true,false]`; RLS is enabled and anon/authenticated cannot execute the function. Edge Function version 13 now calls it and fails closed on limiter errors. HTTP-level invocation is not available in the current toolset, so the endpoint itself remains untested.\n- Audit log immutability, backup restore drill, CSP/HTTP security headers, and comprehensive Edge Function input/XSS audit remain outstanding.
 
 ## Phase 3 — Customers and subscriptions
 - Plans and subscription tables exist; current plans include Free Trial, Starter $400, Professional $500, Business $600, Enterprise $700, and Ultimate $1,300 (USD).
@@ -57,7 +57,7 @@ Updated: 2026-12-12 (UTC)
 - The 12 requested product workflows, streaming, document analysis, usage metering, plan entitlements, prompt-injection controls, and cost calculations remain unverified.
 
 ## Phase 6 — Payments
-- Manual Orange Money / bank transfer request flow exists.
+- Manual Orange Money / bank transfer request flow exists. The public request Edge Function is now version 13 with body-size checks, field validation, hashed-key rate limiting, fail-closed behavior, and no-store/nosniff response headers. It still requires a valid `SUPABASE_SERVICE_ROLE_KEY` secret; that secret could not be inspected.
 - No licensed payment provider, recurring checkout, signed webhook, live/test card checkout, invoice generation, or balanced immutable ledger was verified.
 - Manual transfer requests must remain pending owner verification and must not activate a subscription automatically.
 
@@ -72,9 +72,9 @@ Updated: 2026-12-12 (UTC)
 - Do not advertise any AI channel or payment method as connected until its live test succeeds.
 
 ## Next actions
-1. Verify the deployed Pages response from a network-enabled browser/runtime and add versioned JS/CSS references.
+1. Confirm the latest Pages workflow after cache-version and README commits; verify the deployed Pages response from a network-enabled browser/runtime.
 2. Complete a source-level authorization call graph for the 11 SECURITY DEFINER functions before changing grants.
-3. Implement safe rate limiting/CAPTCHA for public subscription requests after validating the current public form flow.
+3. Extend abuse protection to the separate public subscription-request form (`public_subscription_requests`) after validating its live form flow; current manual payment request endpoint already has server-side rate limiting.
 4. Complete owner auth and tenant-isolation tests with controlled test identities.
 5. Inventory and remediate secrets, Edge Function validation, storage, audit log, backups and scheduled jobs.
 6. Complete customer onboarding, plan entitlements, AI provider, payments and the full end-to-end test only after external provider credentials and KYC are available.
