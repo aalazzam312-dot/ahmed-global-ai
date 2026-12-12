@@ -1,85 +1,122 @@
 # AHMAD GLOBAL AI — Project Status
 
-Updated: 2026-12-12 (UTC) — ongoing implementation
+Updated: 2026-12-12 (UTC)
 
-## Current deployment baseline (Phase 0)
-- Repository: `aalazzam312-dot/ahmed-global-ai`
-- Default branch: `main`; GitHub repository is public.
-- Latest owner-login privacy changes: commits `018e58391e01c4999f1391383d0b4a14a0dd6baa` and `3b66ccb1a605ddc087a30e219a3d1f0b24e873f6`.
-- GitHub Actions deployment run #335 (`49012436414`) and run #341 (`49013574934`) completed with conclusion `success`; run #341 deployed commit `2b10b1625320a522b0ffc06d1b8ab9fbc401ea62`, including the versioned cache references. The latest public pricing-page change is newer and requires its own workflow completion check.
-- The deployment workflow source path could not be retrieved by the available GitHub file API during this run. Repository README states Pages deploys from `main` and the repository root.
-- GitHub Actions reported `Pages deployment: success` and emitted the public Pages URL. Direct HTTP verification from this execution environment still failed at DNS resolution, so response bytes were not independently fetched.
-- Versioned cache references were added to the owner console (`app.js` + `styles.css`), customer workspace (`workspace.js`), and subscription page (`checkout.js` + `styles.css`). The latest deployment for these cache changes is pending/needs final status check; live HTTP response remains unverified due DNS failure from this runtime.
-- README.md already exists and documents the current Pages/Supabase architecture and external setup prerequisites.
+## Phase 0 — Deployment and repository
 
-## Phase 1 — Owner authentication
-### Completed / verified from source or database
-- Owner profile exists with role `admin`; its Auth email is confirmed and a password credential exists. Supabase logs show a password-authenticated session and token refresh, but the verified-session table currently has **zero active owner verified sessions** and no recorded phone verification; therefore the required second-factor gate is not currently proven active.
-- Owner email was removed from hard-coded public frontend constants and prefilled login input in commits above.
-- Login screen email OTP and password recovery controls were exposed in earlier commit `520fa67ae0f472f6f128fc2f520623b00401f6`.
-- Password recovery redirect points to the owner console (commit `fc06a98a7ac23cc086caf727ae7079c07309841d`).
-### Not tested / blocked
-- Supabase logs show a password-authenticated owner session, token refresh, and an accepted recovery request. No live browser test of OTP completion, recovery completion, 5-attempt lockout, session expiry, owner route guard, or non-owner denial. Owner `security_logs` contain 7 historical rows, latest 2026-12-07; no recent login attempt audit test.
-- SMTP/Auth provider settings and Supabase secrets cannot be inspected or changed using the currently available connected actions. Do not claim mail delivery works.
-- The database owner role is currently named `admin`, not `owner`; no role migration was applied.
-- TOTP setup and actual login audit event delivery have not been tested.
+- Repository: `aalazzam312-dot/ahmed-global-ai`; default branch: `main`; repository visibility: public.
+- GitHub Pages deploys through GitHub Actions from the repository root artifact.
+- Latest Pages workflow at the time of this update: run #419 (`49017253129`), triggered by commit `b3da8b89cee46cdf1c434501a1293013d97214ec`.
+- Run #419 passed both JavaScript syntax checks (`node --check app.js`, `node --check workspace.js`), configured Pages and uploaded the site artifact. It was still waiting for artifact indexing; the Deploy step had not completed at last check.
+- An earlier Pages workflow (#364, `49015014654`) completed successfully, but it predates the latest customer workspace and legal-page changes.
+- Direct HTTP retrieval of the Pages URL failed DNS resolution from the current execution environment. No live browser/HTTP response-body verification is available here; do not claim the newest changes are live until the latest workflow completes and a real browser fetch is performed.
+- Versioned script URLs are used for owner and customer pages. README.md exists and describes the Pages/Supabase deployment path.
+
+## Phase 1 — Owner and customer authentication
+
+### Implemented in code / observed in backend
+- Owner Auth account exists, email is confirmed, and a password credential exists.
+- Supabase logs contain a password-authenticated owner session, a token refresh and an accepted recovery request. This is not a complete browser test.
+- Owner email was removed from hard-coded frontend constants and prefilled login inputs.
+- Owner email OTP and password recovery controls are exposed. Recovery redirects to the owner console.
+- Owner password creation/change now requires at least 12 characters, uppercase and lowercase letters, a number and a symbol; the recovery UI has strength feedback and show/hide controls.
+- Customer registration code now follows email OTP → strong password creation → phone verification. Existing customers can use email OTP or email/password followed by phone verification.
+
+### Not verified / blocked
+- There are currently zero active owner rows in `verified_sessions`, and no owner phone verification event is recorded. The required second-factor path is not proven active.
+- SMTP/Auth mail configuration and secrets cannot be inspected or changed with the available connected actions. Email delivery, OTP delivery and password recovery were not tested end-to-end.
+- Twilio Verify secrets cannot be inspected or changed here. SMS/WhatsApp delivery and phone verification were not tested.
+- The customer password flow is code-complete but not browser-tested.
+- A custom lockout after exactly five incorrect password attempts is not implemented or tested. Supabase's built-in limits remain unverified.
+- TOTP enrollment, session expiry, owner route guarding, non-owner denial, and login audit events have not been tested.
+- The database role remains named `admin`; it is the existing owner role used by the code.
 
 ## Phase 2 — Database and security
-### Verified
-- 35 public tables were inspected after the new rate-limit tables were added; all 35 have RLS enabled (none missing RLS).
-- None currently has FORCE ROW LEVEL SECURITY enabled.
-- Security/Performance/Health advisor checks completed. Findings include leaked-password protection disabled, email OTP expiry longer than recommended, 11 authenticated-executable SECURITY DEFINER functions, 6 RLS init-plan performance findings, and multiple permissive policies on 11 tables.
-- Existing migrations are present in Supabase migration history. New migrations applied and saved under `supabase/migrations/`: `20261212190114_optimize_owner_growth_rls_initplans`, `20261212190126_remove_duplicate_owner_growth_delete_policy`, `20261212190230_rate_limit_public_payment_requests`, and `20261212190340_reduce_anon_public_table_privileges`.
-- Current Supabase Storage has no configured buckets; file-upload features are not ready.
-### Not completed
-- No two-tenant adversarial isolation test was run.
-- No role-escalation write test was executed; only RLS/grant/policy inspection was performed.
-- No secret/service-role scan of the full Git history was completed; no credential rotation was performed.
-- No Auth settings, SMTP, leaked-password protection, or OTP expiry settings were changed.
-- The unused legacy AI endpoint `business-ai-assistant` was retired (HTTP 410; version 17) so all new AI traffic uses `ai-gateway`. Direct authenticated execution was revoked from `check_ai_rate_limit` and `reserve_ai_request` (internal SECURITY DEFINER callers retain access). Security Advisor warnings fell from 13 to 11. The remaining 11 SECURITY DEFINER RPCs are intentional app endpoints with user/org/admin/session checks, but still require API-level adversarial tests.
-- Anonymous table privileges were reduced: anon now has only SELECT on `plans`/`addons` and INSERT on `public_subscription_requests`; direct access to customer/profile/financial/AI tables was revoked. Privilege checks confirmed this.\n- Added a database trigger rate limiter to the separate landing-page subscription-request form: 3 requests per 10 minutes per hashed contact. A rollback test inserted three rows and confirmed the fourth is rejected; no test rows persisted.\n- Owner-growth RLS policies were rewritten to wrap auth helpers in SELECT; the RLS init-plan advisor findings cleared. A duplicate DELETE policy was removed; remaining performance warnings are 11 multiple-permissive-policy findings on other tables.\n- A service-role-only rate limiter was added for manual payment requests (5 requests per 10 minutes per hashed IP/email key). A rollback SQL test returned `[true,true,true,true,true,false]`; RLS is enabled and anon/authenticated cannot execute the function. Edge Function version 13 now calls it and fails closed on limiter errors. HTTP-level invocation is not available in the current toolset, so the endpoint itself remains untested.\n- A private `organization-documents` Storage bucket was created with a 10 MB limit and PDF/DOCX/XLSX/CSV/TXT allowlist. Four Storage policies restrict read/write/update/delete to authenticated members of the organization encoded in the first folder. Bucket and policy metadata verified; no actual upload/download test or file-analysis UI is complete.\n- Audit log immutability, backup restore drill, CSP/HTTP security headers, and comprehensive Edge Function input/XSS audit remain outstanding.
 
-## Phase 3 — Customers and subscriptions
-- Plans and subscription tables exist; current plans include Free Trial, Starter $400, Professional $500, Business $600, Enterprise $700, and Ultimate $1,300 (USD).
-- Customers, subscriptions, organizations, payment requests, payments and wallet transaction tables were empty at the last measured baseline.
-- Plan entitlements are now server-enforced across 12 distinct active systems: Starter includes 4 systems/100 requests/100k tokens; Professional 6/300/300k; Business 8/700/700k; Enterprise 12/1,500/1.5M. Free Trial remains 3 systems/40/40k. Ultimate ($1,300) was deactivated. A rollback SQL fixture test passed: Starter allows assistant and rejects inquiry_management; Professional allows inquiry_management and rejects hotel_guest; Business allows hotel_guest and rejects document_analysis; Enterprise allows document_analysis. All fixture data was rolled back.\n- Public landing-page pricing was updated to the four requested paid tiers and the $1,300 option removed from the visible form. That latest page commit still needs deployment confirmation.
-- Expiry reminder cron exists hourly; queue and email/SMS delivery have not been proven end-to-end.
+### Verified / implemented
+- 35 public tables were inspected; all 35 have RLS enabled. None currently has FORCE ROW LEVEL SECURITY.
+- Storage has one private `organization-documents` bucket, 10 MB object limit, and an allowlist for PDF, DOCX, XLSX, CSV and TXT. Four Storage policies scope file access to authenticated members of the organization named in the first path segment.
+- Anonymous table privileges were reduced to public plan/add-on reads and public subscription-request inserts. Direct anonymous access to customer, profile, financial and AI data was revoked.
+- The authenticated role had `TRUNCATE`, `REFERENCES` and `TRIGGER` privileges revoked across public tables. SQL privilege checks confirmed it cannot TRUNCATE plans or customers.
+- Admin `FOR ALL` policies were split into explicit INSERT/UPDATE/DELETE policies and read policies consolidated. Performance Advisor now reports zero warnings.
+- Security Advisor still reports 11 authenticated-executable SECURITY DEFINER RPC warnings. These remaining RPCs are intended app endpoints with user/org/admin/session checks, but still require adversarial API testing.
+- A public lead-form rate limiter allows at most 3 requests per 10 minutes per hashed contact; a rollback SQL test confirmed the fourth request is rejected.
+- A manual payment-request rate limiter allows at most 5 requests per 10 minutes per hashed IP/email key; a rollback SQL test passed. Edge Function version 14 fails closed on limiter errors. HTTP invocation was not available for testing.
+- `ai-gateway` and `submit-payment-request` responses include no-store, nosniff, no-referrer and frame-denial headers. Static pages include a Referrer-Policy meta tag; robots.txt excludes owner/workspace routes.
+- The Vault key `ahmed_global_ai_messages_key` exists. Encrypted knowledge-base save/read RPCs were tested in a rollback-only SQL transaction; plaintext round-tripped correctly and no test rows persisted.
+- Current-code GitHub searches found no literal patterns matching common Anthropic, Stripe-live, webhook-signing or Google API key formats. `SUPABASE_SERVICE_ROLE_KEY` appears only as an environment-variable name in server-side Edge Function code. Full Git history secret scanning and any required key rotation were not completed.
+
+### Remaining security work
+- No two-company adversarial read/update/delete isolation test has been completed.
+- No role-escalation attempt against a real authenticated API session was completed.
+- No immutable audit-log implementation or backup restore drill was verified.
+- Not every Edge Function has undergone a complete input-validation/XSS review.
+- Leaked-password protection and recommended email OTP expiry settings remain unconfigured/unverified.
+- GitHub Pages does not provide arbitrary response headers or a configurable CSP through the current deployment setup. The static pages therefore do not yet have a verified CSP or HTTP-level HSTS/X-Frame-Options policy.
+
+## Phase 3 — Customers, plans and subscriptions
+
+- Four paid plans are active: Starter $400, Professional $500, Business $600, Enterprise $700 per month (USD). Ultimate $1,300 is inactive. Free Trial 48h remains active.
+- Public plan-request validation now accepts only $400/$500/$600/$700. One existing $600 public request was preserved.
+- Twelve distinct AI system keys are active. `voice_meetings` is inactive and not included in the current twelve-system catalogue.
+- Server-side plan entitlements and quotas:
+  - Free Trial: 3 systems, 40 requests, 40,000 tokens.
+  - Starter: 4 systems, 100 requests, 100,000 tokens.
+  - Professional: 6 systems, 300 requests, 300,000 tokens.
+  - Business: 8 systems, 700 requests, 700,000 tokens.
+  - Enterprise: 12 systems, 1,500 requests, 1,500,000 tokens.
+- A rollback-only SQL fixture test passed the allow/deny boundaries for Starter, Professional, Business and Enterprise. All fixture organizations, subscriptions, usage rows and sessions were rolled back.
+- No real customer, organization, subscription, payment, wallet transaction or knowledge-base row was present at the latest count. The platform has not completed a real customer registration-to-subscription journey.
+- The hourly expiry-reminder cron exists, but daily scheduling, expiry-state transitions and actual email delivery have not been tested.
 
 ## Phase 4 — Owner console
-- Owner console and management UI exist.
-- No live UI-to-database test was completed for customer CRUD, subscriptions, plan changes, staff roles, reporting, CSV export, coupons, support, impersonation, or system health.
-- Dashboard figures must remain sourced from database data; empty data should display an empty state, not fabricated metrics.
 
-## Phase 5 — AI
-- 8 AI systems are active in the database.
-- Edge Functions include `ai-gateway`, `business-ai-assistant`, and `ai-provider-status`.
-- The presence/value/validity of `AI_API_KEY` could not be checked with available secret-management actions. No real model response or latency test was executed.
-- `ai-gateway` is now version 25 with streaming, a 64 KB body limit, prompt-injection safeguards, encrypted company knowledge retrieval, and server-side plan/quota checks. There are now 12 active registered system keys; the legacy voice_meetings key was deactivated. Unregistered aliases are rejected to prevent plan-entitlement bypass. Plan entitlement fixtures passed in rollback-only SQL tests. The 3 historical AI requests in `ai_usage` all failed with `provider_network_error`, zero tokens, and no stored messages; there are no successful model responses. Document/file analysis and external actions remain unimplemented/unverified.
+- Owner console exists. Its plan editor now exposes token limits, request limits and the system entitlements per plan.
+- The owner console's plan editor and CRUD operations have not been tested through a live authenticated browser session. There is no active verified owner session at the last check.
+- Customer CRUD, subscription changes, staff roles, reporting, CSV export, coupons, support tickets, notifications, impersonation and system-health UI remain unverified or incomplete.
+- Empty dashboard metrics must remain empty states; do not display invented customer, revenue or subscription figures.
 
-## Phase 6 — Payments
-- Manual Orange Money / bank transfer request flow exists. The public request Edge Function is now version 13 with body-size checks, field validation, hashed-key rate limiting, fail-closed behavior, and no-store/nosniff response headers. It still requires a valid `SUPABASE_SERVICE_ROLE_KEY` secret; that secret could not be inspected.
-- No licensed payment provider, recurring checkout, signed webhook, live/test card checkout, invoice generation, or balanced immutable ledger was verified.
-- Manual transfer requests must remain pending owner verification and must not activate a subscription automatically.
+## Phase 5 — AI systems and company knowledge
 
-## Phase 7 — Design and launch
-- Arabic-first landing page, English page, sitemap, robots.txt, favicon, metadata and legal/SEO groundwork exist.
-- No Lighthouse measurements, cross-device browser testing, legal review, custom domain, or commercial launch verification was completed.
+- Twelve active system keys are registered and exposed in the customer workspace selector: business assistant, customer replies, hotel guest assistant, restaurant assistant, booking/order intake, inquiry management, sales/data analysis, document analysis, content/marketing, lead follow-up, business reports and workflow organization.
+- AI gateway version 27 enforces exact registered system keys (unregistered aliases are rejected), server-side subscription/plan/quota checks, streaming responses, a 64 KB request-body ceiling, prompt-injection safeguards, encrypted company knowledge retrieval and security response headers.
+- The legacy `business-ai-assistant` endpoint was retired with HTTP 410; new AI requests should use `ai-gateway`.
+- Three historical AI usage attempts were recorded as `provider_network_error`, with zero tokens and no stored messages. No successful real model response or latency measurement exists.
+- `AI_API_KEY` presence, validity and provider billing status cannot be checked with the available secret-management actions. The owner-growth page has a provider-test control and `test-ai-providers` is deployed as version 2, but no successful provider test was run.
+- Company knowledge is stored encrypted in the database. The customer workspace includes text entry and private document upload for PDF, DOCX, XLSX, CSV and TXT (10 MB max); extracted text is saved encrypted and the original file is stored in the private organization bucket.
+- Document extraction code limits PDFs to 30 pages and extracted text to 11,000 characters. Scanned-image OCR and legacy XLS are not supported. CDN library loading, real Storage upload/download/delete and AI answers based on uploaded files have not been browser-tested.
+- Actual external actions (send WhatsApp/email, make calls, confirm bookings, update CRM, schedule external tasks) are not connected or proven. The twelve systems currently provide specialized AI modes, not twelve fully integrated autonomous agents.
 
-## Decisions
-- Keep canonical brand spelling as **AHMAD GLOBAL AI** (the repository slug remains `ahmed-global-ai`).
-- Do not enable paid services, create paid branches, rotate secrets, alter production RLS/function grants, create fake customers/payments, or initiate financial transactions without the required credentials and safe validation.
-- Prefer Stripe only if the account is eligible in the user's country and KYC is complete; otherwise evaluate a licensed regional provider. No provider has been connected.
-- Do not advertise any AI channel or payment method as connected until its live test succeeds.
+## Phase 6 — Payments and wallet
 
-## Next actions
-1. Confirm the latest Pages workflow after the 12-system selector, Arabic/English service catalogue, sitemap, and customer document-upload UI changes; verify the deployed Pages response from a network-enabled browser/runtime.
-2. Complete a source-level authorization call graph for the 11 SECURITY DEFINER functions before changing grants.
-3. Run a live API test of both public request forms; their database/edge rate-limit logic has passed isolated SQL tests.
-4. Complete owner auth and tenant-isolation tests with controlled test identities; plan-entitlement function tests are already passed in rollback-only SQL fixtures.
-5. Inventory and remediate secrets, Edge Function validation, storage, audit log, backups and scheduled jobs.
-6. Complete customer onboarding, plan entitlements, AI provider, payments and the full end-to-end test only after external provider credentials and KYC are available.
+- Manual bank-transfer and Orange Money request flow exists. Payment-request Edge Function version 14 has input validation, request-size limits, rate limiting and security response headers.
+- Manual requests must remain pending until the owner verifies receipt. A manual request is not an electronic card payment and must not activate a subscription automatically.
+- No licensed payment provider, recurring checkout, test-card payment, signed webhook, invoice PDF, immutable double-entry ledger, payout or real-money transfer has been integrated or tested.
+- The required payment-provider account, KYC, bank account and live credentials are not available through current tools.
 
-## External owner actions eventually required
-- Supply provider credentials through their secure dashboards/secret manager (never in chat): AI API key, transactional email SMTP/API key, phone verification provider credentials, payment provider keys and webhook secret.
-- Complete payment-provider KYC and add the payout bank account / supported payout method.
-- Review legal terms with qualified counsel and configure a custom domain/DNS if desired.
+## Phase 7 — Design, SEO and launch
+
+- Arabic and English landing pages now describe twelve AI systems and the four paid plans.
+- Arabic and English draft pages exist for Terms, Privacy, and Refunds/Cancellation. They are explicitly drafts and require specialist legal review before commercial launch.
+- Sitemap includes the legal pages; robots.txt excludes owner/workspace pages. Favicon, metadata and social/SEO groundwork exist.
+- No Lighthouse scores, cross-device browser checks, custom domain, legal sign-off or commercial launch verification were completed.
+- GitHub Pages currently uses the GitHub-hosted URL; no custom domain is configured.
+
+## Current blockers requiring owner/provider action
+
+1. Configure Supabase Auth SMTP and verify the owner/workspace redirect URLs.
+2. Add/verify Twilio Verify credentials and test phone OTP.
+3. Add/verify the AI provider API key in Supabase Secrets and run the provider test.
+4. Confirm required Supabase service-role environment secret availability for server-side payment/admin functions.
+5. Choose and complete KYC for a payment provider that supports the operating country; add the bank/payout details and live credentials only after test mode succeeds.
+6. Complete legal review and supply the legal operating entity/contact details required by the target markets.
+7. Provide a custom domain and DNS records if a branded domain is desired.
+8. Perform live browser tests for owner login, customer registration, two-tenant isolation, document upload, AI response, payment test mode and subscription lifecycle.
+
+## Operational decisions
+
+- Keep the four requested paid prices; deactivate the $1,300 Ultimate tier.
+- Use exact registered system keys for plan enforcement; do not map unregistered aliases to a lower-tier system.
+- Keep manual transfers pending owner verification.
+- Never expose secret values in frontend code or this status file.
+- Do not call the platform commercially ready until live browser and provider tests pass.
