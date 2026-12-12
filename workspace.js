@@ -148,7 +148,7 @@ async function loadSubscriptionSummary(){
  const tokenLine=document.createElement("p");tokenLine.textContent="الرموز المستخدمة: "+tokenUsed.toLocaleString(locale)+" / "+(tokenLimit?tokenLimit.toLocaleString(locale):"غير محدد");
  const tokenBar=document.createElement("div");tokenBar.style.cssText="height:7px;background:#e6ebf3;border-radius:8px;overflow:hidden;margin:6px 0 12px";
  const tokenFill=document.createElement("div");tokenFill.style.cssText="height:100%;background:#16a34a;width:"+Math.min(100,tokenLimit?tokenUsed/tokenLimit*100:0)+"%";tokenBar.append(tokenFill);
- box.replaceChildren(heading,expiryLine,requestLine,requestBar,tokenLine,tokenBar);
+ const upgrade=document.createElement("a");upgrade.href="./subscribe.html";upgrade.textContent="طلب ترقية أو تجديد الباقة";upgrade.style.display="inline-block";upgrade.style.marginTop="10px";upgrade.style.color="#1e6bff";box.replaceChildren(heading,expiryLine,requestLine,requestBar,tokenLine,tokenBar,upgrade);
  if((requestLimit&&requestUsed>=requestLimit)||(tokenLimit&&tokenUsed>=tokenLimit)){const warning=document.createElement("p");warning.textContent="وصلت إلى الحد الشهري لهذه الباقة. اطلب ترقية الباقة لمتابعة الاستخدام.";warning.style.color="#b91c1c";box.append(warning);}
  else if((requestLimit&&requestUsed/requestLimit>=.8)||(tokenLimit&&tokenUsed/tokenLimit>=.8)){const warning=document.createElement("p");warning.textContent="تنبيه: تجاوز استهلاكك 80% من الحصة الشهرية.";warning.style.color="#9a6700";box.append(warning);}
 }
