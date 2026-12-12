@@ -37,7 +37,7 @@ const arabicErrors: Record<string,string> = {
   ai_system_not_in_plan:"هذا النظام غير مشمول في باقتك الحالية."
 };
 const json = (body: unknown, status=200) => new Response(JSON.stringify(body), {
-  status, headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}
+  status, headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","X-Frame-Options":"DENY"}
 });
 function readProviderError(payload:any) {
   const code=String(payload?.error?.code||payload?.error?.type||"").toLowerCase();
