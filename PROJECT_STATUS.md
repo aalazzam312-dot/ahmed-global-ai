@@ -6,10 +6,10 @@ Updated: 2026-12-12 (UTC)
 
 - Repository: `aalazzam312-dot/ahmed-global-ai`; default branch: `main`; repository visibility: public.
 - GitHub Pages deploys through GitHub Actions from the repository root artifact.
-- Latest Pages workflow at the time of this update: run #419 (`49017253129`), triggered by commit `b3da8b89cee46cdf1c434501a1293013d97214ec`.
-- Run #419 passed both JavaScript syntax checks (`node --check app.js`, `node --check workspace.js`), configured Pages and uploaded the site artifact. It was still waiting for artifact indexing; the Deploy step had not completed at last check.
-- An earlier Pages workflow (#364, `49015014654`) completed successfully, but it predates the latest customer workspace and legal-page changes.
-- Direct HTTP retrieval of the Pages URL failed DNS resolution from the current execution environment. No live browser/HTTP response-body verification is available here; do not claim the newest changes are live until the latest workflow completes and a real browser fetch is performed.
+- Latest Pages workflow: run #454 (`49019227557`), triggered by commit `eadffc940988bb2e2e14f7fe450d988423d57a92`; status `completed / success`.
+- Run #454 passed both JavaScript syntax checks (`node --check app.js`, `node --check workspace.js`), configured Pages, uploaded the site artifact, completed artifact indexing, and completed the Deploy step.
+- The latest successful workflow includes the 12-system public catalogue, Arabic/English legal pages, customer password setup, verified-session RPC integration, private document upload UI, 48-hour trial onboarding, customer usage summary and upgrade-request link.
+- Direct HTTP retrieval of the Pages URL was attempted after the successful workflow but failed DNS resolution (`Temporary failure in name resolution`) from the current execution environment. No live browser/HTTP response-body verification is available; classify the workflow as successfully deployed, but live content fetch as unverified.
 - Versioned script URLs are used for owner and customer pages. README.md exists and describes the Pages/Supabase deployment path.
 
 ## Phase 1 — Owner and customer authentication
