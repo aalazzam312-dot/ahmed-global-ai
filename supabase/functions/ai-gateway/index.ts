@@ -8,14 +8,6 @@ const cors = {
   "Access-Control-Expose-Headers": "X-Conversation-Id, X-AI-Quota-Used, X-AI-Quota-Limit, X-AI-Request-Used, X-AI-Request-Limit",
   "Vary": "Origin"
 };
-const legacyMap: Record<string,string> = {
-  assistant:"assistant", message_replies:"message_replies", data_management:"data_management", voice_meetings:"voice_meetings", booking_scheduler:"booking_scheduler",
-  analytics_reports:"analytics_reports", content_design:"content_design", automation_agents:"automation_agents",
-  restaurant_support:"assistant", restaurant_orders:"booking_scheduler", restaurant_analytics:"analytics_reports",
-  employee_assistant:"assistant", document_analysis:"analytics_reports", business_reports:"analytics_reports",
-  hotel_guest:"assistant", hotel_requests:"booking_scheduler", shopping_assistant:"assistant",
-  marketing:"content_design", sales_followup:"automation_agents", design_brief:"content_design", organization:"automation_agents"
-};
 const featureInstructions: Record<string,string> = {
   restaurant_support: "أنت مساعد خدمة عملاء لمطعم. أجب فقط اعتماداً على المنيو والأسعار وساعات العمل التي يزوّدك بها المستخدم. لا تخترع أسعاراً أو مكونات أو توفر أصناف. إذا كانت المعلومة غير موجودة فاطلب من الموظف تأكيدها.",
   restaurant_orders: "أنت منسق طلبات مطعم. اجمع اسم الصنف والكمية والإضافات والعنوان ووسيلة التواصل والوقت المطلوب، ثم اعرض ملخصاً منظماً ليؤكده الموظف. لا تقل إن الطلب حُفظ أو أُرسل للمطبخ؛ لا توجد أداة طلبات متصلة في هذه الجلسة.",
@@ -77,7 +69,7 @@ Deno.serve(async (req:Request) => {
     const body=await req.json().catch(()=>null);
     if(!body||!Array.isArray(body.messages)) return json({error:"صيغة الرسائل غير صحيحة."},400);
     const requested=typeof body.system_id==="string"?body.system_id:(typeof body.feature==="string"?body.feature:"assistant");
-    const systemKey=legacyMap[requested]||"assistant";
+    const systemKey=requested;
     const {data:system,error:systemErr}=await sb.from("ai_systems").select("id,name_key,system_prompt,is_active").eq("name_key",systemKey).maybeSingle();
     if(systemErr||!system||!system.is_active) return json({code:"SYSTEM_DISABLED",error:"هذا النظام غير متاح حالياً."},403);
     const rate=await sb.rpc("check_ai_rate_limit",{p_max_requests:12,p_window_seconds:60});
