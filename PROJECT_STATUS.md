@@ -66,7 +66,7 @@ Updated: 2026-12-12 (UTC)
   - Business: 8 systems, 700 requests, 700,000 tokens.
   - Enterprise: 12 systems, 1,500 requests, 1,500,000 tokens.
 - A rollback-only SQL fixture test passed the allow/deny boundaries for Starter, Professional, Business and Enterprise. All fixture organizations, subscriptions, usage rows and sessions were rolled back. A second test confirmed the request/token limits returned by the reservation RPC match the plan settings.
-- No real customer, organization, subscription, payment, wallet transaction or knowledge-base row was present at the latest count. The platform has not completed a real customer registration-to-subscription journey.
+- No real customer, organization, subscription, payment, wallet transaction or knowledge-base row was present at the latest count. The approval/signup flow was only simulated inside a rolled-back SQL transaction; it did not receive money. The platform has not completed a real customer registration-to-subscription journey.
 - The trial-creation RPC was tested in a rollback-only transaction: it created an active organization, owner membership and 48-hour trial, reserved an allowed AI request, returned the expected request/token usage summary, and rejected a second trial for the same owner. All test rows were rolled back.\n- A bug was found and fixed in the organization AI reservation function: token quota now uses `ai_monthly_token_limit` rather than the legacy `monthly_ai_limit` field. A rollback test confirmed the correct request/token limits for all four paid plans and the trial.\n- The hourly expiry-reminder cron exists, but daily scheduling, expiry-state transitions and actual email delivery have not been tested.
 
 ## Phase 4 — Owner console
