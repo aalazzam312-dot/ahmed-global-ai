@@ -72,7 +72,7 @@ Updated: 2026-12-12 (UTC) — ongoing implementation
 - Do not advertise any AI channel or payment method as connected until its live test succeeds.
 
 ## Next actions
-1. Confirm the latest Pages workflow after the customer knowledge-base UI changes; verify the deployed Pages response from a network-enabled browser/runtime.
+1. Confirm the latest Pages workflow after the customer document-upload UI changes; verify the deployed Pages response from a network-enabled browser/runtime.
 2. Complete a source-level authorization call graph for the 11 SECURITY DEFINER functions before changing grants.
 3. Run a live API test of both public request forms; their database/edge rate-limit logic has passed isolated SQL tests.
 4. Complete owner auth and tenant-isolation tests with controlled test identities; plan-entitlement function tests are already passed in rollback-only SQL fixtures.
