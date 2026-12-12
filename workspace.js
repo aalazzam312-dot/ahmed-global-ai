@@ -180,7 +180,7 @@ async function extractDocumentText(file){
  }else throw new Error("نوع الملف غير مدعوم. استخدم PDF أو DOCX أو XLSX أو CSV أو TXT.");
  text=String(text).replace(/\u0000/g,"").trim();
  if(text.length<10)throw new Error("لم أستطع استخراج نص كافٍ من الملف. تأكد أنه يحتوي على نص قابل للقراءة وليس صوراً فقط.");
- return text.slice(0,12000);
+ return text.slice(0,11000);
 }
 $("knowledgeForm").onsubmit=async e=>{
  e.preventDefault();if(!activeOrg){msg("knowledgeNotice","اختر مساحة عمل أولاً.",true);return;}
