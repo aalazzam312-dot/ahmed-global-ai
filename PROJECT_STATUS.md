@@ -14,12 +14,12 @@ Updated: 2026-12-12 (UTC) — ongoing implementation
 
 ## Phase 1 — Owner authentication
 ### Completed / verified from source or database
-- Owner profile exists with role `admin`; its Auth email is confirmed and a password credential exists.
+- Owner profile exists with role `admin`; its Auth email is confirmed and a password credential exists. Supabase logs show a password-authenticated session and token refresh, but the verified-session table currently has **zero active owner verified sessions** and no recorded phone verification; therefore the required second-factor gate is not currently proven active.
 - Owner email was removed from hard-coded public frontend constants and prefilled login input in commits above.
 - Login screen email OTP and password recovery controls were exposed in earlier commit `520fa67ae0f472f6f128fc2f520623b00401f6`.
 - Password recovery redirect points to the owner console (commit `fc06a98a7ac23cc086caf727ae7079c07309841d`).
 ### Not tested / blocked
-- No live browser test of password login, OTP, recovery, lockout, session renewal/expiry, owner route guarding, or non-owner denial.
+- Supabase logs show a password-authenticated owner session, token refresh, and an accepted recovery request. No live browser test of OTP completion, recovery completion, 5-attempt lockout, session expiry, owner route guard, or non-owner denial. Owner `security_logs` contain 7 historical rows, latest 2026-12-07; no recent login attempt audit test.
 - SMTP/Auth provider settings and Supabase secrets cannot be inspected or changed using the currently available connected actions. Do not claim mail delivery works.
 - The database owner role is currently named `admin`, not `owner`; no role migration was applied.
 - TOTP setup and actual login audit event delivery have not been tested.
@@ -54,7 +54,7 @@ Updated: 2026-12-12 (UTC) — ongoing implementation
 - 8 AI systems are active in the database.
 - Edge Functions include `ai-gateway`, `business-ai-assistant`, and `ai-provider-status`.
 - The presence/value/validity of `AI_API_KEY` could not be checked with available secret-management actions. No real model response or latency test was executed.
-- The 12 requested product workflows, streaming, document analysis, usage metering, plan entitlements, prompt-injection controls, and cost calculations remain unverified.
+- `ai-gateway` is now version 22 with 12 feature-specific system-instruction modes, streaming, a 64 KB body limit, prompt-injection safeguards, and server-side plan/quota checks. Plan entitlement fixtures passed in rollback-only SQL tests. The 3 historical AI requests in `ai_usage` all failed with `provider_network_error`, zero tokens, and no stored messages; there are no successful model responses. Document/file analysis and external actions remain unimplemented/unverified.
 
 ## Phase 6 — Payments
 - Manual Orange Money / bank transfer request flow exists. The public request Edge Function is now version 13 with body-size checks, field validation, hashed-key rate limiting, fail-closed behavior, and no-store/nosniff response headers. It still requires a valid `SUPABASE_SERVICE_ROLE_KEY` secret; that secret could not be inspected.
@@ -72,7 +72,7 @@ Updated: 2026-12-12 (UTC) — ongoing implementation
 - Do not advertise any AI channel or payment method as connected until its live test succeeds.
 
 ## Next actions
-1. Confirm the latest Pages workflow after the four-tier pricing update; verify the deployed Pages response from a network-enabled browser/runtime.
+1. Confirm the latest Pages workflow after the four-tier pricing and owner-console changes; verify the deployed Pages response from a network-enabled browser/runtime.
 2. Complete a source-level authorization call graph for the 11 SECURITY DEFINER functions before changing grants.
 3. Run a live API test of both public request forms; their database/edge rate-limit logic has passed isolated SQL tests.
 4. Complete owner auth and tenant-isolation tests with controlled test identities; plan-entitlement function tests are already passed in rollback-only SQL fixtures.
