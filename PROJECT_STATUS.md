@@ -26,7 +26,7 @@ Updated: 2026-12-12 (UTC)
 - There are currently zero active owner rows in `verified_sessions`, and no owner phone verification event is recorded. The required second-factor path is not proven active.
 - SMTP/Auth mail configuration and secrets cannot be inspected or changed with the available connected actions. Email delivery, OTP delivery and password recovery were not tested end-to-end.
 - Twilio Verify secrets cannot be inspected or changed here. SMS/WhatsApp delivery and phone verification were not tested.
-- The customer password flow and the new verified-session RPC are code-complete but not browser-tested. Phone OTP Edge Functions now log phone-code checks and implement a 10-failure/30-minute lockout; this is code-reviewed but not tested against Twilio.
+- The customer password flow and the new verified-session RPC are code-complete but not browser-tested. Phone OTP Edge Functions (send/check versions 15) now log phone-code checks and implement a 10-failure/30-minute lockout; this is code-reviewed but not tested against Twilio.
 - A custom lockout after exactly five incorrect password attempts is not implemented or tested. Supabase's built-in limits remain unverified.
 - TOTP enrollment, session expiry, owner route guarding, non-owner denial, and login audit events have not been tested.
 - The database role remains named `admin`; it is the existing owner role used by the code.
@@ -79,8 +79,8 @@ Updated: 2026-12-12 (UTC)
 ## Phase 5 — AI systems and company knowledge
 
 - Twelve active system keys are registered and exposed in the customer workspace selector: business assistant, customer replies, hotel guest assistant, restaurant assistant, booking/order intake, inquiry management, sales/data analysis, document analysis, content/marketing, lead follow-up, business reports and workflow organization.
-- AI gateway version 27 enforces exact registered system keys (unregistered aliases are rejected), server-side subscription/plan/quota checks, streaming responses, a 64 KB request-body ceiling, prompt-injection safeguards, encrypted company knowledge retrieval and security response headers.
-- The legacy `business-ai-assistant` endpoint was retired with HTTP 410; new AI requests should use `ai-gateway`.
+- AI gateway version 28 enforces exact registered system keys (unregistered aliases are rejected), server-side subscription/plan/quota checks, streaming responses, a 64 KB request-body ceiling, prompt-injection safeguards, encrypted company knowledge retrieval and security response headers.
+- The legacy `business-ai-assistant` endpoint version 17 is deployed with a 410 retirement response; the endpoint response itself was not invoked in a live HTTP test. New AI requests should use `ai-gateway`.
 - Three historical AI usage attempts were recorded as `provider_network_error`, with zero tokens and no stored messages. No successful real model response or latency measurement exists.
 - `AI_API_KEY` presence, validity and provider billing status cannot be checked with the available secret-management actions. The owner-growth page has a provider-test control and `test-ai-providers` is deployed as version 2, but no successful provider test was run.
 - Company knowledge is stored encrypted in the database. The customer workspace includes text entry and private document upload for PDF, DOCX, XLSX, CSV and TXT (10 MB max); extracted text is saved encrypted and the original file is stored in the private organization bucket.
