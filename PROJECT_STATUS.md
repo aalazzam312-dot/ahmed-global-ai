@@ -6,10 +6,10 @@ Updated: 2026-12-12 (UTC)
 
 - Repository: `aalazzam312-dot/ahmed-global-ai`; default branch: `main`; repository visibility: public.
 - GitHub Pages deploys through GitHub Actions from the repository root artifact.
-- Latest Pages workflow: run #454 (`49019227557`), triggered by commit `eadffc940988bb2e2e14f7fe450d988423d57a92`; status `completed / success`.
-- Run #454 passed both JavaScript syntax checks (`node --check app.js`, `node --check workspace.js`), configured Pages, uploaded the site artifact, completed artifact indexing, and completed the Deploy step.
-- The latest successful workflow includes the 12-system public catalogue, Arabic/English legal pages, customer password setup, verified-session RPC integration, private document upload UI, 48-hour trial onboarding, customer usage summary and upgrade-request link.
-- Direct HTTP retrieval of the Pages URL was attempted after the successful workflow but failed DNS resolution (`Temporary failure in name resolution`) from the current execution environment. No live browser/HTTP response-body verification is available; classify the workflow as successfully deployed, but live content fetch as unverified.
+- Latest Pages workflow: run #460 (`49019738599`), triggered by commit `7a0db9350955b7481970d9a8bef1c62234d9fcb3`; status `completed / success`.
+- Run #460 passed both JavaScript syntax checks (`node --check app.js`, `node --check workspace.js`), configured Pages, uploaded the site artifact, completed artifact indexing, and completed the Deploy step.
+- The latest successful workflow includes the 12-system public catalogue, Arabic/English legal pages, customer password setup, verified-session RPC integration, private document upload UI, 48-hour trial onboarding, customer usage summary, upgrade-request link and owner-console renewal handler.
+- Direct HTTP retrieval of the Pages URL and owner-console page was attempted after successful deployment but failed DNS resolution (`Temporary failure in name resolution`) from the current execution environment. No live browser/HTTP response-body verification is available; classify the workflow as successfully deployed, but live content fetch as unverified.
 - Versioned script URLs are used for owner and customer pages. README.md exists and describes the Pages/Supabase deployment path.
 
 ## Phase 1 — Owner and customer authentication
