@@ -47,8 +47,8 @@ Updated: 2026-12-12 (UTC)
 - Current-code GitHub searches found no literal patterns matching common Anthropic, Stripe-live, webhook-signing or Google API key formats. `SUPABASE_SERVICE_ROLE_KEY` appears only as an environment-variable name in server-side Edge Function code. Full Git history secret scanning and any required key rotation were not completed.
 
 ### Remaining security work
-- No two-company adversarial read/update/delete isolation test has been completed.
-- No role-escalation attempt against a real authenticated API session was completed.
+- A rollback-only RLS isolation test was completed with two existing non-admin test identities under `SET LOCAL ROLE authenticated` and JWT claims. User A could not read Organization B, its members, subscriptions or knowledge-base rows; update/delete attempts affected zero rows and knowledge-base insert was rejected. All fixtures were rolled back. This is a PostgreSQL RLS simulation, not yet a live Supabase REST/browser test.
+- A rollback-only role-escalation test attempted to update the caller's own profile role to `admin`; it was denied. `has_column_privilege` and `has_table_privilege` both returned false for authenticated users on profile updates. This is not yet an adversarial test against a separate live API client.
 - No immutable audit-log implementation or backup restore drill was verified.
 - Not every Edge Function has undergone a complete input-validation/XSS review.
 - Leaked-password protection and recommended email OTP expiry settings remain unconfigured/unverified.
