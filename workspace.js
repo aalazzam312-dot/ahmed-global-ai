@@ -39,15 +39,7 @@ async function createWorkspace(data){
 async function loadWorkspace(){
  const {data:{user},error}=await db.auth.getUser();if(error)throw error;currentUser=user;
  if(!user){displayAuth();return;}
- const {data:{session:authSession}}=await db.auth.getSession();
- const tokenPayload=authSession?.access_token?.split(".")[1];
- let currentSessionId=null;
- try{currentSessionId=JSON.parse(atob(tokenPayload.replace(/-/g,"+").replace(/_/g,"/"))).session_id||null;}catch(_){}
- let verified=false;
- if(currentSessionId){
-  const {data:verifiedRow,error:verifiedErr}=await db.from("verified_sessions").select("session_id").eq("session_id",currentSessionId).maybeSingle();
-  verified=!verifiedErr&&!!verifiedRow;
- }
+ const {data:verified,error:verifiedErr}=await db.rpc("has_my_verified_session");if(verifiedErr)throw verifiedErr;
  if(!verified){
   pendingSignupPhone=sessionStorage.getItem(pendingPhoneStorageKey)||user.phone||"";
   if(pendingSignupPhone){
