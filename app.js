@@ -97,7 +97,7 @@ function ownerGate(){
    }catch(err){$("ownerGateMessage").textContent=err.message||"رمز غير صحيح أو منتهي.";}finally{b.disabled=false;}
   };
  }
- $("authView").classList.add("hidden");$("dashboard").classList.add("hidden");$("ownerTwoStepGate").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("accountSettingsBtn").classList.add("hidden");
+ const savedPhone=currentUser?.phone||"";if(savedPhone.startsWith("+9627"))$("ownerGatePhone").value="0"+savedPhone.slice(4);\n $("authView").classList.add("hidden");$("dashboard").classList.add("hidden");$("ownerTwoStepGate").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("accountSettingsBtn").classList.add("hidden");
 }
 async function loadSession(session){
  currentUser=session?.user||null;if(!currentUser){showAuth();return;}
