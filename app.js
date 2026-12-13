@@ -79,7 +79,8 @@ function ownerGate(){
    const b=$("ownerGateSend");if(b.disabled)return;b.disabled=true;$("ownerGateMessage").textContent="جارٍ طلب رمز التحقق...";
    try{
     const {data:{session}}=await db.auth.getSession();if(!session)throw new Error("انتهت الجلسة. سجّل الدخول مجدداً.");
-    const phone=normalizeJordanPhone($("ownerGatePhone").value);$("ownerGatePhone").dataset.normalizedPhone=phone;\n    const response=await fetch(SUPABASE_URL+"/functions/v1/send-phone-code",{method:"POST",headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({phone,channel:$("ownerGateChannel").value})});
+    const phone=normalizeJordanPhone($("ownerGatePhone").value);$("ownerGatePhone").dataset.normalizedPhone=phone;
+    const response=await fetch(SUPABASE_URL+"/functions/v1/send-phone-code",{method:"POST",headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({phone,channel:$("ownerGateChannel").value})});
     const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"تعذر إرسال رمز التحقق.");
     $("ownerGateCodeBox").classList.remove("hidden");$("ownerGateMessage").textContent="تم إرسال الرمز. أدخل الرمز المكوّن من 6 أرقام.";
    }catch(err){$("ownerGateMessage").textContent=err.message||"تعذر إرسال الرمز.";}finally{b.disabled=false;}
