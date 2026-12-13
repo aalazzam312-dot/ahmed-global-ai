@@ -1,0 +1,1 @@
+Favicon and app icon assets generated from logo.svg. Generated on 2026-12-13. See favicon.svg and site.webmanifest.
