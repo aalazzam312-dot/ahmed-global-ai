@@ -8,7 +8,8 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "check": "expo-doctor"
+    "check": "expo-doctor",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "expo": "~54.0.0",
