@@ -1,6 +1,6 @@
 # AHMAD GLOBAL AI — Project Status
 
-Updated: 2026-12-12 (UTC)
+Updated: 2026-12-15 (UTC)
 
 ## Phase 0 — Deployment and repository
 
@@ -133,3 +133,18 @@ Updated: 2026-12-12 (UTC)
 - Mobile app status: source scaffold committed; no Android APK/AAB or iOS IPA has been built, signed, device-tested, or published to Google Play / Apple App Store. EAS/Expo account, store developer accounts, app review, final app icon/splash, and device QA remain required.
 - Native wrapper is an initial delivery shell, not a claim that every web feature is native or that store review is guaranteed. Validate WebView login persistence, OTP, file uploads/downloads, video playback, and external navigation on real devices.
 - Existing global-launch blockers remain: live AI provider key/test, Twilio OTP, licensed payment provider, video file upload to Storage, legal review, and end-to-end browser/device QA. Do not advertise these as completed.
+
+
+## Verified operational snapshot — 2026-12-15 (supersedes conflicting older entries above)
+
+- The live `public.plans` table was queried directly. Active USD plans are: Free Trial 48h $0; Starter $400; Growth $500; Professional $600; Business $700; Enterprise $1,300. Their configured monthly request/token caps are 40/40,000; 100/100,000; 300/300,000; 700/700,000; 1,500/1,500,000; and 3,000/3,000,000 respectively. This supersedes the earlier four-tier and inactive-Ultimate statements in the historical sections above.
+- Current database counts: customers 0; organizations 0; subscriptions 0; payment requests 0; payments 0; knowledge-base records 0; AI usage records 3 (historical failures, not successful AI service usage).
+- Storage buckets confirmed: `organization-documents` is private (10 MiB limit); `customer-guide-videos` is public (50 MiB limit). The video bucket currently contains 0 objects. The customer-facing 40-item player is present in `workspace.html`, but all 40 MP4 files remain unpublished and playback is not live.
+- Supabase currently lists 13 active Edge Functions, including `ai-gateway` v28, `test-ai-providers` v2, `send-phone-code` v15, `check-phone-code` v15 and `submit-payment-request` v14. An ACTIVE deployment is not proof that its external provider credentials work.
+- The current Security Advisor still reports 17 authenticated-executable SECURITY DEFINER RPC warnings, plus leaked-password protection disabled and email OTP expiry longer than one hour. Do not remove RPC access blindly: the application depends on authenticated RPCs and each requires function-by-function authorization review. These findings remain open.
+- The current Performance Advisor reported two unindexed foreign keys on `owner_growth_leads.created_by` and `owner_growth_search_runs.created_by`. Covering indexes were added to both tables; a follow-up advisor check is still required. Unused-index notices are informational and should not be removed without workload evidence.
+- The existing `ai-gateway` code uses `AI_API_KEY` and defaults to the Gemini OpenAI-compatible endpoint/model. No successful live provider response has been established. Keep AI service marked unverified until the authenticated provider test returns success and a real customer request is completed.
+- Payment requests remain manual bank/Orange Money transfer submissions pending owner verification. There is no card processor, recurring checkout, signed payment webhook or automated settlement. No revenue has been recorded.
+- The Expo mobile folder remains a source scaffold only; no signed Android/iOS builds or store releases have been produced.
+- The GitHub Pages workflow is configured to run syntax checks and deploy the root artifact on pushes, but every release still needs its workflow run and live-page verification checked. A workflow configuration alone is not evidence of the latest release being live.
+- Commercial readiness remains BLOCKED pending successful AI provider testing, live auth/OTP delivery, customer journey tests, payment-provider integration, video publication, security remediation, legal review, and Android/iOS build/device/store QA.
