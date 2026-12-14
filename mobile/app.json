@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "AHMAD GLOBAL AI",
+    "slug": "ahmad-global-ai",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "ahmadglobalai",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "ai.ahmadglobal.platform"
+    },
+    "android": {
+      "package": "ai.ahmadglobal.platform",
+      "versionCode": 1,
+      "permissions": [
+        "INTERNET"
+      ]
+    },
+    "plugins": [
+      "react-native-webview"
+    ],
+    "web": {
+      "bundler": "metro"
+    },
+    "extra": {
+      "customerWorkspaceUrl": "https://aalazzam312-dot.github.io/ahmed-global-ai/workspace.html"
+    }
+  }
+}
