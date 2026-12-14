@@ -120,3 +120,16 @@ Updated: 2026-12-12 (UTC)
 - Keep manual transfers pending owner verification.
 - Never expose secret values in frontend code or this status file.
 - Do not call the platform commercially ready until live browser and provider tests pass.
+
+
+## Update — 2026-12-15: additional plan and mobile-app preparation
+
+- Existing platform retained; no separate product or replacement database was created.
+- Supabase paid plans now contain five active tiers: Starter $400, Growth $500, Professional $600, Business $700, Enterprise $1,300 per month. Existing 48-hour free trial remains active.
+- Current server-side plan request/token caps are Starter 100/100,000; Growth 300/300,000; Professional 700/700,000; Business 1,500/1,500,000; Enterprise 3,000/3,000,000. These are the configured caps, not guarantees of model-provider availability.
+- Public subscription-request constraint now accepts the $1,300 option.
+- Arabic public pricing cards and request selector now show all five tiers. English public pricing was updated to match. Owner-side plan validation now accepts the exact five plan names and prices.
+- Added `mobile/` Expo React Native project for Android and iOS, configured to open the existing customer workspace and share its existing authentication/database. Owner console is not exposed in the mobile app navigation.
+- Mobile app status: source scaffold committed; no Android APK/AAB or iOS IPA has been built, signed, device-tested, or published to Google Play / Apple App Store. EAS/Expo account, store developer accounts, app review, final app icon/splash, and device QA remain required.
+- Native wrapper is an initial delivery shell, not a claim that every web feature is native or that store review is guaranteed. Validate WebView login persistence, OTP, file uploads/downloads, video playback, and external navigation on real devices.
+- Existing global-launch blockers remain: live AI provider key/test, Twilio OTP, licensed payment provider, video file upload to Storage, legal review, and end-to-end browser/device QA. Do not advertise these as completed.
