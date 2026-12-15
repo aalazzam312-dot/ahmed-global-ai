@@ -148,3 +148,12 @@ Updated: 2026-12-15 (UTC)
 - The Expo mobile folder remains a source scaffold only; no signed Android/iOS builds or store releases have been produced.
 - The GitHub Pages workflow is configured to run syntax checks and deploy the root artifact on pushes. The workflow run for the latest customer video-list code commit was still `pending` at the last check; the Pages deployment and live page therefore remain unverified.
 - Commercial readiness remains BLOCKED pending successful AI provider testing, live auth/OTP delivery, customer journey tests, payment-provider integration, video publication, security remediation, legal review, and Android/iOS build/device/store QA.
+
+
+## Verified deployment update — 2026-12-15
+
+- GitHub Actions run #524 for commit `c0054e974151210b3b9be70ebffd734a9fffa637` completed with conclusion `success` at 2026-12-14 23:42 UTC.
+- This supersedes the earlier note in the operational snapshot saying the latest Pages workflow was pending.
+- Workflow success confirms the configured build/deploy job completed; it does not by itself prove customer login, database access, video playback, AI responses, payments, or every live page interaction works.
+- The 40 customer-guide MP4 files are still not uploaded to Supabase Storage (bucket object count last verified as 0).
+- HyperPay contact form was submitted by the owner and the confirmation message indicated that HyperPay would contact them. Merchant approval, credentials, payout setup, and integration remain pending.
