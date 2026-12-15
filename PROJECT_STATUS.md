@@ -169,3 +169,15 @@ Updated: 2026-12-15 (UTC)
 - Performance Advisor الحالي لا يعرض تحذيرات أداء تشغيلية؛ يعرض فقط فهارس غير مستخدمة كمعلومات، ولا ينبغي حذفها دون دليل من حمل العمل.
 - آخر GitHub Pages workflow المرصود قبل هذا التصحيح كان run #525 وحالته success. يلزم انتظار وفحص workflow الناتج عن هذا التحديث للتحقق من نشر التصحيحات.
 - لا تزال اختبارات المتصفح الحي، تسليم البريد والرسائل، نجاح مزود AI، رفع الملفات، وعمليات العميل الفعلية غير مثبتة. لا يُعد نجاح GitHub Actions دليلاً على عمل هذه التكاملات.
+
+
+## AI expansion phase — 2026-12-16
+
+- Activated the existing `voice_meetings` AI system. Its current capability is meeting agenda preparation, minutes, and analysis of supplied transcripts/text; it does **not** place calls, record live meetings, or transcribe live audio.
+- Added browser speech dictation and text-to-speech controls to the customer workspace where supported by the user's browser and microphone permissions. These controls do not constitute live conference recording.
+- Added the unified `hotel_operations` assistant covering front desk, guest services, reservations planning, concierge, housekeeping, maintenance, food and room service, events, spa, complaints, quality, shifts, and operational reporting. Live PMS/booking/housekeeping actions still require external integrations.
+- Added `retail_operations`, `hr_operations`, `finance_operations`, and `project_operations` assistants with explicit safeguards against claiming unconnected actions.
+- AI catalogue now contains 18 active systems. Plan entitlements were updated: Professional includes meeting assistance; Business adds retail, HR, and project operations; Enterprise and Ultimate additionally include the unified hotel and finance assistants.
+- Customer workspace selector and owner AI catalogue were updated. A secure owner-only **Test AI Provider** control now invokes the existing authenticated `test-ai-providers` function without exposing secrets.
+- Provider connectivity is **not yet verified**. The three historical AI requests recorded `provider_network_error`; a live provider test requires an authenticated owner session. Do not describe AI responses as operational until that test succeeds.
+- Latest frontend validation workflow passed for commit `06ba5097d414d8089a53bb2093da1faf90106bcf`. GitHub Pages deployment workflow was still pending at last check.
