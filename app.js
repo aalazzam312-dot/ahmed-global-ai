@@ -336,6 +336,20 @@ $("refreshAiUsage")?.addEventListener("click",async()=>{
   }
  }catch(e){body.innerHTML="";const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=4;td.textContent="تعذر تحميل الاستهلاك: "+(e.message||"خطأ غير معروف");tr.appendChild(td);body.appendChild(tr);}
 });
+$("testAiProviders")?.addEventListener("click",async()=>{
+ const status=$("aiAdminStatus");
+ if(!currentUser||currentUser.id!==OWNER_UID){status.textContent="هذه العملية متاحة لمالك المنصة فقط.";return;}
+ const button=$("testAiProviders");button.disabled=true;status.textContent="جارٍ اختبار اتصال مزود الذكاء الاصطناعي...";
+ try{
+  const {data,error}=await db.functions.invoke("test-ai-providers",{body:{}});
+  if(error)throw error;
+  const ai=data?.gemini||{};
+  if(!ai.configured){status.textContent="فشل الإعداد: مفتاح AI_API_KEY غير موجود في أسرار Supabase. لم يتم إرسال أي مفتاح أو كشفه.";}
+  else if(ai.ok){status.textContent="نجح اختبار Gemini فعلياً — النموذج: "+(ai.model||data.model||"المحدد في الخادم")+". "+(data.tavily?.ok?"اختبار البحث Tavily نجح أيضاً.":"");}
+  else{status.textContent="المفتاح موجود لكن اختبار Gemini فشل (HTTP "+(ai.http_status||"غير متاح")+"): "+(ai.error||"تحقق من المفتاح والفوترة وإعدادات النموذج.");}
+ }catch(e){status.textContent="تعذر تنفيذ الاختبار: "+(e.message||"خطأ غير معروف")+". تأكد من تسجيل الدخول كمالك وأن الجلسة صالحة.";}
+ finally{button.disabled=false;}
+});
 $("loadAiAdminSettings")?.addEventListener("click",async()=>{
  const status=$("aiAdminStatus"),systemsBox=$("aiAdminSystems"),plansBox=$("aiAdminPlans");
  if(!currentUser||currentUser.id!==OWNER_UID){status.textContent="هذه الإعدادات متاحة لمالك المنصة فقط.";return;}
