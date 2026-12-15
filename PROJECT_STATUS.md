@@ -157,3 +157,15 @@ Updated: 2026-12-15 (UTC)
 - Workflow success confirms the configured build/deploy job completed; it does not by itself prove customer login, database access, video playback, AI responses, payments, or every live page interaction works.
 - The 40 customer-guide MP4 files are still not uploaded to Supabase Storage (bucket object count last verified as 0).
 - HyperPay contact form was submitted by the owner and the confirmation message indicated that HyperPay would contact them. Merchant approval, credentials, payout setup, and integration remain pending.
+
+
+## تصحيح وتحقق إضافي — 2026-12-15
+
+- تم التحقق مباشرة من جدول `public.plans`: الباقات النشطة هي Free Trial 48h ($0)، Starter ($400)، Professional ($500)، Business ($600)، Enterprise ($700)، Ultimate ($1,300). حدود الطلبات/الرموز الشهرية للمدفوعة: 100/100,000؛ 300/300,000؛ 700/700,000؛ 1,500/1,500,000؛ 3,000/3,000,000 على الترتيب.
+- تم العثور على اختلاف سابق في أسماء الباقات على الصفحة العامة: كانت تعرض Growth وتزيح أسماء الباقات الأعلى. تم تصحيح البطاقات العربية لتطابق أسماء وأسعار قاعدة البيانات، وتصحيح قائمة الباقات الإنجليزية لتطابقها مع الحدود الفعلية.
+- فحص قاعدة البيانات الحالي: 35 من 35 جدولاً عاماً عليها RLS. عدد العملاء 0، المؤسسات 0، الاشتراكات 0، طلبات الاشتراك العامة 1، وسجلات قاعدة المعرفة 0. لا توجد بيانات عملاء فعلية حالياً.
+- فحص Storage: حاوية `customer-guide-videos` لا تحتوي أي ملفات حالياً (0 objects). واجهة قائمة الفيديوهات موجودة، لكن ملفات الفيديو لم تُرفع بعد ولا تظهر كمحتوى قابل للتشغيل حتى اكتمال الرفع.
+- Security Advisor الحالي: 17 تنبيهاً لدوال SECURITY DEFINER قابلة للتنفيذ من المستخدمين المسجلين، و6 جداول داخلية عليها RLS دون سياسات (وصولها مغلق افتراضياً). لا تُلغَ صلاحيات RPC عشوائياً؛ يلزم تدقيق كل دالة وتأكيد سبب استخدامها قبل أي تغيير. إعدادات حماية كلمات المرور المسربة وانتهاء OTP ما زالت تحتاج ضبطاً.
+- Performance Advisor الحالي لا يعرض تحذيرات أداء تشغيلية؛ يعرض فقط فهارس غير مستخدمة كمعلومات، ولا ينبغي حذفها دون دليل من حمل العمل.
+- آخر GitHub Pages workflow المرصود قبل هذا التصحيح كان run #525 وحالته success. يلزم انتظار وفحص workflow الناتج عن هذا التحديث للتحقق من نشر التصحيحات.
+- لا تزال اختبارات المتصفح الحي، تسليم البريد والرسائل، نجاح مزود AI، رفع الملفات، وعمليات العميل الفعلية غير مثبتة. لا يُعد نجاح GitHub Actions دليلاً على عمل هذه التكاملات.
