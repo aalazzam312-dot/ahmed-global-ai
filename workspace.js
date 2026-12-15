@@ -377,9 +377,10 @@ $("logout").onclick=async()=>{await db.auth.signOut();currentUser=null;pendingSi
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){currentUser=null;displayAuth();}});
 db.auth.getSession().then(({data,error})=>{if(error)throw error;if(data.session)return loadWorkspace();displayAuth();const savedEmail=sessionStorage.getItem(pendingEmailStorageKey);if(savedEmail){pendingSignupEmail=savedEmail;pendingSignupPhone=sessionStorage.getItem(pendingPhoneStorageKey)||"";pendingOtpType=sessionStorage.getItem(pendingTypeStorageKey)||"signup";$("signupForm").classList.add("hidden");$("phoneOtpForm").classList.add("hidden");$("otpForm").classList.remove("hidden");msg("authNotice","لديك تسجيل غير مكتمل. أدخل رمز البريد الذي وصلك أو أعد إرساله.");}}).catch(e=>msg("authNotice",e.message||"تعذر تحميل الحساب.",true));
 
-let aiHistory=[],aiConversationId=null,aiAbortController=null;
+let aiHistory=[],aiConversationId=null,aiAbortController=null,lastAiAnswer="",aiSpeechRecognition=null;
 function resetAiChat(){
- aiHistory=[];aiConversationId=null;
+ aiHistory=[];aiConversationId=null;lastAiAnswer="";
+ if(window.speechSynthesis)window.speechSynthesis.cancel();
  const box=$("aiMessages");box.textContent="ابدأ محادثة جديدة.";
 }
 function addAiBubble(role,text){
@@ -388,6 +389,26 @@ function addAiBubble(role,text){
  item.textContent=(role==="user"?"أنت: ":"المساعد: ")+text;
  box.appendChild(item);box.scrollTop=box.scrollHeight;return item;
 }
+$("aiVoiceInput").onclick=()=>{
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){msg("aiNotice","الإملاء الصوتي غير مدعوم في هذا المتصفح. استخدم الكتابة أو افتح مساحة العملاء في Chrome.");return;}
+ if(aiSpeechRecognition){aiSpeechRecognition.stop();return;}
+ const recognition=new SpeechRecognition();aiSpeechRecognition=recognition;
+ recognition.lang=activeOrg?.language==="en"?"en-US":"ar-JO";
+ recognition.interimResults=false;recognition.maxAlternatives=1;
+ const button=$("aiVoiceInput");button.disabled=true;button.textContent="🎙️ أستمع الآن...";
+ recognition.onresult=event=>{const transcript=event.results?.[0]?.[0]?.transcript||"";if(transcript){const input=$("aiInput");input.value=(input.value?input.value+" ":"")+transcript;input.focus();msg("aiNotice","تم تحويل كلامك إلى نص. راجعه ثم اضغط إرسال.");}};
+ recognition.onerror=event=>msg("aiNotice","تعذر الإملاء الصوتي: "+(event.error||"تحقق من إذن الميكروفون والإنترنت."),true);
+ recognition.onend=()=>{aiSpeechRecognition=null;button.disabled=false;button.textContent="🎙️ إملاء صوتي";};
+ try{recognition.start();}catch(e){aiSpeechRecognition=null;button.disabled=false;button.textContent="🎙️ إملاء صوتي";msg("aiNotice","تعذر بدء الميكروفون. حاول مرة أخرى.",true);}
+};
+$("aiSpeakLast").onclick=()=>{
+ if(!lastAiAnswer){msg("aiNotice","لا يوجد رد لقراءته بعد.");return;}
+ if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){msg("aiNotice","قراءة الرد صوتياً غير مدعومة في هذا المتصفح.",true);return;}
+ window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(lastAiAnswer);
+ utterance.lang=activeOrg?.language==="en"?"en-US":"ar-JO";window.speechSynthesis.speak(utterance);
+ msg("aiNotice","تتم قراءة آخر رد صوتياً.");
+};
 $("aiSystem").onchange=resetAiChat;
 $("aiStop").onclick=()=>{if(aiAbortController)aiAbortController.abort();};
 $("aiForm").onsubmit=async e=>{
@@ -432,7 +453,7 @@ $("aiForm").onsubmit=async e=>{
    }
   }
   if(!answer)throw new Error("لم يصل رد من المزوّد.");
-  aiHistory.push({role:"assistant",content:answer});msg("aiNotice","اكتمل الرد.");
+  aiHistory.push({role:"assistant",content:answer});lastAiAnswer=answer;msg("aiNotice","اكتمل الرد.");
  }catch(err){
   if(err.name==="AbortError"){assistantNode.textContent="المساعد: تم إيقاف الطلب.";msg("aiNotice","تم إيقاف الطلب.");}
   else{assistantNode.textContent="المساعد: "+(err.message||"حدث خطأ.");msg("aiNotice",err.message||"تعذر تشغيل المساعد.",true);}
