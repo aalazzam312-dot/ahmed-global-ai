@@ -197,10 +197,14 @@ function renderInboxOrganizations(){
  $("inboxOrganizationRows").innerHTML=organizations.map(o=>'<tr><td><b>'+esc(o.name)+'</b><small>'+esc([o.country,o.industry].filter(Boolean).join(" · "))+'</small></td><td>'+contactActionLinks(o)+'</td><td>'+new Date(o.created_at).toLocaleString("ar-JO")+'</td></tr>').join("")||'<tr><td colspan="3" class="muted">لا توجد تسجيلات عملاء حتى الآن.</td></tr>';
 }
 function renderCustomerRequests(){
- const labels={new:"جديد",in_progress:"قيد المعالجة",answered:"تم الرد",closed:"مغلق"};
  $("customerRequestRows").innerHTML=customerRequests.map(r=>{
   const org=r.organizations||{};
-  return '<tr><td><b>'+esc(r.title)+'</b><small>'+esc(org.name||"مساحة عميل")+' · '+esc(r.request_type)+'</small><small>'+contactActionLinks(org)+'</small></td><td>'+esc(r.details)+'</td><td>'+new Date(r.created_at).toLocaleString("ar-JO")+'</td><td><select data-customer-request-status="'+r.id+'"><option value="new" '+(r.status==="new"?"selected":"")+">جديد</option><option value="in_progress" '+(r.status==="in_progress"?"selected":"")+">قيد المعالجة</option><option value="answered" '+(r.status==="answered"?"selected":"")+">تم الرد</option><option value="closed" '+(r.status==="closed"?"selected":"")+">مغلق</option></select></td></tr>';
+  const status=r.status||"new";
+  const options='<option value="new" '+(status==="new"?"selected":"")+' >جديد</option>'+
+   '<option value="in_progress" '+(status==="in_progress"?"selected":"")+' >قيد المعالجة</option>'+
+   '<option value="answered" '+(status==="answered"?"selected":"")+' >تم الرد</option>'+
+   '<option value="closed" '+(status==="closed"?"selected":"")+' >مغلق</option>';
+  return '<tr><td><b>'+esc(r.title)+'</b><small>'+esc(org.name||"مساحة عميل")+' · '+esc(r.request_type)+'</small><small>'+contactActionLinks(org)+'</small></td><td>'+esc(r.details)+'</td><td>'+new Date(r.created_at).toLocaleString("ar-JO")+'</td><td><select data-customer-request-status="'+r.id+'">'+options+'</select></td></tr>';
  }).join("")||'<tr><td colspan="4" class="muted">لا توجد طلبات من لوحات العملاء حالياً.</td></tr>';
 }
 $("customerRequestRows").onchange=async e=>{const s=e.target.closest("[data-customer-request-status]");if(!s)return;s.disabled=true;try{const {error}=await db.from("customer_requests").update({status:s.value,updated_at:new Date().toISOString()}).eq("id",s.dataset.customerRequestStatus);if(error)throw error;await refreshData();}catch(err){alert("تعذر تحديث حالة طلب العميل: "+err.message);s.disabled=false;}};
