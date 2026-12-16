@@ -301,5 +301,5 @@
   primary.onerror=loadFallback;
   document.head.appendChild(primary);
 })();
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./owner-sw.js",{scope:"./"}).catch(err=>console.warn("Owner app offline shell registration failed:",err)));}
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./owner-sw.js",{scope:"./"}).then(reg=>reg.update()).catch(err=>console.warn("Owner app offline shell registration failed:",err)));}
 </script></body></html>
