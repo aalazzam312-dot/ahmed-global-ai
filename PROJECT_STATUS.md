@@ -303,3 +303,16 @@ Updated: 2026-12-15 (UTC)
 - Added owner inbox sections for website subscription requests and customer workspace requests, with status updates and realtime refresh. Owner dashboard also loads customer bookings.
 - Verified Supabase table exists, RLS is enabled, and both request tables are in the Realtime publication.
 - GitHub Pages deployment workflows are still running for the latest PWA and login commits at the time of this note; browser-level installation and live end-to-end customer submission still require a real device/customer session.
+
+## مراجعة لوحة العملاء وصندوق الوارد — 2026-12-16
+
+- أضيف خيار مستقل باسم **صندوق الوارد** إلى القائمة الجانبية للمالك، مع اختصار واضح في الصفحة الرئيسية وعدّاد للطلبات الجديدة.
+- نُقلت طلبات الاشتراك العامة وطلبات العملاء المباشرة والحجوزات الواردة إلى صفحة صندوق الوارد المستقلة؛ بقي سجل المدفوعات وطلبات التحويل في صفحة المدفوعات.
+- رُبط عدّاد الوارد بالطلبات الجديدة من العملاء وطلبات الاشتراك الجديدة والحجوزات المعلقة، ويُحدّث عبر إعادة تحميل البيانات وRealtime.
+- تدقيق المصدر: جميع أزرار لوحة العميل الـ25 ذات المعرّفات لها معالجات أو مستمعات أحداث؛ أزرار الفيديو السابق/التالي مرتبطة أيضاً. جميع نماذج العميل الـ12 لها معالجات إرسال.
+- سياسات RLS على `customer_requests` و`public_subscription_requests` مفعّلة؛ كلا الجدولين ضمن Supabase Realtime. يمكن للمالك قراءة الطلبات وتحديث حالتها، ويقتصر إدخال طلب العميل على حسابه وعضوية/ملكية مساحة العمل.
+- تم تصحيح تحقق أسعار الباقات ليطابق Starter 400، Professional 500، Business 600، Enterprise 700، Ultimate 1300 دولار، وتم تحسين عرض الاشتراك المنتهي ومنع تفعيله بتاريخ منقضٍ دون تجديد.
+- حالة قاعدة البيانات عند المراجعة: لا توجد مؤسسات أو اشتراكات أو طلبات عميل مباشرة بعد؛ يوجد طلب اشتراك عام واحد بحالة جديدة. لذلك لم يُنفذ اختبار عميل حقيقي من تسجيل الدخول حتى ظهور الطلب في لوحة المالك؛ يلزم وجود حساب عميل/مساحة عمل فعلية لإكمال اختبار end-to-end.
+- حالات الاشتراك المسموح بها حالياً في قاعدة البيانات: pending وactive وexpired وcancelled. توسيعها إلى حالات مثل past_due أو suspended يحتاج تغييراً مستقلاً ومراجعاً لقيد قاعدة البيانات.
+- فحص JavaScript ورفع الموقع ونشر GitHub Pages نجح في Workflow #601 على commit `4273f44ef279f21cda7155aea303e9bf9ffb4f39`.
+- أظهر فحص Supabase Security Advisors تحذيرات عامة قائمة (منها حماية كلمات المرور المسربة وانتهاء OTP وبعض دوال SECURITY DEFINER)؛ لم تُغيّر هذه الإعدادات ضمن هذه المرحلة لتجنب التأثير على تسجيل الدخول والصلاحيات دون مراجعة منفصلة.
