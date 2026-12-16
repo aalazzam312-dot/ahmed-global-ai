@@ -181,3 +181,14 @@ Updated: 2026-12-15 (UTC)
 - Customer workspace selector and owner AI catalogue were updated. A secure owner-only **Test AI Provider** control now invokes the existing authenticated `test-ai-providers` function without exposing secrets.
 - Provider connectivity is **not yet verified**. The three historical AI requests recorded `provider_network_error`; a live provider test requires an authenticated owner session. Do not describe AI responses as operational until that test succeeds.
 - Latest frontend validation workflow passed for commit `06ba5097d414d8089a53bb2093da1faf90106bcf`. GitHub Pages deployment workflow was still pending at last check.
+
+
+## 2026-12-16 — Subscription tiers and optional AI add-ons
+- Preserved the existing monthly subscription prices: Starter $400, Professional $500, Business $600, Enterprise $700, Ultimate $1,300.
+- Updated the plan catalog descriptions and server-side system entitlements: Starter 4 systems; Professional 7; Business 12; Enterprise 15; Ultimate all 18 active AI systems.
+- Ultimate remains $1,300/month and is now the all-systems tier, with 3,000 monthly AI requests and 3,000,000 monthly tokens.
+- Added ten optional add-ons to the database: company AI manager ($100), unified messaging ($100), CRM ($50), smart bookings ($50), accounting/invoices ($50), AI website builder ($100), global translator ($50), business automation ($100), employee/task management ($50), and growth advisor ($100).
+- Added a $499/month bundle for the ten new add-ons (individual total $750/month).
+- Existing specialized add-ons for inventory/purchasing ($90) and hotel/restaurant operations ($150) remain available.
+- Added an add-on catalogue to the customer workspace and a public Arabic pricing section; clarified the existing tier labels in the public request form.
+- Important: add-on catalogue/pricing and plan entitlements are configured, but purchase-to-subscription activation, payment gateway settlement, and external channel integrations still require implementation and live testing. Do not represent these add-ons as fully operational integrations until tested.
