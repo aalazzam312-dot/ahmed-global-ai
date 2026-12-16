@@ -43,6 +43,13 @@ async function createWorkspace(data){
 async function loadWorkspace(){
  const {data:{user},error}=await db.auth.getUser();if(error)throw error;currentUser=user;
  if(!user){displayAuth();return;}
+ if(sessionStorage.getItem(pendingPasswordSetupKey)==="true"){
+  show("auth");show("setup",false);show("workspace",false);show("logout",true);
+  $("signupForm").classList.add("hidden");$("loginForm").classList.add("hidden");$("otpForm").classList.add("hidden");
+  $("customerPasswordForm").classList.remove("hidden");
+  msg("authNotice","تم تأكيد البريد. أنشئ كلمة مرور قوية لإكمال التسجيل.");
+  return;
+ }
  const {data:emailSessionVerified,error:emailSessionError}=await db.rpc("mark_email_verified_session");
  if(emailSessionError||emailSessionVerified!==true){
   show("auth");show("setup",false);show("workspace",false);show("logout",false);
