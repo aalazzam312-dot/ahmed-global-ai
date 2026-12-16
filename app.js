@@ -105,8 +105,7 @@ async function loadSession(session){
  if(currentUser.id!==OWNER_UID){await db.auth.signOut();currentUser=null;showAuth();say("هذا الدخول مخصص لمالك المنصة فقط.",true);return;}
  const {data:profile,error}=await db.from("profiles").select("full_name,role").eq("id",currentUser.id).maybeSingle();if(error)throw error;
  if(!profile||profile.role!=="admin"){await db.auth.signOut();currentUser=null;showAuth();say("حساب المالك غير مخوّل بلوحة الإدارة.",true);return;}
- // Require a phone-verified session before revealing the owner dashboard.
- if(!ownerPhoneVerified){ownerGate();return;}
+ // Owner access uses the existing email + password login; phone OTP gate disabled by owner request.
  $("ownerTwoStepGate")?.classList.add("hidden");await showDashboard(profile);
 }
 function showAuth(){$("ownerTwoStepGate")?.classList.add("hidden");$("adminPhonePanel").classList.add("hidden");$("authView").classList.remove("hidden");$("authForm").classList.remove("hidden");$("emailOtpForm").classList.add("hidden");$("ownerOtpEntry").classList.add("hidden");$("recoveryForm").classList.add("hidden");$("recoveryRequestForm").classList.add("hidden");$("recoveryCodeForm").classList.add("hidden");$("forgotPasswordBtn").classList.remove("hidden");$("emailOtpToggle").classList.add("hidden");$("phoneLoginToggle").classList.add("hidden");$("loginMethod").onchange();$("waitingView").classList.add("hidden");$("dashboard").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("accountSettingsBtn").classList.add("hidden");}
