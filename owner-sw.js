@@ -21,7 +21,7 @@ self.addEventListener("fetch",event=>{
   const allowed=SHELL.some(path=>new URL(path,self.registration.scope).pathname===url.pathname);
   if(!allowed)return;
   event.respondWith(fetch(request).then(response=>{
-    if(response&&response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(url.pathname,copy));}
+    if(response&&response.ok){const copy=response.clone();const cacheKey=new Request(url.origin+url.pathname);caches.open(CACHE_NAME).then(cache=>cache.put(cacheKey,copy));}
     return response;
-  }).catch(async()=> (await caches.match(url.pathname)) || Response.error()));
+  }).catch(async()=> (await caches.match(new Request(url.origin+url.pathname))) || Response.error()));
 });
