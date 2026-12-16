@@ -79,7 +79,7 @@ async function loadWorkspace(){
    $("setupIndustry").value=meta.industry||"";
    show("setup");show("workspace",false);return;
  }
- activeOrg=organizations[0];renderWorkspace();await loadBookings();await loadKnowledge();await loadSubscriptionSummary();
+ activeOrg=organizations[0];renderWorkspace();await loadBookings();await loadKnowledge();await loadSubscriptionSummary();await loadMyCustomerRequests();
 }
 function renderWorkspace(){
  show("setup",false);show("workspace");
@@ -246,6 +246,8 @@ $("documentForm").onsubmit=async e=>{
   msg("knowledgeNotice",friendly,true);
  }finally{button.disabled=false;}
 };
+async function loadMyCustomerRequests(){if(!activeOrg)return;const {data,error}=await db.from("customer_requests").select("id,title,details,request_type,status,created_at").eq("org_id",activeOrg.id).order("created_at",{ascending:false}).limit(30);if(error)throw error;const labels={new:"جديد",in_progress:"قيد المعالجة",answered:"تم الرد",closed:"مغلق"};$("myCustomerRequests").innerHTML=data.length?data.map(r=>'<div class="booking"><strong>'+esc(r.title)+'</strong><p>'+esc(r.details)+'</p><small>'+esc(labels[r.status]||r.status)+' · '+new Date(r.created_at).toLocaleString()+'</small></div>').join(""):"لا توجد طلبات سابقة.";}
+$("customerRequestForm").onsubmit=async e=>{e.preventDefault();if(!activeOrg||!currentUser){msg("customerRequestNotice","سجّل الدخول واختر مساحة عمل أولاً.",true);return;}const button=$("sendCustomerRequestBtn");button.disabled=true;try{const title=$("customerRequestTitle").value.trim(),details=$("customerRequestDetails").value.trim();const {error}=await db.from("customer_requests").insert({org_id:activeOrg.id,user_id:currentUser.id,request_type:$("customerRequestType").value,title,details});if(error)throw error;$("customerRequestForm").reset();msg("customerRequestNotice","تم إرسال طلبك بنجاح، وسيظهر في لوحة المالك مباشرة.");await loadMyCustomerRequests();}catch(err){msg("customerRequestNotice",err.message||"تعذر إرسال الطلب حالياً.",true);}finally{button.disabled=false;}};
 async function loadBookings(){
  if(!activeOrg)return;
  const {data,error}=await db.from("bookings").select("id,customer_name,contact,starts_at,ends_at,status").eq("org_id",activeOrg.id).order("starts_at",{ascending:true}).limit(100);
@@ -365,7 +367,7 @@ $("phoneOtpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyPhoneOt
  msg("workspaceNotice","تم تأكيد البريد ورقم الهاتف بنجاح وإنشاء الحساب.");
  }catch(err){msg("authNotice",err.message||"رمز SMS غير صحيح أو منتهي الصلاحية.",true);}finally{b.disabled=false;}};
 
-$("setupForm").onsubmit=async e=>{e.preventDefault();try{activeOrg=await createWorkspace({name:$("setupOrgName").value.trim(),country:$("setupCountry").value.trim(),industry:$("setupIndustry").value.trim(),language:$("setupLanguage").value});organizations=[activeOrg];renderWorkspace();msg("workspaceNotice","تم إنشاء مساحة العمل وتفعيل التجربة المجانية لمدة 48 ساعة.");await loadBookings();await loadKnowledge();await loadSubscriptionSummary();}catch(err){const m=String(err?.message||"");const friendly=m.includes("free_trial_already_used")?"استخدمت التجربة المجانية مسبقاً. تواصل مع الإدارة لتفعيل باقة مدفوعة.":m.includes("two_step_verification_required")?"أكمل التحقق الثنائي ثم أعد المحاولة.":m||"تعذر إنشاء مساحة العمل.";msg("setupNotice",friendly,true);}};
+$("setupForm").onsubmit=async e=>{e.preventDefault();try{activeOrg=await createWorkspace({name:$("setupOrgName").value.trim(),country:$("setupCountry").value.trim(),industry:$("setupIndustry").value.trim(),language:$("setupLanguage").value});organizations=[activeOrg];renderWorkspace();msg("workspaceNotice","تم إنشاء مساحة العمل وتفعيل التجربة المجانية لمدة 48 ساعة.");await loadBookings();await loadKnowledge();await loadSubscriptionSummary();await loadMyCustomerRequests();}catch(err){const m=String(err?.message||"");const friendly=m.includes("free_trial_already_used")?"استخدمت التجربة المجانية مسبقاً. تواصل مع الإدارة لتفعيل باقة مدفوعة.":m.includes("two_step_verification_required")?"أكمل التحقق الثنائي ثم أعد المحاولة.":m||"تعذر إنشاء مساحة العمل.";msg("setupNotice",friendly,true);}};
 $("orgPicker").onchange=async()=>{activeOrg=organizations.find(o=>o.id===$("orgPicker").value)||organizations[0];renderWorkspace();if(typeof resetAiChat==="function")resetAiChat();try{await loadBookings();await loadKnowledge();await loadSubscriptionSummary();}catch(err){msg("workspaceNotice",err.message,true);}};
 $("bookingForm").onsubmit=async e=>{e.preventDefault();if(!activeOrg)return;try{
  const start=new Date($("bookingStart").value),end=new Date($("bookingEnd").value);if(!(end>start))throw new Error("وقت نهاية الحجز يجب أن يكون بعد بدايته.");
