@@ -248,3 +248,15 @@ Updated: 2026-12-15 (UTC)
 - Paid subscription activation after verified payment still needs a secure payment-provider webhook or an owner-reviewed reconciliation action. Trial consent and account linking are separate prerequisites.
 - There is no verified automatic global prospect crawl, autonomous negotiation, WhatsApp/SMS outbound channel, or end-to-end conversion test. Search is owner-triggered by country and industry; email is individually confirmed by the owner.
 - Do not describe this phase as fully automated or production-ready until provider secrets, domain verification, scheduling, payment webhooks, abuse controls, legal review by target country, and end-to-end tests are complete.
+
+
+## Verified checkpoint — 2026-12-16 (after Owner Growth Agent deployment)
+
+- GitHub Pages workflow run #574 (run ID `49842160496`) for the Owner Growth Agent commit completed successfully. All workflow steps passed, including JavaScript syntax checks for `app.js` and `workspace.js`, Pages artifact upload/indexing, and the Deploy step. This confirms the GitHub Pages deployment workflow completed; it does not substitute for an authenticated end-to-end browser test.
+- Supabase project status is `ACTIVE_HEALTHY`.
+- Supabase currently lists 13 active Edge Functions. Relevant deployed versions include `ai-gateway` v29, `test-ai-providers` v2, `search-owner-prospects` v8, `research-owner-lead` v8, `send-owner-growth-outreach` v1, `activate-customer-trial` v9, `send-phone-code` v15, and `check-phone-code` v15. Active deployment alone does not prove provider secrets or live message delivery.
+- A fresh database read confirms six active plans: Free Trial 48h $0, Starter $400, Professional $500, Business $600, Enterprise $700, and Ultimate $1,300 per month.
+- A fresh table inventory reports 35 public tables, all with RLS enabled. The current policy inventory shows explicit policies on most public tables and five Storage object policies; tables with RLS enabled but no applicable policy remain closed by default and still need policy review.
+- A fresh Storage inventory confirms `customer-guide-videos` is public but contains 0 objects; `organization-documents` is private and also contains 0 objects. The customer video player is therefore a prepared interface only; the 40 videos are not uploaded.
+- No live owner/customer browser journey, successful AI-provider response, real outbound email, SMS/WhatsApp delivery, payment settlement, or payment-webhook activation was performed in this checkpoint. These remain blocked on provider credentials, account setup, and authenticated testing.
+- DNS/custom-domain resolution and public search-result appearance remain unverified from this execution environment. Do not mark them fixed based only on a successful GitHub Pages workflow.
