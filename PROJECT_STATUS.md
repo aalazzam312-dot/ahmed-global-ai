@@ -201,3 +201,12 @@ Updated: 2026-12-15 (UTC)
 - Deactivated the newly created standalone add-on catalogue entries and bundle so the new features are not separately priced.
 - Updated the public pricing cards to list the included capabilities per tier and removed the separate add-on price section; removed the standalone add-on panel from the customer workspace.
 - Capability limitations are stated accurately: the current AI systems provide assistance/drafting/analysis; live multi-channel messaging, full CRM records, autonomous booking operations, legally compliant invoicing/ledger workflows, site publishing, and external service connections still require implementation and live tests.
+
+
+## 2026-12-16 — Refocus packages on general business growth
+- Supersedes the earlier 18-system count: the restaurant-specific assistant was deactivated and removed from customer workspace selection and plan entitlements.
+- Kept the five existing prices unchanged: Starter $400, Professional $500, Business $600, Enterprise $700, Ultimate $1,300 per month.
+- Verified current active system entitlements: Starter 4, Professional 7, Business 11, Enterprise 14, Ultimate 17. Database plan arrays and server limits are synchronized.
+- Repositioned package descriptions around marketing, sales, lead follow-up, customer retention, company/market analysis, forecasting, procurement, finance, HR, project workflows, automation, cybersecurity risk guidance, contract review, quality analysis, and voice reception subject to telephony integration.
+- Removed the restaurant assistant from the customer AI selector. Restaurant/cafe-specific packaging is no longer offered.
+- Important implementation boundary: the eight additional capability ideas are represented in package/service descriptions and mapped to existing AI-assisted workflows; they are not eight newly built, independently tested backend engines. Cybersecurity monitoring, live voice reception, procurement execution, and external platform connections need dedicated implementation and live testing before being advertised as fully operational.
