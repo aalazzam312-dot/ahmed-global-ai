@@ -293,3 +293,13 @@ Updated: 2026-12-15 (UTC)
 - Queried Supabase `ai_systems`: the replacement IDs are active. The catalogue now contains no `restaurant_*` feature buttons. Updated the cache-busting version to `20261216-owner-buttons-audit-7`.
 - Frontend commit: `f0dec4f1da33eb3c555f5e331d4ee9ebe6cab51f`. GitHub Pages workflow run #581 (`49855158318`) was still in progress at the time of this note; confirm its final result before calling the update deployed.
 - Limitation: this is a source-level wiring audit, not a live browser click-through of every control. Database writes, authenticated owner flows, and AI-provider responses still need live tests. Do not claim all buttons are verified operational until those tests pass.
+
+
+## 2026-12-16 — Owner-only phone app and customer request inbox
+- Added a separate installable PWA for the owner console: `owner.webmanifest` and `owner-sw.js`; it opens only the owner console and checks for app updates on launch.
+- Owner app clears its previous persisted owner session on app open, so the owner must enter email and password again. Phone OTP remains disabled for owner access as requested.
+- Added `customer_requests` with row-level security: authenticated organization members can create/read their own organization's requests; only platform admins can update statuses. Table is enabled for Supabase Realtime.
+- Added a customer workspace form to send requests to the platform owner and view request history.
+- Added owner inbox sections for website subscription requests and customer workspace requests, with status updates and realtime refresh. Owner dashboard also loads customer bookings.
+- Verified Supabase table exists, RLS is enabled, and both request tables are in the Realtime publication.
+- GitHub Pages deployment workflows are still running for the latest PWA and login commits at the time of this note; browser-level installation and live end-to-end customer submission still require a real device/customer session.
