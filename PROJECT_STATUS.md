@@ -260,3 +260,11 @@ Updated: 2026-12-15 (UTC)
 - A fresh Storage inventory confirms `customer-guide-videos` is public but contains 0 objects; `organization-documents` is private and also contains 0 objects. The customer video player is therefore a prepared interface only; the 40 videos are not uploaded.
 - No live owner/customer browser journey, successful AI-provider response, real outbound email, SMS/WhatsApp delivery, payment settlement, or payment-webhook activation was performed in this checkpoint. These remain blocked on provider credentials, account setup, and authenticated testing.
 - DNS/custom-domain resolution and public search-result appearance remain unverified from this execution environment. Do not mark them fixed based only on a successful GitHub Pages workflow.
+
+
+## Security advisor review — 2026-12-16
+
+- Latest Supabase Security Advisor reports 6 internal throttle/audit tables with RLS enabled but no policies: `auth_audit_events`, `phone_otp_ip_throttle`, `phone_otp_pending`, `phone_otp_throttle`, `public_request_rate_limits`, and `public_subscription_request_throttle`. These are closed to ordinary API roles by default; do not add broad client policies merely to silence the advisory. Their intended service-only access should be confirmed against each Edge Function before any change.
+- Security Advisor reports 17 authenticated-executable SECURITY DEFINER functions. I inspected the definitions of the payment approval, subscription activation/renewal, customer trial workspace creation, owner usage summary, and customer subscription-save RPCs. The inspected functions use owner/admin checks and/or verified-session checks; payment approval also requires a pending request and an active plan. These warnings still require per-function privilege review and adversarial API tests; no broad EXECUTE grants or policies were changed.
+- Two Auth configuration warnings remain: leaked-password protection is disabled, and email OTP expiry exceeds one hour. These settings require Auth dashboard/configuration access not exposed through the current connected actions; they remain unresolved.
+- Supabase Health Advisor currently reports no findings. This is not a substitute for penetration testing, backup/restore testing, or live browser tests.
