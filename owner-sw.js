@@ -1,4 +1,4 @@
-const CACHE_NAME="ahmad-owner-shell-v1";
+const CACHE_NAME="ahmad-owner-shell-v2";
 const SHELL=[
   "./owner-console-9f2c7a81d4e6b3a0.html",
   "./app.js",
