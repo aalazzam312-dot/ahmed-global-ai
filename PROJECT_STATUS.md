@@ -192,3 +192,12 @@ Updated: 2026-12-15 (UTC)
 - Existing specialized add-ons for inventory/purchasing ($90) and hotel/restaurant operations ($150) remain available.
 - Added an add-on catalogue to the customer workspace and a public Arabic pricing section; clarified the existing tier labels in the public request form.
 - Important: add-on catalogue/pricing and plan entitlements are configured, but purchase-to-subscription activation, payment gateway settlement, and external channel integrations still require implementation and live testing. Do not represent these add-ons as fully operational integrations until tested.
+
+
+## 2026-12-16 — Include new business capabilities inside each existing tier
+- Clarified the requested packaging model: the ten new capabilities are bundled progressively into the five existing subscription tiers; they are not sold as separate $50/$100 add-ons.
+- Kept tier prices unchanged: Starter $400, Professional $500, Business $600, Enterprise $700, Ultimate $1,300.
+- Updated plan descriptions and synchronized included_system_ids with plan_limits.allowed_system_ids. Starter 4 systems; Professional 7; Business 12; Enterprise 15; Ultimate all 18.
+- Deactivated the newly created standalone add-on catalogue entries and bundle so the new features are not separately priced.
+- Updated the public pricing cards to list the included capabilities per tier and removed the separate add-on price section; removed the standalone add-on panel from the customer workspace.
+- Capability limitations are stated accurately: the current AI systems provide assistance/drafting/analysis; live multi-channel messaging, full CRM records, autonomous booking operations, legally compliant invoicing/ledger workflows, site publishing, and external service connections still require implementation and live tests.
