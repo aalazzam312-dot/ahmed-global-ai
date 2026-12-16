@@ -12,7 +12,7 @@ function fillCountrySelect(id,preferred="JO"){
  select.replaceChildren();[...unique.entries()].sort((a,b)=>(names.of(a[0])||a[0]).localeCompare(names.of(b[0])||b[0],"ar")).forEach(([iso,dial])=>{const option=document.createElement("option");option.value=dial;option.dataset.iso=iso;option.textContent=(names.of(iso)||iso)+" ("+dial+")";select.appendChild(option);});
  const option=[...select.options].find(o=>o.dataset.iso===preferred);if(option)select.value=option.value;
 }
-fillCountrySelect("loginCountryCode");fillCountrySelect("signupCountryCode");
+fillCountrySelect("loginCountryCode");fillCountrySelect("signupCountryCode");fillCountrySelect("signupWhatsappCountryCode");
 function internationalPhone(countrySelectId,phoneInputId){
  const code=$(countrySelectId).value;
  let local=$(phoneInputId).value.replace(/[^0-9]/g,"");
@@ -22,6 +22,8 @@ function internationalPhone(countrySelectId,phoneInputId){
  if(!/^\+[1-9]\d{7,14}$/.test(full))throw new Error("تأكد من اختيار الدولة وكتابة رقم هاتف صحيح.");
  return full;
 }
+
+function optionalInternationalPhone(countrySelectId,phoneInputId){return $(phoneInputId).value.trim()?internationalPhone(countrySelectId,phoneInputId):"";}
 
 let currentUser=null,organizations=[],activeOrg=null,currentMemberships=[];
 let pendingAccountFlow="login";
@@ -284,7 +286,7 @@ function setupOtpGroup(id){
 }
 setupOtpGroup("signupOtp");setupOtpGroup("phoneOtp");
 function clearOtpGroup(id){const group=document.querySelector('[data-otp-group="'+id+'"]');if(group)group.querySelectorAll(".otp-cell").forEach(x=>x.value="");$(id).value="";}
-function signupMetadata(){return {full_name:$("fullName").value.trim(),organization_name:$("orgName").value.trim(),country:$("country").value.trim(),industry:$("industry").value.trim(),language:"ar"};}
+function signupMetadata(){return {full_name:$("fullName").value.trim(),organization_name:$("orgName").value.trim(),country:$("country").value.trim(),industry:$("industry").value.trim(),contact_phone:internationalPhone("signupCountryCode","signupPhone"),whatsapp_phone:optionalInternationalPhone("signupWhatsappCountryCode","signupWhatsappPhone"),language:"ar"};}
 function startSignupOtpCooldown(seconds=60){
  const button=$("resendOtpBtn");button.disabled=true;
  const until=Date.now()+seconds*1000;
@@ -367,7 +369,7 @@ $("phoneOtpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyPhoneOt
  msg("workspaceNotice","تم تأكيد البريد ورقم الهاتف بنجاح وإنشاء الحساب.");
  }catch(err){msg("authNotice",err.message||"رمز SMS غير صحيح أو منتهي الصلاحية.",true);}finally{b.disabled=false;}};
 
-$("setupForm").onsubmit=async e=>{e.preventDefault();try{activeOrg=await createWorkspace({name:$("setupOrgName").value.trim(),country:$("setupCountry").value.trim(),industry:$("setupIndustry").value.trim(),language:$("setupLanguage").value});organizations=[activeOrg];renderWorkspace();msg("workspaceNotice","تم إنشاء مساحة العمل وتفعيل التجربة المجانية لمدة 48 ساعة.");await loadBookings();await loadKnowledge();await loadSubscriptionSummary();await loadMyCustomerRequests();}catch(err){const m=String(err?.message||"");const friendly=m.includes("free_trial_already_used")?"استخدمت التجربة المجانية مسبقاً. تواصل مع الإدارة لتفعيل باقة مدفوعة.":m.includes("two_step_verification_required")?"أكمل التحقق الثنائي ثم أعد المحاولة.":m||"تعذر إنشاء مساحة العمل.";msg("setupNotice",friendly,true);}};
+$("setupForm").onsubmit=async e=>{e.preventDefault();try{activeOrg=await createWorkspace({name:$("setupOrgName").value.trim(),country:$("setupCountry").value.trim(),industry:$("setupIndustry").value.trim(),language:$("setupLanguage").value});const meta=currentUser?.user_metadata||{};const contactEmail=currentUser?.email||null,contactPhone=meta.contact_phone||currentUser?.phone||null,whatsappPhone=meta.whatsapp_phone||null;const contactUpdate=await db.from("organizations").update({contact_email:contactEmail,contact_phone:contactPhone,whatsapp_phone:whatsappPhone}).eq("id",activeOrg.id);if(contactUpdate.error)console.warn("Contact details were not saved:",contactUpdate.error.message);else Object.assign(activeOrg,{contact_email:contactEmail,contact_phone:contactPhone,whatsapp_phone:whatsappPhone});organizations=[activeOrg];renderWorkspace();msg("workspaceNotice",contactUpdate.error?"تم إنشاء مساحة العمل، لكن تعذر حفظ بعض وسائل التواصل.":"تم إنشاء مساحة العمل وحفظ البريد والهاتف والواتساب، وتفعيل التجربة المجانية لمدة 48 ساعة.");await loadBookings();await loadKnowledge();await loadSubscriptionSummary();await loadMyCustomerRequests();}catch(err){const m=String(err?.message||"");const friendly=m.includes("free_trial_already_used")?"استخدمت التجربة المجانية مسبقاً. تواصل مع الإدارة لتفعيل باقة مدفوعة.":m.includes("two_step_verification_required")?"أكمل التحقق الثنائي ثم أعد المحاولة.":m||"تعذر إنشاء مساحة العمل.";msg("setupNotice",friendly,true);}};
 $("orgPicker").onchange=async()=>{activeOrg=organizations.find(o=>o.id===$("orgPicker").value)||organizations[0];renderWorkspace();if(typeof resetAiChat==="function")resetAiChat();try{await loadBookings();await loadKnowledge();await loadSubscriptionSummary();await loadMyCustomerRequests();}catch(err){msg("workspaceNotice",err.message,true);}};
 $("bookingForm").onsubmit=async e=>{e.preventDefault();if(!activeOrg)return;try{
  const start=new Date($("bookingStart").value),end=new Date($("bookingEnd").value);if(!(end>start))throw new Error("وقت نهاية الحجز يجب أن يكون بعد بدايته.");
