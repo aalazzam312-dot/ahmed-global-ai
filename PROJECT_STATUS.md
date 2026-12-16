@@ -268,3 +268,9 @@ Updated: 2026-12-15 (UTC)
 - Security Advisor reports 17 authenticated-executable SECURITY DEFINER functions. I inspected the definitions of the payment approval, subscription activation/renewal, customer trial workspace creation, owner usage summary, and customer subscription-save RPCs. The inspected functions use owner/admin checks and/or verified-session checks; payment approval also requires a pending request and an active plan. These warnings still require per-function privilege review and adversarial API tests; no broad EXECUTE grants or policies were changed.
 - Two Auth configuration warnings remain: leaked-password protection is disabled, and email OTP expiry exceeds one hour. These settings require Auth dashboard/configuration access not exposed through the current connected actions; they remain unresolved.
 - Supabase Health Advisor currently reports no findings. This is not a substitute for penetration testing, backup/restore testing, or live browser tests.
+
+
+## Cleanup deployed — 2026-12-16
+
+- Removed the obsolete `restaurant_support` system prompt from the active `ai-gateway` Edge Function and redeployed it as version 30 with JWT verification still required.
+- Verified the deployed function is ACTIVE, the obsolete prompt is absent from its source, and the database record `restaurant_support` remains inactive. No other AI gateway logic or plan prices were changed.
