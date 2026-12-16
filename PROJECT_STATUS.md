@@ -210,3 +210,14 @@ Updated: 2026-12-15 (UTC)
 - Repositioned package descriptions around marketing, sales, lead follow-up, customer retention, company/market analysis, forecasting, procurement, finance, HR, project workflows, automation, cybersecurity risk guidance, contract review, quality analysis, and voice reception subject to telephony integration.
 - Removed the restaurant assistant from the customer AI selector. Restaurant/cafe-specific packaging is no longer offered.
 - Important implementation boundary: the eight additional capability ideas are represented in package/service descriptions and mapped to existing AI-assisted workflows; they are not eight newly built, independently tested backend engines. Cybersecurity monitoring, live voice reception, procurement execution, and external platform connections need dedicated implementation and live testing before being advertised as fully operational.
+
+
+## 2026-12-16 — Expanded marketing, hotel, language and security packages
+- Added 14 AI system records: global translation, multilingual voice reception, marketing strategy, campaign optimization, sales pipeline, market intelligence, hotel front desk, hotel reservations, hotel housekeeping, hotel revenue, company management, procurement, cybersecurity assessment, and quality assurance.
+- Synchronized plan entitlements and server-side limits: Starter 7, Professional 16, Business 27, Enterprise 31, Ultimate all 31 active systems.
+- Preserved monthly prices: $400 / $500 / $600 / $700 / $1,300.
+- All five tiers include multilingual translation and a multilingual voice-reception workflow. Actual phone calls require a compatible telephony/voice provider, permissions and live tests.
+- Hotel capabilities progress from guest information in Starter, reception/reservations in Professional, housekeeping/revenue in Business, and full hotel operations in Enterprise/Ultimate.
+- Enterprise and Ultimate include cybersecurity assessment guidance for accounts and databases. This is not live monitoring or automatic protection; production security requires a separate technical review of RLS, access policies, secrets, backups, logging and penetration testing.
+- Updated Arabic public services/pricing, customer AI selector, and English tier summaries. Restaurant assistant remains inactive; no restaurant/cafe package is offered.
+- The new assistant definitions and plan entitlements do not prove provider connectivity or external execution. Hotel PMS, telephony, ad platforms, CRM and procurement integrations still require implementation and live tests.
