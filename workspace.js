@@ -12,7 +12,7 @@ function fillCountrySelect(id,preferred="JO"){
  select.replaceChildren();[...unique.entries()].sort((a,b)=>(names.of(a[0])||a[0]).localeCompare(names.of(b[0])||b[0],"ar")).forEach(([iso,dial])=>{const option=document.createElement("option");option.value=dial;option.dataset.iso=iso;option.textContent=(names.of(iso)||iso)+" ("+dial+")";select.appendChild(option);});
  const option=[...select.options].find(o=>o.dataset.iso===preferred);if(option)select.value=option.value;
 }
-fillCountrySelect("signupCountryCode");fillCountrySelect("signupWhatsappCountryCode");
+fillCountrySelect("loginCountryCode");fillCountrySelect("signupCountryCode");fillCountrySelect("signupWhatsappCountryCode");
 function internationalPhone(countrySelectId,phoneInputId){
  const code=$(countrySelectId).value;
  let local=$(phoneInputId).value.replace(/[^0-9]/g,"");
@@ -43,24 +43,19 @@ async function createWorkspace(data){
 async function loadWorkspace(){
  const {data:{user},error}=await db.auth.getUser();if(error)throw error;currentUser=user;
  if(!user){displayAuth();return;}
- if(sessionStorage.getItem(pendingPasswordSetupKey)==="true"){
-  show("auth");show("setup",false);show("workspace",false);show("logout",true);
-  $("signupForm").classList.add("hidden");$("loginForm").classList.add("hidden");$("otpForm").classList.add("hidden");
-  $("customerPasswordForm").classList.remove("hidden");
-  msg("authNotice","تم تأكيد البريد. أنشئ كلمة مرور قوية لإكمال التسجيل.");
-  return;
- }
- const {data:emailSessionVerified,error:emailSessionError}=await db.rpc("mark_email_verified_session");
- if(emailSessionError||emailSessionVerified!==true){
-  show("auth");show("setup",false);show("workspace",false);show("logout",false);
-  msg("authNotice","يجب تأكيد البريد الإلكتروني أولاً قبل فتح مساحة العمل.",true);
-  return;
- }
- const {data:verified,error:verifiedErr}=await db.rpc("has_my_verified_session");
- if(verifiedErr)throw verifiedErr;
+ const {data:verified,error:verifiedErr}=await db.rpc("has_my_verified_session");if(verifiedErr)throw verifiedErr;
  if(!verified){
-  show("auth");show("setup",false);show("workspace",false);show("logout",false);
-  msg("authNotice","تعذر التحقق من جلسة البريد. سجّل الدخول من جديد.",true);
+  pendingSignupPhone=sessionStorage.getItem(pendingPhoneStorageKey)||user.phone||"";
+  if(pendingSignupPhone){
+   show("auth");show("setup",false);show("workspace",false);show("logout");
+   $("signupForm").classList.add("hidden");$("loginForm").classList.add("hidden");$("otpForm").classList.add("hidden");
+   const needsPassword=sessionStorage.getItem(pendingPasswordSetupKey)==="true";
+   $("phoneOtpForm").classList.toggle("hidden",needsPassword);$("customerPasswordForm").classList.toggle("hidden",!needsPassword);
+   msg("authNotice",needsPassword?"تم تأكيد البريد. أنشئ كلمة المرور أولاً ثم أكمل التحقق من الهاتف.":"تم تأكيد البريد. يجب إكمال التحقق الثاني قبل فتح أي بيانات.");
+   return;
+  }
+  show("auth");show("setup",false);show("workspace",false);show("logout");
+  msg("authNotice","يلزم إكمال التحقق الثنائي قبل الوصول إلى المنصة.",true);
   return;
  }
  const {data:isOwner,error:ownerErr}=await db.rpc("is_admin");
@@ -261,15 +256,7 @@ async function loadBookings(){
  if(error)throw error;
  $("bookingList").innerHTML=data.length?data.map(b=>'<div class="booking"><strong>'+esc(b.customer_name)+'</strong><div class="muted">'+esc(b.contact||"بدون رقم")+' · '+new Date(b.starts_at).toLocaleString()+' — '+new Date(b.ends_at).toLocaleString()+'</div><small>'+esc(b.status)+'</small></div>').join(""):"لا توجد حجوزات بعد.";
 }
-$("loginForm").onsubmit=async e=>{e.preventDefault();const b=$("loginBtn");b.disabled=true;try{
- pendingSignupEmail=$("loginEmail").value.trim().toLowerCase();if(!pendingSignupEmail)throw new Error("أدخل البريد الإلكتروني.");
- pendingSignupPhone="";pendingOtpType="email";pendingAccountFlow="login";
- sessionStorage.setItem(pendingAccountFlowKey,"login");sessionStorage.setItem(pendingPasswordSetupKey,"false");sessionStorage.setItem(pendingTypeStorageKey,"email");
- const {error}=await db.auth.signInWithOtp({email:pendingSignupEmail,options:{shouldCreateUser:false,emailRedirectTo:"https://aalazzam312-dot.github.io/ahmed-global-ai/workspace.html"}});
- if(error)throw error;sessionStorage.setItem(pendingEmailStorageKey,pendingSignupEmail);sessionStorage.removeItem(pendingPhoneStorageKey);
- $("loginForm").classList.add("hidden");$("signupForm").classList.add("hidden");$("otpForm").classList.remove("hidden");
- msg("authNotice","أرسلنا رمز الدخول إلى بريدك الإلكتروني. أدخله لإكمال تسجيل الدخول.");startSignupOtpCooldown();
- }catch(err){msg("authNotice",err.message||"تعذر إتمام الطلب. تحقق من البيانات أو حاول لاحقاً.",true);}finally{b.disabled=false;}};
+$("loginForm").onsubmit=async e=>{e.preventDefault();const b=$("loginBtn");b.disabled=true;try{pendingSignupEmail=$("loginEmail").value.trim().toLowerCase();pendingSignupPhone=internationalPhone("loginCountryCode","loginPhone");pendingOtpType="email";pendingAccountFlow="login";sessionStorage.setItem(pendingAccountFlowKey,"login");sessionStorage.setItem(pendingPasswordSetupKey,"false");sessionStorage.setItem(pendingTypeStorageKey,"email");const {error}=await db.auth.signInWithOtp({email:pendingSignupEmail,options:{shouldCreateUser:false,emailRedirectTo:"https://aalazzam312-dot.github.io/ahmed-global-ai/workspace.html"}});if(error)throw error;sessionStorage.setItem(pendingEmailStorageKey,pendingSignupEmail);sessionStorage.setItem(pendingPhoneStorageKey,pendingSignupPhone);$("loginForm").classList.add("hidden");$("signupForm").classList.add("hidden");$("otpForm").classList.remove("hidden");msg("authNotice","أرسلنا رمز الدخول إلى بريدك الإلكتروني. أدخله للانتقال إلى التحقق الثاني.");startSignupOtpCooldown();}catch(err){msg("authNotice",err.message||"تعذر إتمام الطلب. تحقق من البيانات أو حاول لاحقاً.",true);}finally{b.disabled=false;}};
 let pendingSignupEmail="";
 let pendingOtpType="signup";
 let pendingPhoneChannel="sms";
@@ -297,9 +284,9 @@ function setupOtpGroup(id){
   cell.addEventListener("paste",e=>{const raw=(e.clipboardData||window.clipboardData).getData("text").replace(/\D/g,"").slice(0,6);if(raw){e.preventDefault();raw.split("").forEach((d,k)=>{if(cells[k])cells[k].value=d;});sync();cells[Math.min(raw.length,5)].focus();}});
  });
 }
-setupOtpGroup("signupOtp");
+setupOtpGroup("signupOtp");setupOtpGroup("phoneOtp");
 function clearOtpGroup(id){const group=document.querySelector('[data-otp-group="'+id+'"]');if(group)group.querySelectorAll(".otp-cell").forEach(x=>x.value="");$(id).value="";}
-function signupMetadata(){return {full_name:$("fullName").value.trim(),organization_name:$("orgName").value.trim(),country:$("country").value.trim(),industry:$("industry").value.trim(),contact_phone:optionalInternationalPhone("signupCountryCode","signupPhone")||null,whatsapp_phone:optionalInternationalPhone("signupWhatsappCountryCode","signupWhatsappPhone")||null,language:"ar"};}
+function signupMetadata(){return {full_name:$("fullName").value.trim(),organization_name:$("orgName").value.trim(),country:$("country").value.trim(),industry:$("industry").value.trim(),contact_phone:internationalPhone("signupCountryCode","signupPhone"),whatsapp_phone:optionalInternationalPhone("signupWhatsappCountryCode","signupWhatsappPhone"),language:"ar"};}
 function startSignupOtpCooldown(seconds=60){
  const button=$("resendOtpBtn");button.disabled=true;
  const until=Date.now()+seconds*1000;
@@ -309,18 +296,22 @@ function startSignupOtpCooldown(seconds=60){
 }
 async function sendSignupOtp(){
  const email=$("signupEmail").value.trim().toLowerCase();
+ const phone=internationalPhone("signupCountryCode","signupPhone");
  if(!email)throw new Error("أدخل البريد الإلكتروني أولاً.");
  pendingSignupPassword="";
  pendingAccountFlow="signup";sessionStorage.setItem(pendingAccountFlowKey,"signup");sessionStorage.setItem(pendingPasswordSetupKey,"true");
- pendingSignupPhone=optionalInternationalPhone("signupCountryCode","signupPhone");
+ pendingSignupPhone=phone;
  const {data,error}=await db.auth.signInWithOtp({email,options:{shouldCreateUser:true,data:signupMetadata(),emailRedirectTo:"https://aalazzam312-dot.github.io/ahmed-global-ai/workspace.html"}});
  if(error)throw error;
- pendingSignupEmail=email;pendingOtpType="email";
- sessionStorage.setItem(pendingPhoneStorageKey,pendingSignupPhone);
- sessionStorage.setItem(pendingEmailStorageKey,email);sessionStorage.setItem(pendingTypeStorageKey,pendingOtpType);
- $("signupForm").classList.add("hidden");$("otpForm").classList.remove("hidden");
+ pendingSignupEmail=email;
+ pendingOtpType="email";
+ sessionStorage.setItem(pendingPhoneStorageKey,phone);
+ sessionStorage.setItem(pendingEmailStorageKey,email);
+ sessionStorage.setItem(pendingTypeStorageKey,pendingOtpType);
+ $("signupForm").classList.add("hidden");
+ $("otpForm").classList.remove("hidden");
  document.querySelector('[data-otp-group="signupOtp"] .otp-cell')?.focus();
- msg("authNotice","أرسلنا رمز تأكيد الحساب إلى بريدك الإلكتروني. لا تحتاج إلى ربط رقم هاتف.");
+ msg("authNotice","تم طلب رمز التسجيل إلى بريدك. إذا لم تصلك رسالة، فتحقق من إعداد SMTP في المشروع.");
  startSignupOtpCooldown();
 }
 $("signupForm").onsubmit=async e=>{e.preventDefault();const b=$("signupBtn");b.disabled=true;try{await sendSignupOtp();}catch(err){msg("authNotice",err.message||"تعذر إرسال رمز التحقق. حاول لاحقاً.",true);}finally{b.disabled=false;}};
@@ -336,37 +327,48 @@ $("resendOtpBtn").onclick=async()=>{
 };
 $("backToSignupBtn").onclick=()=>{$("otpForm").classList.add("hidden");$("signupForm").classList.remove("hidden");pendingSignupEmail="";pendingAccountFlow="signup";sessionStorage.removeItem(pendingEmailStorageKey);sessionStorage.removeItem(pendingPhoneStorageKey);sessionStorage.removeItem(pendingAccountFlowKey);sessionStorage.removeItem(pendingPasswordSetupKey);clearOtpGroup("signupOtp");msg("authNotice","يمكنك تعديل بيانات التسجيل.");};
 $("otpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyOtpBtn");b.disabled=true;try{
- const token=$("signupOtp").value.trim();if(!/^\d{6}$/.test(token))throw new Error("أدخل رمزاً صحيحاً مكوّناً من 6 أرقام.");
+ const token=$("signupOtp").value.trim();
+ if(!/^\d{6}$/.test(token))throw new Error("أدخل رمزاً صحيحاً مكوّناً من 6 أرقام.");
  const {data,error}=await db.auth.verifyOtp({email:pendingSignupEmail,token,type:pendingOtpType});
- if(error)throw error;if(!data.session)throw new Error("تم التحقق من البريد، لكن تعذر إنشاء جلسة الدخول. أعد المحاولة.");
+ if(error)throw error;
+ if(!data.session)throw new Error("تم التحقق من البريد، لكن تعذر إنشاء جلسة الدخول. أعد المحاولة.");
  $("otpForm").classList.add("hidden");
- if(pendingAccountFlow==="signup"){
-  sessionStorage.setItem(pendingPasswordSetupKey,"true");$("customerPasswordForm").classList.remove("hidden");$("customerPassword").focus();
-  msg("authNotice","تم تأكيد البريد. أنشئ كلمة مرور قوية لإكمال التسجيل.");
- }else{await loadWorkspace();msg("workspaceNotice","تم تسجيل الدخول عبر البريد الإلكتروني.");}
+ if(pendingAccountFlow==="signup"){sessionStorage.setItem(pendingPasswordSetupKey,"true");$("customerPasswordForm").classList.remove("hidden");$("customerPassword").focus();msg("authNotice","تم تأكيد البريد. أنشئ كلمة مرور قوية قبل التحقق من الهاتف.");}
+ else{$("phoneOtpForm").classList.remove("hidden");$("phoneOtp").focus();msg("authNotice","تم تأكيد البريد. اختر SMS أو WhatsApp لإرسال رمز الخطوة الثانية.");}
  }catch(err){msg("authNotice",err.message||"الرمز غير صحيح أو انتهت صلاحيته.",true);}finally{b.disabled=false;}};
 
 function customerPasswordScore(value){let score=0;if(value.length>=12)score++;if(/[a-z]/.test(value)&&/[A-Z]/.test(value))score++;if(/\d/.test(value))score++;if(/[^A-Za-z0-9]/.test(value))score++;return score;}
 $("customerPassword").addEventListener("input",()=>{const value=$("customerPassword").value;const score=customerPasswordScore(value);const labels=["ضعيفة","مقبولة","جيدة","قوية","قوية جداً"];$("customerPasswordStrength").textContent=value?"قوة كلمة المرور: "+labels[score]:"قوة كلمة المرور";$("customerPasswordStrengthBar").style.width=(score*25)+"%";});
 $("showCustomerPassword").onclick=()=>{const input=$("customerPassword");input.type=input.type==="password"?"text":"password";$("showCustomerPassword").textContent=input.type==="password"?"إظهار كلمة المرور":"إخفاء كلمة المرور";};
 $("showCustomerPasswordConfirm").onclick=()=>{const input=$("customerPasswordConfirm");input.type=input.type==="password"?"text":"password";$("showCustomerPasswordConfirm").textContent=input.type==="password"?"إظهار التأكيد":"إخفاء التأكيد";};
-$("customerPasswordForm").onsubmit=async e=>{e.preventDefault();const button=$("saveCustomerPasswordBtn");button.disabled=true;try{
- const password=$("customerPassword").value,confirm=$("customerPasswordConfirm").value;
- if(password.length<12)throw new Error("كلمة المرور يجب أن تكون 12 حرفاً على الأقل.");
- if(customerPasswordScore(password)<4)throw new Error("استخدم حروفاً كبيرة وصغيرة ورقماً ورمزاً.");
- if(password!==confirm)throw new Error("كلمتا المرور غير متطابقتين.");
- const {error}=await db.auth.updateUser({password});if(error)throw error;
- sessionStorage.setItem(pendingPasswordSetupKey,"false");$("customerPasswordForm").classList.add("hidden");
- await loadWorkspace();msg("workspaceNotice","تم إنشاء حساب الشركة وتأكيد البريد بنجاح.");
- }catch(err){msg("authNotice",err.message||"تعذر حفظ كلمة المرور.",true);}finally{button.disabled=false;}};
-$("loginPasswordBtn").onclick=async()=>{const button=$("loginPasswordBtn");button.disabled=true;try{
- pendingSignupEmail=$("loginEmail").value.trim().toLowerCase();const password=$("loginPassword").value;
- if(!pendingSignupEmail||!password)throw new Error("أدخل البريد الإلكتروني وكلمة المرور.");
- const {data,error}=await db.auth.signInWithPassword({email:pendingSignupEmail,password});
- if(error)throw error;if(!data.session)throw new Error("تعذر إنشاء جلسة الدخول.");
- pendingAccountFlow="login";sessionStorage.setItem(pendingAccountFlowKey,"login");sessionStorage.setItem(pendingPasswordSetupKey,"false");
- await loadWorkspace();msg("workspaceNotice","تم تسجيل الدخول بنجاح.");
- }catch(err){msg("authNotice",err.message||"تعذر تسجيل الدخول.",true);}finally{button.disabled=false;}};
+$("customerPasswordForm").onsubmit=async e=>{e.preventDefault();const button=$("saveCustomerPasswordBtn");button.disabled=true;try{const password=$("customerPassword").value,confirm=$("customerPasswordConfirm").value;if(password.length<12)throw new Error("كلمة المرور يجب أن تكون 12 حرفاً على الأقل.");if(customerPasswordScore(password)<4)throw new Error("استخدم حروفاً كبيرة وصغيرة ورقماً ورمزاً.");if(password!==confirm)throw new Error("كلمتا المرور غير متطابقتين.");const {error}=await db.auth.updateUser({password});if(error)throw error;sessionStorage.setItem(pendingPasswordSetupKey,"false");$("customerPasswordForm").classList.add("hidden");$("phoneOtpForm").classList.remove("hidden");$("sendSmsBtn").focus();msg("authNotice","تم حفظ كلمة المرور. أكمل التحقق من الهاتف لفتح مساحة شركتك.");}catch(err){msg("authNotice",err.message||"تعذر حفظ كلمة المرور.",true);}finally{button.disabled=false;}};
+$("loginPasswordBtn").onclick=async()=>{const button=$("loginPasswordBtn");button.disabled=true;try{pendingSignupEmail=$("loginEmail").value.trim().toLowerCase();pendingSignupPhone=internationalPhone("loginCountryCode","loginPhone");const password=$("loginPassword").value;if(!pendingSignupEmail||!password)throw new Error("أدخل البريد وكلمة المرور.");const {data,error}=await db.auth.signInWithPassword({email:pendingSignupEmail,password});if(error)throw error;if(!data.session)throw new Error("تعذر إنشاء جلسة الدخول.");pendingAccountFlow="login";sessionStorage.setItem(pendingAccountFlowKey,"login");sessionStorage.setItem(pendingPasswordSetupKey,"false");sessionStorage.setItem(pendingEmailStorageKey,pendingSignupEmail);sessionStorage.setItem(pendingPhoneStorageKey,pendingSignupPhone);$("loginForm").classList.add("hidden");$("signupForm").classList.add("hidden");$("otpForm").classList.add("hidden");$("phoneOtpForm").classList.remove("hidden");msg("authNotice","تم التحقق من كلمة المرور. اختر SMS أو WhatsApp لإكمال التحقق الثاني.");}catch(err){msg("authNotice",err.message||"تعذر تسجيل الدخول.",true);}finally{button.disabled=false;}};
+function startPhoneOtpCooldown(seconds=60){
+ const buttons=[$("resendPhoneOtpBtn"),$("sendSmsBtn"),$("sendWhatsappBtn")];buttons.forEach(b=>b.disabled=true);
+ const until=Date.now()+seconds*1000;if(window.phoneOtpCooldown)clearInterval(window.phoneOtpCooldown);
+ const tick=()=>{const left=Math.max(0,Math.ceil((until-Date.now())/1000));$("resendPhoneOtpBtn").textContent=left?"إعادة إرسال الرمز ("+left+")":"إعادة إرسال الرمز";if(!left){buttons.forEach(b=>b.disabled=false);clearInterval(window.phoneOtpCooldown);window.phoneOtpCooldown=null;}};
+ tick();window.phoneOtpCooldown=setInterval(tick,1000);
+}
+async function requestPhoneCode(channel){
+ const {data:{session}}=await db.auth.getSession();if(!session)throw new Error("انتهت جلسة الدخول. أعد تسجيل الدخول.");
+ const response=await fetch(SUPABASE_URL+"/functions/v1/send-phone-code",{method:"POST",headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({phone:pendingSignupPhone,channel})});
+ const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"تعذر إرسال رمز الهاتف.");pendingPhoneChannel=channel;startPhoneOtpCooldown(Number(data.resend_after)||60);msg("authNotice","أرسلنا الرمز عبر "+(channel==="whatsapp"?"WhatsApp":"SMS")+" إلى الرقم المنتهي بـ "+data.phone_hint+".");
+}
+$("sendSmsBtn").onclick=async()=>{try{await requestPhoneCode("sms");}catch(err){msg("authNotice",err.message,true);}};
+$("sendWhatsappBtn").onclick=async()=>{try{await requestPhoneCode("whatsapp");}catch(err){msg("authNotice",err.message+" يمكنك المحاولة عبر SMS.",true);}};
+$("resendPhoneOtpBtn").onclick=async()=>{const b=$("resendPhoneOtpBtn");b.disabled=true;try{await requestPhoneCode(pendingPhoneChannel);}catch(err){msg("authNotice",err.message,true);}finally{b.disabled=false;}};
+$("phoneOtpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyPhoneOtpBtn");b.disabled=true;try{
+ const token=$("phoneOtp").value.trim();
+ if(!/^\d{6}$/.test(token))throw new Error("أدخل رمز SMS صحيحاً من 6 أرقام.");
+ const {data:{session}}=await db.auth.getSession();if(!session)throw new Error("انتهت جلسة الدخول.");
+ const response=await fetch(SUPABASE_URL+"/functions/v1/check-phone-code",{method:"POST",headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({phone:pendingSignupPhone,code:token})});
+ const result=await response.json().catch(()=>({}));if(!response.ok||!result.verified)throw new Error(result.error||"تعذر تأكيد الهاتف.");
+ pendingSignupPassword="";pendingSignupPhone="";sessionStorage.removeItem(pendingPhoneStorageKey);sessionStorage.removeItem(pendingEmailStorageKey);sessionStorage.removeItem(pendingTypeStorageKey);sessionStorage.removeItem(pendingAccountFlowKey);sessionStorage.removeItem(pendingPasswordSetupKey);
+ $("phoneOtpForm").classList.add("hidden");
+ await loadWorkspace();
+ msg("workspaceNotice","تم تأكيد البريد ورقم الهاتف بنجاح وإنشاء الحساب.");
+ }catch(err){msg("authNotice",err.message||"رمز SMS غير صحيح أو منتهي الصلاحية.",true);}finally{b.disabled=false;}};
+
 $("setupForm").onsubmit=async e=>{e.preventDefault();try{activeOrg=await createWorkspace({name:$("setupOrgName").value.trim(),country:$("setupCountry").value.trim(),industry:$("setupIndustry").value.trim(),language:$("setupLanguage").value});const meta=currentUser?.user_metadata||{};const contactEmail=currentUser?.email||null,contactPhone=meta.contact_phone||currentUser?.phone||null,whatsappPhone=meta.whatsapp_phone||null;const contactUpdate=await db.from("organizations").update({contact_email:contactEmail,contact_phone:contactPhone,whatsapp_phone:whatsappPhone}).eq("id",activeOrg.id);if(contactUpdate.error)console.warn("Contact details were not saved:",contactUpdate.error.message);else Object.assign(activeOrg,{contact_email:contactEmail,contact_phone:contactPhone,whatsapp_phone:whatsappPhone});organizations=[activeOrg];renderWorkspace();msg("workspaceNotice",contactUpdate.error?"تم إنشاء مساحة العمل، لكن تعذر حفظ بعض وسائل التواصل.":"تم إنشاء مساحة العمل وحفظ البريد والهاتف والواتساب، وتفعيل التجربة المجانية لمدة 48 ساعة.");await loadBookings();await loadKnowledge();await loadSubscriptionSummary();await loadMyCustomerRequests();}catch(err){const m=String(err?.message||"");const friendly=m.includes("free_trial_already_used")?"استخدمت التجربة المجانية مسبقاً. تواصل مع الإدارة لتفعيل باقة مدفوعة.":m.includes("two_step_verification_required")?"أكمل التحقق الثنائي ثم أعد المحاولة.":m||"تعذر إنشاء مساحة العمل.";msg("setupNotice",friendly,true);}};
 $("orgPicker").onchange=async()=>{activeOrg=organizations.find(o=>o.id===$("orgPicker").value)||organizations[0];renderWorkspace();if(typeof resetAiChat==="function")resetAiChat();try{await loadBookings();await loadKnowledge();await loadSubscriptionSummary();await loadMyCustomerRequests();}catch(err){msg("workspaceNotice",err.message,true);}};
 $("bookingForm").onsubmit=async e=>{e.preventDefault();if(!activeOrg)return;try{
@@ -377,7 +379,7 @@ $("bookingForm").onsubmit=async e=>{e.preventDefault();if(!activeOrg)return;try{
 $("refreshBookings").onclick=()=>loadBookings().catch(e=>msg("workspaceNotice",e.message,true));
 $("logout").onclick=async()=>{await db.auth.signOut();currentUser=null;pendingSignupPhone="";sessionStorage.removeItem(pendingPhoneStorageKey);sessionStorage.removeItem(pendingEmailStorageKey);sessionStorage.removeItem(pendingTypeStorageKey);sessionStorage.removeItem(pendingAccountFlowKey);sessionStorage.removeItem(pendingPasswordSetupKey);displayAuth();};
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){currentUser=null;displayAuth();}});
-db.auth.getSession().then(({data,error})=>{if(error)throw error;if(data.session)return loadWorkspace();displayAuth();const savedEmail=sessionStorage.getItem(pendingEmailStorageKey);if(savedEmail){pendingSignupEmail=savedEmail;pendingSignupPhone=sessionStorage.getItem(pendingPhoneStorageKey)||"";pendingOtpType=sessionStorage.getItem(pendingTypeStorageKey)||"signup";$("signupForm").classList.add("hidden");$("otpForm").classList.remove("hidden");msg("authNotice","لديك تسجيل غير مكتمل. أدخل رمز البريد الذي وصلك أو أعد إرساله.");}}).catch(e=>msg("authNotice",e.message||"تعذر تحميل الحساب.",true));
+db.auth.getSession().then(({data,error})=>{if(error)throw error;if(data.session)return loadWorkspace();displayAuth();const savedEmail=sessionStorage.getItem(pendingEmailStorageKey);if(savedEmail){pendingSignupEmail=savedEmail;pendingSignupPhone=sessionStorage.getItem(pendingPhoneStorageKey)||"";pendingOtpType=sessionStorage.getItem(pendingTypeStorageKey)||"signup";$("signupForm").classList.add("hidden");$("phoneOtpForm").classList.add("hidden");$("otpForm").classList.remove("hidden");msg("authNotice","لديك تسجيل غير مكتمل. أدخل رمز البريد الذي وصلك أو أعد إرساله.");}}).catch(e=>msg("authNotice",e.message||"تعذر تحميل الحساب.",true));
 
 let aiHistory=[],aiConversationId=null,aiAbortController=null,lastAiAnswer="",aiSpeechRecognition=null;
 function resetAiChat(){
