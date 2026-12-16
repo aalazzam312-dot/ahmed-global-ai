@@ -221,3 +221,10 @@ Updated: 2026-12-15 (UTC)
 - Enterprise and Ultimate include cybersecurity assessment guidance for accounts and databases. This is not live monitoring or automatic protection; production security requires a separate technical review of RLS, access policies, secrets, backups, logging and penetration testing.
 - Updated Arabic public services/pricing, customer AI selector, and English tier summaries. Restaurant assistant remains inactive; no restaurant/cafe package is offered.
 - The new assistant definitions and plan entitlements do not prove provider connectivity or external execution. Hotel PMS, telephony, ad platforms, CRM and procurement integrations still require implementation and live tests.
+
+
+## 2026-12-16 — Ultimate exclusive executive capabilities
+- Added three Ultimate-only systems: executive strategy copilot, global expansion advisor, and multi-agent workflow coordinator.
+- Ultimate now includes all 34 active AI systems. Enterprise retains 31 systems; other tier entitlements and prices remain unchanged.
+- Added the three systems to the customer workspace selector and public services/pricing copy.
+- These assistants provide planning and coordination; autonomous external agent execution is not claimed without tool integrations and successful live tests.
