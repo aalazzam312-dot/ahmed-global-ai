@@ -284,3 +284,12 @@ Updated: 2026-12-15 (UTC)
 - Important verification: `profiles_update_access` permits updates to a user's own profile row, but `authenticated` does not have column-level UPDATE privilege on `profiles.role`, `phone_verified`, or encrypted/verification fields. This blocks direct self-promotion through a role-column update under the current grants. Keep this column restriction intact.
 - No database permissions or policies were modified during this review, to avoid breaking owner/customer access without a complete per-function dependency map.
 - Remaining actionable auth settings: leaked-password protection is disabled and email OTP expiry is longer than one hour. The currently connected Supabase actions do not expose Auth configuration changes; these require the Supabase Auth dashboard. No live adversarial tests with separate customer accounts have been performed yet.
+
+
+## Owner console button audit — 2026-12-16
+
+- Audited the owner-console HTML controls and their JavaScript bindings. All 16 HTML forms have corresponding submit handlers; navigation tabs, dashboard shortcuts, chart-period selectors, settings tabs, AI feature selectors, and dynamically rendered customer/plan/payment actions have delegated or direct handlers in `app.js`.
+- Found obsolete restaurant/cafe shortcut cards in the owner AI catalogue. Removed those retired actions and replaced legacy shortcut IDs with currently active systems: `hr_operations`, `hotel_reservations`, `retail_operations`, and `marketing_strategy`. Kept active systems such as `document_analysis`, `business_reports`, `hotel_guest`, and `sales_followup` mapped to their matching IDs.
+- Queried Supabase `ai_systems`: the replacement IDs are active. The catalogue now contains no `restaurant_*` feature buttons. Updated the cache-busting version to `20261216-owner-buttons-audit-7`.
+- Frontend commit: `f0dec4f1da33eb3c555f5e331d4ee9ebe6cab51f`. GitHub Pages workflow run #581 (`49855158318`) was still in progress at the time of this note; confirm its final result before calling the update deployed.
+- Limitation: this is a source-level wiring audit, not a live browser click-through of every control. Database writes, authenticated owner flows, and AI-provider responses still need live tests. Do not claim all buttons are verified operational until those tests pass.
