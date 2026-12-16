@@ -228,3 +228,23 @@ Updated: 2026-12-15 (UTC)
 - Ultimate now includes all 34 active AI systems. Enterprise retains 31 systems; other tier entitlements and prices remain unchanged.
 - Added the three systems to the customer workspace selector and public services/pricing copy.
 - These assistants provide planning and coordination; autonomous external agent execution is not claimed without tool integrations and successful live tests.
+
+## Phase 7 — Owner AI Growth Agent (2026-12-16)
+
+### Implemented / verified in backend and repository
+- The owner-only growth workspace exists at `owner-growth.html` and is embedded in the owner console. It is marked `noindex,nofollow,noarchive`.
+- Existing Supabase tables `owner_growth_leads` and `owner_growth_activities` are RLS-enabled and have admin-only policies. The lead records include company, website, source URL, public contact email, business need, proposed solution, outreach draft, fit score, follow-up metadata, consent basis, trial consent and do-not-contact fields.
+- Existing active Edge Functions `search-owner-prospects` and `research-owner-lead` implement Tavily web search and AI analysis of public company information. They require the owner/admin JWT and server-side `TAVILY_API_KEY` and `AI_API_KEY`; they do not invent email addresses or contact people.
+- Existing trial workflow prepares a 48-hour offer, records an explicit customer acceptance, and only then invokes `activate-customer-trial`. This is not an automatic customer account creation flow.
+- Added active Edge Function `send-owner-growth-outreach` (version 1, JWT required). It sends one owner-approved email via Resend only after a legal basis/source is recorded, a public business email and draft exist, the lead is not on the do-not-contact list, and no email was logged for that lead in the preceding 24 hours. It logs a successful provider response and updates last-contacted status.
+- Updated `owner-growth.html` to collect a contact legal-basis/source note and add an explicit one-message send action with a confirmation prompt. No message is sent automatically or in bulk.
+
+### Not yet live / must be completed before calling the sales agent operational
+- GitHub Pages deployment for the owner-growth UI changes is pending workflow run #573 (`49842093364`) at the time of this update; live browser verification is not yet complete.
+- Resend credentials and a verified sender domain are not available to inspect or configure through the connected tools. Therefore real outbound email delivery is NOT verified and the new send function will fail closed with a configuration message until `RESEND_API_KEY` and `RESEND_FROM_EMAIL` are added as Supabase Edge Function secrets.
+- Gemini/Tavily provider availability and quota are not verified in this session. Existing UI provides a real provider test, but it has not been run with the owner's authenticated browser session.
+- Follow-up dates are currently recorded in the database; there is no verified scheduled worker that sends automatic follow-ups.
+- Payment requests remain manual bank transfer / Orange Money review. No verified live payment-gateway webhook or bank reconciliation is connected. The system must not infer receipt of funds from a customer-submitted transfer reference.
+- Paid subscription activation after verified payment still needs a secure payment-provider webhook or an owner-reviewed reconciliation action. Trial consent and account linking are separate prerequisites.
+- There is no verified automatic global prospect crawl, autonomous negotiation, WhatsApp/SMS outbound channel, or end-to-end conversion test. Search is owner-triggered by country and industry; email is individually confirmed by the owner.
+- Do not describe this phase as fully automated or production-ready until provider secrets, domain verification, scheduling, payment webhooks, abuse controls, legal review by target country, and end-to-end tests are complete.
