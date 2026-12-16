@@ -274,3 +274,13 @@ Updated: 2026-12-15 (UTC)
 
 - Removed the obsolete `restaurant_support` system prompt from the active `ai-gateway` Edge Function and redeployed it as version 30 with JWT verification still required.
 - Verified the deployed function is ACTIVE, the obsolete prompt is absent from its source, and the database record `restaurant_support` remains inactive. No other AI gateway logic or plan prices were changed.
+
+
+## Step 1 — initial security review — 2026-12-16
+
+- Rechecked Supabase Security Advisor: 6 internal rate-limit/audit/OTP tables have RLS enabled with no policies; these should remain closed to client roles unless a specific Edge Function access requirement is demonstrated.
+- Rechecked 17 SECURITY DEFINER RPC warnings and their grants. Admin/payment/subscription operations are callable by authenticated users at the SQL grant layer, but inspected critical routines enforce admin identity and verified-session checks internally. Service-only throttling/OTP helpers are not granted to authenticated. Do not revoke the entire set: several are required by authenticated customer and owner workflows. Continue per-function review and negative authorization testing before changing grants.
+- Reviewed key RLS policies for profiles, customers, organizations, members, subscriptions, payments, AI conversations/messages, and owner-growth leads/activities. Policies generally scope access to the user's own records, organization membership, or admin role, and require verified sessions on sensitive tables.
+- Important verification: `profiles_update_access` permits updates to a user's own profile row, but `authenticated` does not have column-level UPDATE privilege on `profiles.role`, `phone_verified`, or encrypted/verification fields. This blocks direct self-promotion through a role-column update under the current grants. Keep this column restriction intact.
+- No database permissions or policies were modified during this review, to avoid breaking owner/customer access without a complete per-function dependency map.
+- Remaining actionable auth settings: leaked-password protection is disabled and email OTP expiry is longer than one hour. The currently connected Supabase actions do not expose Auth configuration changes; these require the Supabase Auth dashboard. No live adversarial tests with separate customer accounts have been performed yet.
