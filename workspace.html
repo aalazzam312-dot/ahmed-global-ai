@@ -10,7 +10,7 @@
 :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#172033;background:#f4f6fb}
 *{box-sizing:border-box}body{margin:0}.wrap{max-width:1040px;margin:32px auto;padding:0 16px}
 header{display:flex;justify-content:space-between;align-items:center;gap:16px;background:#fff;border:1px solid #e5e9f2;border-radius:18px;padding:16px 20px;margin-bottom:20px}
-.brand{font-weight:800;color:#b42336}.brand small{display:block;color:#667085;font-weight:500}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;color:#b42336}.brand-avatar{width:58px;height:58px;flex:0 0 58px;object-fit:cover;object-position:center 35%;border-radius:50%;border:2px solid #e2e8f0;box-shadow:0 4px 12px #17203318}.brand small{display:block;color:#667085;font-weight:500}
 .panel{background:#fff;border:1px solid #e5e9f2;border-radius:18px;padding:22px;margin-bottom:18px;box-shadow:0 8px 24px #1720330a}
 h1,h2{margin:0 0 12px}p{color:#667085;line-height:1.7}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 label{display:block;font-size:14px;font-weight:650;margin:10px 0}input,select,textarea{width:100%;padding:12px;border:1px solid #d0d5dd;border-radius:10px;margin-top:6px;font:inherit;background:white}
@@ -19,19 +19,19 @@ button.secondary,.button.secondary{background:#eef1f6;color:#344054}button:disab
 .notice{padding:12px 14px;border-radius:10px;background:#f2f4f7;color:#344054;margin:12px 0}.notice.error{background:#fff1f2;color:#b42336}
 .hidden{display:none!important}.muted{color:#667085}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .card{border:1px solid #e5e9f2;border-radius:12px;padding:14px}.booking{padding:12px 0;border-bottom:1px solid #eef0f4}.booking:last-child{border:0}
-@media(max-width:600px){.wrap{margin:14px auto}.panel{padding:16px}header{align-items:flex-start;flex-direction:column}}
+@media(max-width:600px){.wrap{margin:14px auto}.panel{padding:16px}header{align-items:flex-start;flex-direction:column}.brand-avatar{width:52px;height:52px;flex-basis:52px}}
  .otp-grid{display:flex;gap:8px;direction:ltr;justify-content:flex-start;margin-top:6px}.otp-cell{width:44px;max-width:14vw;text-align:center;font-size:22px;font-weight:800;padding:10px 4px;margin:0}
 
 .guide-videos{border:2px solid #d9e5ff}.guide-count{background:#edf3ff;color:#174ea6;border-radius:999px;padding:7px 12px;font-weight:800;white-space:nowrap}.guide-player-wrap{background:#0b1b3a;border-radius:14px;padding:10px;margin:14px 0}.guide-player-wrap video{display:block;width:100%;max-height:480px;aspect-ratio:16/9;background:#071326;border-radius:9px}.guide-player-info{display:grid;gap:5px;color:#fff;padding:10px 4px 4px}.guide-player-info span{color:#d6deeb;font-size:13px}.guide-video-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;max-height:340px;overflow:auto;padding:2px}.guide-video-item{display:flex;align-items:center;gap:10px;text-align:right;background:#f7f9fc;color:#25324a;border:1px solid #e4eaf3;padding:10px;border-radius:10px;font-weight:600}.guide-video-item.active{background:#eaf1ff;border-color:#1e6bff;color:#124db4}.guide-video-number{display:grid;place-items:center;min-width:30px;height:30px;border-radius:8px;background:#e4eaf3;color:#17315b;font-size:12px}.guide-controls{justify-content:flex-start;margin-top:12px}
 @media(max-width:600px){.guide-video-list{grid-template-columns:1fr}.guide-player-wrap video{max-height:260px}}
 </style>
 <meta name="theme-color" content="#10264a">
-<link rel="icon" type="image/svg+xml" href="/ahmed-global-ai/favicon.svg?v=20261213-favicon-1">
-<link rel="icon" type="image/png" sizes="48x48" href="/ahmed-global-ai/favicon-48x48.png?v=20261213-favicon-1">
-<link rel="icon" type="image/x-icon" href="/ahmed-global-ai/favicon.ico?v=20261213-favicon-1">
-<link rel="apple-touch-icon" sizes="180x180" href="/ahmed-global-ai/apple-touch-icon.png?v=20261213-favicon-1">
-<link rel="manifest" href="/ahmed-global-ai/site.webmanifest?v=20261213-favicon-1">
-<meta property="og:image" content="https://aalazzam312-dot.github.io/ahmed-global-ai/icon-512.png?v=20261213-favicon-1">
+<link rel="icon" type="image/svg+xml" href="/ahmed-global-ai/favicon-48x48.png?v=20261216-profile">
+<link rel="icon" type="image/png" sizes="48x48" href="/ahmed-global-ai/favicon-48x48.png?v=20261216-profile">
+<link rel="icon" type="image/x-icon" href="/ahmed-global-ai/favicon.ico?v=20261216-profile">
+<link rel="apple-touch-icon" sizes="180x180" href="/ahmed-global-ai/apple-touch-icon.png?v=20261216-profile">
+<link rel="manifest" href="/ahmed-global-ai/site.webmanifest?v=20261216-profile">
+<meta property="og:image" content="https://aalazzam312-dot.github.io/ahmed-global-ai/icon-512.png?v=20261216-profile">
 <meta property="og:image:width" content="512"><meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="AHMAD GLOBAL AI logo">
 <meta name="twitter:card" content="summary_large_image">
@@ -39,7 +39,7 @@ button.secondary,.button.secondary{background:#eef1f6;color:#344054}button:disab
 </head>
 <body>
 <div class="wrap">
-<header><div class="brand">AHMAD GLOBAL AI<small>مساحة عمل العميل</small></div><div class="row"><span class="muted">دخول مستقل لمساحة العملاء</span><button id="logout" class="secondary hidden">تسجيل الخروج</button></div></header>
+<header><div class="brand"><img class="brand-avatar" src="./ahmad-profile.webp" alt="صورة صاحب منصة AHMAD GLOBAL AI"> <span>AHMAD GLOBAL AI<small>مساحة عمل العميل</small></span></div><div class="row"><span class="muted">دخول مستقل لمساحة العملاء</span><button id="logout" class="secondary hidden">تسجيل الخروج</button></div></header>
 <section id="auth" class="panel">
 <h1>الدخول إلى مساحة عملك</h1><p>أنشئ حساب شركتك أو سجّل الدخول لمتابعة أنظمتك وحجوزاتك.</p>
 <div class="grid">
