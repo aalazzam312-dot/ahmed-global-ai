@@ -187,10 +187,15 @@ $("paymentRequestRows").onclick=async e=>{
 function whatsappNumber(phone){
  const raw=String(phone||"").trim();
  if(!raw)return "";
+ const hasInternationalPrefix=raw.startsWith("+")||raw.startsWith("00");
  let digits=raw.replace(/\\D/g,"");
  if(raw.startsWith("00"))digits=digits.slice(2);
+ // Convert Jordanian local mobile numbers; accept international numbers from every country.
  else if(/^07[0-9]{8}$/.test(digits))digits="962"+digits.slice(1);
  else if(/^7[0-9]{8}$/.test(digits))digits="962"+digits;
+ // A number with an explicit international prefix or country code is used as supplied.
+ // A plain local number from another country cannot be resolved reliably without its country code.
+ if(!hasInternationalPrefix && !/^962/.test(digits) && !/^9627[0-9]{8}$/.test(digits) && digits.length<10)return "";
  return digits.length>=8?digits:"";
 }
 function whatsappAction(phone,label){
