@@ -316,3 +316,17 @@ Updated: 2026-12-15 (UTC)
 - حالات الاشتراك المسموح بها حالياً في قاعدة البيانات: pending وactive وexpired وcancelled. توسيعها إلى حالات مثل past_due أو suspended يحتاج تغييراً مستقلاً ومراجعاً لقيد قاعدة البيانات.
 - فحص JavaScript ورفع الموقع ونشر GitHub Pages نجح في Workflow #601 على commit `4273f44ef279f21cda7155aea303e9bf9ffb4f39`.
 - أظهر فحص Supabase Security Advisors تحذيرات عامة قائمة (منها حماية كلمات المرور المسربة وانتهاء OTP وبعض دوال SECURITY DEFINER)؛ لم تُغيّر هذه الإعدادات ضمن هذه المرحلة لتجنب التأثير على تسجيل الدخول والصلاحيات دون مراجعة منفصلة.
+
+## Independent audit update — 2026-12-17
+
+- Re-inspected the connected GitHub repository and live Supabase project.
+- Supabase public schema currently contains 37 tables; the previously recorded baseline of 35 is stale. A fresh detailed table inventory showed RLS enabled on the returned public tables; this check does not replace a policy-by-policy security audit.
+- Current live row counts: customers 0; organizations 0; subscriptions 0; customer_requests 0; payments 0; ai_usage 3. No completed real customer onboarding or paid subscription is evidenced by these counts.
+- Active plans confirmed directly in public.plans: Free Trial 48h $0, Starter $400, Professional $500, Business $600, Enterprise $700, Ultimate $1,300.
+- Storage inventory: public bucket customer-guide-videos has 0 objects (50 MiB per-file limit); private bucket organization-documents has 0 objects (10 MiB per-file limit). The 40-item customer video player is only a prepared interface; its MP4 files are not published.
+- Phone OTP functions send-phone-code and check-phone-code are ACTIVE at version 16. Source inspection confirms they depend on TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, and TWILIO_VERIFY_SERVICE_SID; both SMS and WhatsApp are routed through Twilio Verify. If any required secret is missing, the send/check path returns a configuration error. Secret values cannot be inspected or set through the connected actions available in this session. No real SMS or WhatsApp delivery was tested.
+- Customer email OTP is implemented through Supabase Auth. SMTP configuration and Resend sender-domain verification cannot be inspected or changed through the connected actions available in this session. No end-to-end email delivery was tested.
+- The AI gateway and provider-test functions are deployed, but no successful live AI provider response has been verified in this audit. Provider secret values and billing status are not exposed by the connected actions.
+- The public customer workspace contains the email OTP → password setup → phone OTP flow and separate SMS / WhatsApp buttons. It still depends on the external provider configuration above.
+- No new customer data was created, no existing data was deleted, and no authentication or security requirements were weakened during this audit.
+- Commercial readiness remains BLOCKED. Required external dependencies and tests include verified SMTP sender and delivery, Twilio Verify credentials and SMS/WhatsApp delivery, successful AI provider test, publication of the 40 video files, live owner/customer browser journeys, payment-gateway approval and webhook integration, and final security/legal review.
