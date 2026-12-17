@@ -188,7 +188,7 @@ function whatsappNumber(phone){
  const raw=String(phone||"").trim();
  if(!raw)return "";
  const hasInternationalPrefix=raw.startsWith("+")||raw.startsWith("00");
- let digits=raw.replace(/\\D/g,"");
+ let digits=raw.replace(/\D/g,"");
  if(raw.startsWith("00"))digits=digits.slice(2);
  // Convert Jordanian local mobile numbers; accept international numbers from every country.
  else if(/^07[0-9]{8}$/.test(digits))digits="962"+digits.slice(1);
