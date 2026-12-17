@@ -184,13 +184,26 @@ $("paymentRequestRows").onclick=async e=>{
  }catch(err){alert("تعذر معالجة الطلب: "+(err.message||"خطأ غير معروف"));}
  finally{btn.disabled=false;}
 };
-function renderPublicSubscriptionRequests(){ $("publicSubscriptionRequestRows").innerHTML=publicSubscriptionRequests.map(r=>'<tr><td><b>'+esc(r.full_name)+'</b><small>البريد: '+esc(r.email||r.contact||"—")+'</small><small>الهاتف: '+esc(r.phone||"—")+'</small><small>واتساب: '+esc(r.whatsapp||"—")+'</small></td><td>'+esc(r.requested_plan)+'</td><td><b>تفاصيل العمل:</b><div style="white-space:pre-wrap;min-width:220px">'+esc(r.business_details||r.message||"—")+'</div></td><td>'+new Date(r.created_at).toLocaleString("ar-JO")+'</td><td><select data-public-request-status="'+r.id+'"><option value="new" '+(r.status==="new"?"selected":"")+ '>جديد</option><option value="contacted" '+(r.status==="contacted"?"selected":"")+ '>تم التواصل</option><option value="closed" '+(r.status==="closed"?"selected":"")+ '>مغلق</option></select></td></tr>').join("")||'<tr><td colspan="5" class="muted">لا توجد طلبات جديدة من الموقع حالياً.</td></tr>';}
+function whatsappNumber(phone){
+ const raw=String(phone||"").trim();
+ if(!raw)return "";
+ let digits=raw.replace(/\\D/g,"");
+ if(raw.startsWith("00"))digits=digits.slice(2);
+ else if(/^07[0-9]{8}$/.test(digits))digits="962"+digits.slice(1);
+ else if(/^7[0-9]{8}$/.test(digits))digits="962"+digits;
+ return digits.length>=8?digits:"";
+}
+function whatsappAction(phone,label){
+ const number=whatsappNumber(phone);
+ return number?'<a class="whatsapp-contact" href="https://wa.me/'+number+'" target="_blank" rel="noopener noreferrer" aria-label="فتح محادثة واتساب مع العميل">'+(label||esc(phone))+'</a>':esc(phone||"—");
+}
+function renderPublicSubscriptionRequests(){ $("publicSubscriptionRequestRows").innerHTML=publicSubscriptionRequests.map(r=>'<tr><td><b>'+esc(r.full_name)+'</b><small>البريد: '+esc(r.email||r.contact||"—")+'</small><small>الهاتف: '+esc(r.phone||"—")+'</small><small>واتساب: '+whatsappAction(r.whatsapp)+'</small></td><td>'+esc(r.requested_plan)+'</td><td><b>تفاصيل العمل:</b><div style="white-space:pre-wrap;min-width:220px">'+esc(r.business_details||r.message||"—")+'</div></td><td>'+new Date(r.created_at).toLocaleString("ar-JO")+'</td><td><select data-public-request-status="'+r.id+'"><option value="new" '+(r.status==="new"?"selected":"")+ '>جديد</option><option value="contacted" '+(r.status==="contacted"?"selected":"")+ '>تم التواصل</option><option value="closed" '+(r.status==="closed"?"selected":"")+ '>مغلق</option></select></td></tr>').join("")||'<tr><td colspan="5" class="muted">لا توجد طلبات جديدة من الموقع حالياً.</td></tr>';}
 $("publicSubscriptionRequestRows").onchange=async e=>{const s=e.target.closest("[data-public-request-status]");if(!s)return;s.disabled=true;try{const {error}=await db.from("public_subscription_requests").update({status:s.value}).eq("id",s.dataset.publicRequestStatus);if(error)throw error;await refreshData();}catch(err){alert("تعذر تحديث حالة الطلب: "+err.message);s.disabled=false;}};
 function contactActionLinks(org){
  const actions=[];
  if(org.contact_email)actions.push('<a href="mailto:'+esc(org.contact_email)+'">البريد</a>');
  if(org.contact_phone)actions.push('<a href="tel:'+esc(org.contact_phone)+'">اتصال</a>');
- if(org.whatsapp_phone)actions.push('<a href="https://wa.me/'+esc(org.whatsapp_phone.replace(/\D/g,""))+'" target="_blank" rel="noopener">واتساب</a>');
+ if(org.whatsapp_phone)actions.push(whatsappAction(org.whatsapp_phone,"واتساب"));
  return actions.join(" · ")||"لم يضف العميل وسائل تواصل";
 }
 function renderInboxOrganizations(){
