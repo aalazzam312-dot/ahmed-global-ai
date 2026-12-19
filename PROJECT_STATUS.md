@@ -485,3 +485,9 @@ This section supersedes older contradictory status statements where noted; it re
 - The specification covers the guest lifecycle, reception, reservations, rooms, restaurants, facilities, workforce, finance, procurement, sales/marketing, communications, quality, security, analytics, multi-property operations, and AI-agent orchestration.
 - This is an approved target product specification only. It does not mean all 90 capabilities are implemented, integrated, or tested. External PMS/POS, booking channels, payments, telephony, WhatsApp, social, and accounting connections require customer authorization and end-to-end validation.
 - This decision does not alter the existing general subscription tiers or database entitlements, and does not change the public pricing UI. Usage quotas and third-party cost limits must be defined before commercial activation.
+
+## Package naming convention — 2026-12-19
+- Standardize sector package names across AHMAD GLOBAL AI: the basic tier is named **[Sector] — الباقة العادية**; the comprehensive tier is named **[Sector] — الباقة المميزة الشاملة**.
+- For hotels, the approved names are **باقة الفنادق العادية** ($400/month, 10 core systems) and **باقة الفنادق المميزة الشاملة** ($700/month, 90 listed capabilities).
+- Apply the same Arabic naming convention to every sector's comprehensive package, while tailoring its systems and services to that sector.
+- This is a naming/specification decision; customer-facing UI and database records have not been changed by this documentation update.
