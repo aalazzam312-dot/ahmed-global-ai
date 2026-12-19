@@ -76,6 +76,7 @@
 | Ingestion | 2+ | MB/min، زمن parsing، فشل الملفات |
 | Provider Router | 2+ | RPM/TPM، circuit state، failover |
 | Billing/Provisioning | 2+ | أحداث/ث، زمن كل مرحلة، retries |
+| Onboarding Agent | 2+ | جلسات إعداد متزامنة، زمن السؤال/الجواب، إكمال الإعداد |
 | Usage/Cost | 2+ | كتابة العدادات، دقة التسوية |
 | Observability | 2+ | ingest events/s، retention، alert delay |
 
