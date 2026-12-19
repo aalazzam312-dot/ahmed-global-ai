@@ -526,3 +526,23 @@ This section supersedes older contradictory status statements where noted; it re
 - Important verification limitation: Supabase deployment/bundling succeeded, but no authenticated owner live-provider test has yet been run from the dashboard. Provider secrets cannot be inspected by value from this tool. Do not mark any provider as healthy until the live test reports success.
 - Existing plan-level AI request/token caps remain active in the database. These are separate from provider quotas and can still stop customer requests when reached; they were not removed because unlimited use can create uncapped third-party API costs.
 - This rollout centralizes the AI model calls discovered in the deployed Edge Functions. It does not itself complete external operational integrations (hotel PMS, reservations, telephony, WhatsApp, payments, etc.), which require separate connected services and end-to-end tests.
+
+
+## 2026-12-19 — Engine Fleet architecture adopted
+
+The approved target architecture is an Engine Fleet, not a single monolithic AI engine. The target comprises twelve independently scalable domains: Orchestrator/Distribution, Conversation, Voice, Booking/Scheduling, Analytics/Reporting, Content/Design, Agents/Automation, Knowledge/RAG, Ingestion, Provider Router, Usage/Billing, and Observability/Self-Healing.
+
+Current verified implementation status:
+- Provider Router: deployed Supabase Edge Function v2. Supports primary + two legacy fallback slots + numbered provider slots 4–20 (20 provider slots total), weighted first selection, sequential fallback across up to five configured providers. Provider credentials and capacity are not verified merely by deployment.
+- Conversation: existing customer `ai-gateway` v40 now delegates model calls to the router while retaining its existing authentication, tenant, subscription, and usage checks. Its current router adapter buffers the provider response before emitting an SSE-compatible response; true token-by-token streaming and measured first-token latency are not yet verified.
+- Public assistant: `public-ai-assistant` v5 routes through the same provider router.
+- Admin diagnostics: `test-ai-providers` v12 can test configured provider slots with small live calls when invoked by an authenticated owner.
+- Orchestration, queues, per-engine workers, independent replica scaling, Redis/NATS, autoscaling, and bulkhead isolation: not implemented yet.
+- Voice, Booking, Analytics workers, Content workers, Agents workers, Knowledge/RAG indexing, Ingestion workers, dedicated Usage/Billing service, and Observability/Self-Healing workers: not implemented as independent engines yet. Existing related UI/functions are not proof of complete engine implementations.
+- No measured RPS, queue depth, p95/p99 latency, first-token latency, error rate, recovery time, 99.95% availability, or 10x load-test results are available. Do not claim these targets are met.
+- Existing plan-level AI request/token limits remain in force. Removing or raising them requires an explicit pricing/cost policy; provider failover does not remove third-party quotas or charges.
+- No per-engine monthly cost estimate is currently defensible because real workload, token distribution, call minutes, storage, concurrency, and provider prices have not been measured.
+- Railway account inspection found two pre-existing projects pointing to a different repository (`Providing-services-to-the-entire-world`); their latest deployments are FAILED at BUILD_IMAGE, each with no successful running deployment. They are not a production Engine Fleet for AHMAD GLOBAL AI and were not modified.
+- Deployment of a true worker fleet requires a runtime platform with independent services/replicas and a queue/cache layer. Provisioning such resources may incur charges; no paid infrastructure was created as part of this stage.
+
+The Engine Fleet rollout must proceed engine-by-engine with isolated queues, health checks, metrics, load tests, chaos tests, runbooks, and owner controls. The target SLAs (99.95%, first token <2s, visible errors <0.1%, recovery <2m, 10x forecast load) are targets only until supported by measured production evidence.
