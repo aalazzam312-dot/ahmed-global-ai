@@ -286,7 +286,62 @@ async function signOutOtherDevices(target){const b=target;b.disabled=true;try{co
 $("signOutOtherSessions").onclick=()=>signOutOtherDevices($("signOutOtherSessions"));
 $("settingsLanguage").onchange=()=>{};
 
-function openDashboardPanel(panelId){const nav=document.querySelector(`.navtab[data-panel="${panelId}"]`);if(!nav)return;document.querySelectorAll(".navtab").forEach(b=>b.classList.toggle("active",b===nav));document.querySelectorAll(".content-panel").forEach(p=>p.classList.toggle("hidden",p.id!==panelId));if(panelId==="settingsPanel")loadAccountSettings();}document.querySelectorAll(".navtab").forEach(btn=>btn.onclick=()=>openDashboardPanel(btn.dataset.panel));document.querySelectorAll("[data-goto]").forEach(btn=>btn.addEventListener("click",()=>openDashboardPanel(btn.dataset.goto)));
+
+const ENGINE_FLEET_ENDPOINT="https://ldqyfoydrlktvzgcxiqn.supabase.co/functions/v1/engine-fleet-control";
+async function engineFleetRequest(method="GET",body=null){
+ const {data,error}=await db.auth.getSession();
+ if(error||!data?.session?.access_token)throw new Error("انتهت جلسة الدخول. سجّل الدخول مجدداً.");
+ const response=await fetch(ENGINE_FLEET_ENDPOINT,{method,headers:{"Authorization":"Bearer "+data.session.access_token,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+ const payload=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(payload.error||("فشل الطلب ("+response.status+")."));
+ return payload;
+}
+function fleetSetText(id,value){const el=$(id);if(el)el.textContent=value;}
+async function loadEngineFleetPanel(){
+ const status=$("engineFleetStatus");if(status)status.textContent="جارٍ قراءة الإعدادات والطوابير الفعلية...";
+ try{
+  const data=await engineFleetRequest("GET");
+  const f=data.fleet||{};
+  fleetSetText("fleetDesiredState",f.enabled?"مفعّل":"متوقف");
+  fleetSetText("fleetComponents",Array.isArray(f.component_manifest)?f.component_manifest.length:"—");
+  fleetSetText("fleetDesiredWorkers",(f.min_workers??"—")+" / "+(f.max_workers??"—"));
+  fleetSetText("fleetHealthSamples",data.latest_measured_health?"متوفر":"لا توجد قياسات بعد");
+  $("fleetEnabled").value=String(!!f.enabled);
+  $("fleetMinWorkers").value=f.min_workers??1;
+  $("fleetMaxWorkers").value=f.max_workers??2;
+  $("fleetMaxConcurrency").value=f.resource_limits?.max_concurrency??20;
+  $("fleetMaxRetries").value=f.resource_limits?.max_retries??2;
+  const names={fleet_interactive:"طلبات العملاء الفورية",fleet_operations:"مهام التشغيل",fleet_background:"التحليلات والمهام الثقيلة"};
+  const rows=Array.isArray(data.queue_metrics)?data.queue_metrics:[];
+  $("fleetQueueRows").innerHTML=rows.map(q=>"<tr><td>"+esc(names[q.queue_name]||q.queue_name)+"</td><td>"+esc(String(q.queue_length??0))+"</td><td>"+esc(q.oldest_msg_age_sec==null?"—":String(q.oldest_msg_age_sec))+"</td></tr>").join("")||'<tr><td colspan="3">لا توجد بيانات للطوابير.</td></tr>';
+  if(status)status.textContent="تم تحميل إعدادات المنظومة وقراءة أطوال الطوابير من قاعدة البيانات. أعداد العمال النشطين غير متاحة لعدم تشغيل عمال مستقلين بعد.";
+ }catch(err){if(status)status.textContent="تعذر تحميل حالة المحركات: "+(err.message||String(err));}
+}
+$("engineFleetRefresh")?.addEventListener("click",loadEngineFleetPanel);
+$("engineFleetConfigForm")?.addEventListener("submit",async e=>{
+ e.preventDefault();const button=$("fleetSaveConfig");button.disabled=true;
+ try{
+  const payload=await engineFleetRequest("POST",{
+   enabled:$("fleetEnabled").value==="true",
+   min_workers:Number($("fleetMinWorkers").value),
+   max_workers:Number($("fleetMaxWorkers").value),
+   resource_limits:{max_concurrency:Number($("fleetMaxConcurrency").value),request_timeout_ms:45000,max_retries:Number($("fleetMaxRetries").value)}
+  });
+  $("engineFleetStatus").textContent="تم حفظ الإعدادات بنجاح. رقم الإصدار: "+payload.fleet.config_version+" — هذه إعدادات مطلوبة وليست عمالاً منشورين.";
+  await loadEngineFleetPanel();
+ }catch(err){$("engineFleetStatus").textContent="تعذر حفظ الإعدادات: "+(err.message||String(err));}
+ finally{button.disabled=false;}
+});
+$("engineFleetQueueTest")?.addEventListener("click",async()=>{
+ const button=$("engineFleetQueueTest");button.disabled=true;$("engineFleetTestResult").textContent="جارٍ اختبار الطابور...";
+ try{
+  const result=await engineFleetRequest("POST",{action:"queue_self_test"});
+  $("engineFleetTestResult").textContent=JSON.stringify(result.queue_test,null,2);
+  await loadEngineFleetPanel();
+ }catch(err){$("engineFleetTestResult").textContent="فشل الاختبار: "+(err.message||String(err));}
+ finally{button.disabled=false;}
+});
+\nfunction openDashboardPanel(panelId){const nav=document.querySelector(`.navtab[data-panel="${panelId}"]`);if(!nav)return;document.querySelectorAll(".navtab").forEach(b=>b.classList.toggle("active",b===nav));document.querySelectorAll(".content-panel").forEach(p=>p.classList.toggle("hidden",p.id!==panelId));if(panelId==="settingsPanel")loadAccountSettings();if(panelId==="engineFleetPanel")loadEngineFleetPanel();}document.querySelectorAll(".navtab").forEach(btn=>btn.onclick=()=>openDashboardPanel(btn.dataset.panel));document.querySelectorAll("[data-goto]").forEach(btn=>btn.addEventListener("click",()=>openDashboardPanel(btn.dataset.goto)));
 document.querySelectorAll("[data-sidebar-logout]").forEach(btn=>btn.addEventListener("click",()=>$("logoutBtn").click()));
 document.querySelectorAll(".chart-periods button").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".chart-periods button").forEach(item=>item.classList.toggle("active",item===btn));revenuePeriod=btn.dataset.period||"month";renderRevenueChart();}));
 $("year").textContent=new Date().getFullYear();$("startDate").value=new Date().toISOString().slice(0,10);$("endDate").value=new Date(Date.now()+30*86400000).toISOString().slice(0,10);$("orgSubscriptionStart").value=new Date().toISOString().slice(0,10);$("orgSubscriptionEnd").value=new Date(Date.now()+30*86400000).toISOString().slice(0,10);
