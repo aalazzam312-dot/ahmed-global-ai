@@ -305,13 +305,13 @@ async function loadEngineFleetPanel(){
   fleetSetText("fleetDesiredState",f.enabled?"مفعّل":"متوقف");
   fleetSetText("fleetComponents",Array.isArray(f.component_manifest)?f.component_manifest.length:"—");
   fleetSetText("fleetDesiredWorkers",(f.min_workers??"—")+" / "+(f.max_workers??"—"));
-  fleetSetText("fleetHealthSamples",data.latest_measured_health?"متوفر":"لا توجد قياسات بعد");
+  fleetSetText("fleetHealthSamples",data.latest_measured_health?(data.latest_measured_health.status+" · "+(data.latest_measured_health.active_workers??0)+" عامل مقاس"):"لا توجد قياسات بعد");
   $("fleetEnabled").value=String(!!f.enabled);
   $("fleetMinWorkers").value=f.min_workers??1;
   $("fleetMaxWorkers").value=f.max_workers??2;
   $("fleetMaxConcurrency").value=f.resource_limits?.max_concurrency??20;
   $("fleetMaxRetries").value=f.resource_limits?.max_retries??2;
-  const names={fleet_interactive:"طلبات العملاء الفورية",fleet_operations:"مهام التشغيل",fleet_background:"التحليلات والمهام الثقيلة"};
+  const names={fleet_interactive:"طلبات العملاء الفورية",fleet_operations:"مهام التشغيل",fleet_background:"التحليلات والمهام الثقيلة",fleet_dead_letter:"المهام المعزولة بعد الفشل"};
   const rows=Array.isArray(data.queue_metrics)?data.queue_metrics:[];
   $("fleetQueueRows").innerHTML=rows.map(q=>"<tr><td>"+esc(names[q.queue_name]||q.queue_name)+"</td><td>"+esc(String(q.queue_length??0))+"</td><td>"+esc(q.oldest_msg_age_sec==null?"—":String(q.oldest_msg_age_sec))+"</td></tr>").join("")||'<tr><td colspan="3">لا توجد بيانات للطوابير.</td></tr>';
   if(status)status.textContent="تم تحميل إعدادات المنظومة وقراءة أطوال الطوابير من قاعدة البيانات. أعداد العمال النشطين غير متاحة لعدم تشغيل عمال مستقلين بعد.";
