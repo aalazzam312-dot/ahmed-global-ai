@@ -1,3 +1,15 @@
+# Latest confirmed execution — Unified Central Engine Fleet (2026-12-19)
+
+- The owner's requirement is one unified central AI intelligence fabric: a large cooperating group of engines that supports the entire AHMAD GLOBAL AI platform together. The twelve manifest entries are cooperating capabilities, not twelve separate customer-facing feature engines.
+- Applied Supabase migration `create_unified_engine_fleet_control_plane` successfully to project `ldqyfoydrlktvzgcxiqn`.
+- Created tables `public.engine_fleet_config`, `public.engine_fleet_health`, `public.engine_fleet_audit`, and `public.engine_fleet_jobs`; RLS is enabled on all four. No broad client policies were added.
+- Seeded the unified fleet configuration (`fleet_key=unified_core`): enabled desired state, config version 1, 12 cooperating capability entries, desired min/max worker values 1/2. These are configuration defaults, not deployed replicas.
+- Verified immediately after migration: 12 manifest entries, 0 health snapshots, 0 jobs. No telemetry has been fabricated.
+- The jobs table is only a durable job ledger/queue foundation. No production worker claims or processes jobs yet; no Redis/NATS queue or worker fleet was provisioned.
+- Committed migration source to GitHub: `supabase/migrations/20261219200000_create_unified_engine_fleet_control_plane.sql` (commit `9ab2f76ad446736d96506edc5090fc655d0f1710`).
+- Replaced the architecture document with the unified-fleet model and explicit production acceptance gates. The existing provider-router/gateway function versions and known limits remain as documented there.
+- No paid infrastructure was created. No 99.95% uptime, never-stop guarantee, 10x capacity, first-token target, or true streaming claim is certified.
+
 # Latest owner decision — 2026-12-19
 - The owner cancelled the entire 40-video customer guide deliverable. It is removed from the active launch scope and is no longer a commercial launch blocker.
 - The 40-video player, list, and navigation controls were removed from `workspace.html`; no video files were uploaded and the empty Storage bucket was left untouched.
