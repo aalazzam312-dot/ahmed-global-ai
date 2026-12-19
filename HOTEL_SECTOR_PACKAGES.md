@@ -3,16 +3,21 @@
 **Decision date:** 2026-12-19  
 **Status:** Approved hotel-sector product specification (scope/design), not a claim that every listed feature is implemented or live.
 
+## Naming convention
+- The standard package name is **[Sector] — الباقة العادية**.
+- The comprehensive package name is **[Sector] — الباقة المميزة الشاملة**. Apply this naming consistently to every sector's comprehensive package across AHMAD GLOBAL AI.
+- For hotels, use **باقة الفنادق العادية** ($400/month) and **باقة الفنادق المميزة الشاملة** ($700/month).
+
 ## Pricing and positioning
 
 | Package | Price | Scope |
 |---|---:|---|
-| Hotel Basic | $400/month | 10 core hotel systems |
-| Hotel Premium | $700/month | Comprehensive hotel operating suite: all 10 Basic systems plus the 80 advanced capabilities below (90 listed capabilities in total) |
+| Hotel Basic — الباقة العادية | $400/month | 10 core hotel systems |
+| Hotel Premium — الباقة المميزة الشاملة | $700/month | Comprehensive hotel operating suite: all 10 Basic systems plus the 80 advanced capabilities below (90 listed capabilities in total) |
 
 These are **sector-specific hotel packages**. They do not replace or rename the platform's existing general subscription tiers in the database.
 
-## Hotel Basic — $400/month (10 core systems)
+## Hotel Basic — الباقة العادية — $400/month (10 core systems)
 
 1. Smart reception and guest inquiries.
 2. Customer service, questions, and complaint intake.
@@ -25,9 +30,9 @@ These are **sector-specific hotel packages**. They do not replace or rename the 
 9. Request/task tracking through completion.
 10. Basic daily operational reports.
 
-## Hotel Premium — $700/month (comprehensive)
+## Hotel Premium — الباقة المميزة الشاملة — $700/month (comprehensive)
 
-Includes all 10 Hotel Basic systems, plus the following 80 advanced capabilities.
+Includes all 10 Hotel Basic — الباقة العادية systems, plus the following 80 advanced capabilities.
 
 ### A. Hotel leadership and operations
 11. AI hotel manager coordinating departments and specialist agents.
