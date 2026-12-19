@@ -1,5 +1,55 @@
 # Latest owner decision — 2026-12-19
 - The owner cancelled the entire 40-video customer guide deliverable. It is removed from the active launch scope and is no longer a commercial launch blocker.
+- The 40-video player, list, and navigation controls were removed from `workspace.html`; no video files were uploaded and the empty Storage bucket was left untouched.
+- Historical checkpoints below may mention the former video task. Those entries are historical only and do not represent current requirements.
+- Work proceeds one task at a time. Complete tasks available through connected GitHub/Supabase capabilities first; defer owner-only dashboard access, external credentials, account verification, legal approval, and real payment/provider accounts until last.
+
+# AHMAD GLOBAL AI — Project Status
+
+Updated: 2026-12-19 (latest execution)
+
+## Latest confirmed execution
+- GitHub Actions Pages workflow #642 (`50484948174`) completed successfully. All steps passed: checkout, JavaScript syntax checks (`node --check app.js`, `node --check workspace.js`), Pages configuration, artifact upload, artifact indexing, and Deploy.
+- Supabase project `ldqyfoydrlktvzgcxiqn` reports `ACTIVE_HEALTHY` in `eu-central-1`.
+- Supabase lists 13 Edge Functions as `ACTIVE`. `ai-gateway` is version 31; `test-ai-providers` is version 4 with JWT verification enabled.
+- The provider-neutral owner test changes are deployed. This does not prove a successful live provider response; `AI_API_KEY` presence/validity remains unverified.
+- Added database index `public.customer_requests_user_id_idx` to cover the `customer_requests.user_id` foreign key. Applied successfully as Supabase migration `add_customer_requests_user_id_index`; matching source file is `supabase/migrations/20261219010000_add_customer_requests_user_id_index.sql` in GitHub.
+- Fresh performance issue scan now identifies the two overlapping permissive `bookings` policies as warnings and unused indexes as informational. The `customer_requests.user_id` index is present; its unused-index notice is expected until real workload uses it. No indexes were deleted.
+- Fresh security issue scan still reports 17 authenticated-executable SECURITY DEFINER RPC warnings and two Auth warnings: leaked-password protection disabled and email OTP expiry longer than recommended. The RPCs were not blindly revoked because they are application endpoints; targeted adversarial tests remain required. No Auth settings or grants were weakened.
+- Reviewed 17 flagged function definitions and grants in the current database. They deny `anon` execution and use an empty `search_path`; the reviewed function bodies contain user/session/admin/ownership/organization checks appropriate to their role. This source review is not a substitute for live adversarial API testing.
+- The two overlapping `bookings` policies were not consolidated because doing so safely requires a policy-equivalence test against the organization-member and owner access paths. No access policy was weakened.
+- `GO_TO_MARKET_10_CUSTOMERS.md` contains the ten-customer revenue target, truthful demo rules, and a 30-day sales workflow. It is a plan, not evidence of leads contacted or sales achieved.
+
+## Still blocked on owner/provider action or live session
+1. Add and validate `AI_API_KEY` (and optional `AI_API_BASE_URL` / `AI_MODEL`) in Supabase Edge Function secrets; then run the owner-only provider test and a real customer AI request.
+2. Configure verified SMTP sender and test email OTP/recovery delivery.
+3. Configure Twilio Verify secrets and test SMS/WhatsApp with an authorized phone.
+4. Enable leaked-password protection and reduce email OTP expiry in Supabase Auth settings.
+5. Complete a live owner/customer browser journey, including owner denial for non-owner accounts, phone verification, document upload, tenant isolation, subscription lifecycle, and inbox delivery.
+6. Select a supported licensed payment provider, complete KYC, test checkout/webhooks, and configure payout/bank details. Do not represent manual bank/Orange Money requests as card payments.
+7. Obtain legal review and approve the Arabic/English Terms, Privacy, and Refunds pages for the actual legal entity and markets.
+8. Provide domain/DNS access if a custom domain is required; complete Search Console/Bing account-only submissions if requested.
+9. Build/sign/test native Android/iOS packages only if store distribution remains in launch scope.
+
+## Commercial status
+- No genuine customer or paid subscription is proven by the latest known database snapshot; three public subscription requests were owner tests, not customers.
+- No successful live AI response, SMTP delivery, SMS/WhatsApp delivery, real payment, payout, or external booking/CRM action is proven.
+- The video-guide task is cancelled and must not be reintroduced.
+- The platform is deployed, but commercial launch is **not yet certified**. Do not count interest requests as customers, simulations as payments, or expected revenue as collected revenue.
+
+## Safety and change policy
+- No secrets are stored in frontend files or this status document.
+- No customer data was fabricated or deleted.
+- No broad RLS policy, RPC grant, Auth control, or payment setting was weakened to silence an advisor warning.
+- Preserve the current paid plan tiers in the live database: Starter $400, Professional $500, Business $600, Enterprise $700, Ultimate $1,300; Free Trial 48h remains $0. Verify live data before changing prices.
+
+## Historical project notes
+Earlier detailed checkpoints remain below for traceability. They may contain superseded counts, function versions, deployment runs, or older task states. The latest confirmed execution section above takes precedence where they conflict.
+
+---
+
+# Latest owner decision — 2026-12-19
+- The owner cancelled the entire 40-video customer guide deliverable. It is removed from the active launch scope and is no longer a commercial launch blocker.
 - The 40-video player, list, and navigation controls were removed from `workspace.html` in commit `f3eb99a`. No video files were uploaded; the empty Storage bucket was left untouched.
 - Historical checkpoints below may mention the former video task. Those entries are retained as historical records and do not represent current work requirements.
 - Work should proceed one task at a time. Complete tasks that can be done with connected GitHub/Supabase capabilities first; defer tasks that require owner-only dashboard access, external credentials, account verification, legal approval, or real payment/provider accounts until last.
