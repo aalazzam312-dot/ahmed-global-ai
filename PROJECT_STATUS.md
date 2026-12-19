@@ -22,11 +22,11 @@
 - Historical checkpoints below may mention the former video task. Those entries are historical only and do not represent current requirements.
 - Work proceeds one task at a time. Complete tasks available through connected GitHub/Supabase capabilities first; defer owner-only dashboard access, external credentials, account verification, legal approval, and real payment/provider accounts until last.
 
-# AHMAD GLOBAL AI — Project Status
+# AHMAD GLOBAL AI — Historical project checkpoint (superseded by the latest execution summary above)
 
-Updated: 2026-12-19 (latest execution)
+Checkpoint date: 2026-12-19
 
-## Latest confirmed execution
+## Earlier execution checkpoint
 - GitHub Actions Pages workflow #642 (`50484948174`) completed successfully. All steps passed: checkout, JavaScript syntax checks (`node --check app.js`, `node --check workspace.js`), Pages configuration, artifact upload, artifact indexing, and Deploy.
 - Supabase project `ldqyfoydrlktvzgcxiqn` reports `ACTIVE_HEALTHY` in `eu-central-1`.
 - Supabase lists 13 Edge Functions as `ACTIVE`. `ai-gateway` is version 31; `test-ai-providers` is version 4 with JWT verification enabled.
