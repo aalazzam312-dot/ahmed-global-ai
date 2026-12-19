@@ -50,7 +50,7 @@ button.secondary,.button.secondary{background:#eef1f6;color:#344054}button:disab
 <section id="setup" class="panel hidden"><h1>إكمال إعداد الشركة</h1><p>أدخل معلومات شركتك لإنشاء مساحة العمل الخاصة بها.</p><form id="setupForm"><div class="grid"><label>اسم الشركة<input id="setupOrgName" required maxlength="160"></label><label>الدولة<input id="setupCountry" required></label><label>النشاط<input id="setupIndustry" required></label><label>اللغة<select id="setupLanguage"><option value="ar">العربية</option><option value="en">English</option></select></label></div><button>إنشاء مساحة العمل</button></form><div id="setupNotice" class="notice"></div></section>
 <section id="workspace" class="hidden">
 <div class="panel"><div class="row"><div><h1 id="orgTitle">مساحة العمل</h1><p id="orgMeta" class="muted"></p></div><select id="orgPicker" aria-label="اختيار المؤسسة"></select></div><div id="workspaceNotice" class="notice">تم تسجيل الدخول.</div></div>
-<div class="panel"><div class="row"><div><h2>تحتاج مساعدة فورية؟</h2><p class="muted">افتح المساعد الذكي واسأله عن إعداد شركتك وأنظمتك وخدمات المنصة.</p></div><a class="button" href="#aiAssistantPanel">تحدث مع المساعد الذكي</a></div></div>
+<div class="panel"><div class="row"><div><h2>تحتاج مساعدة فورية؟</h2><p class="muted">افتح المساعد الذكي واسأله عن إعداد شركتك وأنظمتك وخدمات المنصة.</p></div><button id="openAiAssistantBtn" type="button">تحدث مع المساعد الذكي الآن</button></div></div>
 
 <div id="supportPanel" class="panel hidden">
 <h2>إذن مؤقت للدعم الفني</h2>
@@ -78,5 +78,5 @@ button.secondary,.button.secondary{background:#eef1f6;color:#344054}button:disab
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 </script>
-\n<script src="./workspace.js?v=20261212-customer-upgrade-1"></script>
+\n<script src="./workspace.js?v=20261219-ai-assistant-2"></script>
 </body></html>
