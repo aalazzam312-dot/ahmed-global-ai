@@ -8,6 +8,8 @@
 - The jobs table is only a durable job ledger/queue foundation. No production worker claims or processes jobs yet; no Redis/NATS queue or worker fleet was provisioned.
 - Committed migration source to GitHub: `supabase/migrations/20261219200000_create_unified_engine_fleet_control_plane.sql` (commit `9ab2f76ad446736d96506edc5090fc655d0f1710`).
 - Replaced the architecture document with the unified-fleet model and explicit production acceptance gates. The existing provider-router/gateway function versions and known limits remain as documented there.
+- Deployed Supabase Edge Function `engine-fleet-control` v1 ACTIVE with JWT verification enabled. It checks the signed-in user's identity and existing `is_admin()` authorization before exposing fleet configuration/telemetry or accepting configuration changes; configuration changes are version-checked and audited.
+- The control API has been deployed but has not yet been exercised through an authenticated owner browser session. The owner dashboard UI is not yet wired to it.
 - No paid infrastructure was created. No 99.95% uptime, never-stop guarantee, 10x capacity, first-token target, or true streaming claim is certified.
 
 # Latest owner decision — 2026-12-19
