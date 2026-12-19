@@ -73,19 +73,19 @@ No system can honestly guarantee never to stop. Multi-region failover, redundant
 - Four durable PGMQ queues are active: interactive, operations, background, and dead-letter. Server-only RPCs provide enqueue/read/archive/metrics. Single-queue and three-queue parallel end-to-end tests passed; all messages were archived. An invalid worker token was rejected with HTTP 401.
 - `engine-fleet-worker` v1 is an active scheduled Edge Function consumer. `pg_cron` + `pg_net` invoke it every 15 seconds with a 60-second HTTP timeout. Each invocation reads at most one message from each of the three working queues; AI completion jobs call the provider router, retry with a 120-second visibility timeout, and dead-letter after three failed reads. Thirteen successful cron runs were observed at the last check.
 - Seventeen low-load worker health snapshots averaged 134.8 ms invocation duration with p95 240.6 ms over approximately three minutes. These are diagnostic worker timings, not customer AI latency or load capacity.
-- Capacity boundary: this is a single scheduled serverless worker invocation, not multiple independently autoscaling replicas. At most three queue messages are claimed per invocation. No load test or autoscaling evidence exists.
-- Existing customer `ai-gateway` traffic still uses its direct provider-router path. The queue supports `ai_completion` jobs, but customer gateway/front-end enqueue-and-poll integration is not complete.
-- GitHub Pages deployment run 684 for commit `78e6aa2e69b8d97a67408a2aaa841b97e74381d2` succeeded; frontend validation run 71 succeeded. Owner browser verification still requires the real owner session.
-- This is one scheduled serverless consumer invocation every 15 seconds, not multiple independently autoscaling replicas. Existing customer `ai-gateway` requests still use the direct provider-router path; async queue enqueue-and-poll integration for customer traffic remains outstanding. No high-concurrency/load/chaos/10x test, multi-region redundancy, or production-scale certification exists. No Railway worker fleet or paid infrastructure was provisioned.
+- Capacity boundary: this is one scheduled serverless worker invocation every 15 seconds, not multiple independently autoscaling replicas. At most three queue messages are claimed per invocation. No load test or autoscaling evidence exists.
+- Existing customer `ai-gateway` requests still use their direct provider-router path; the async queue enqueue-and-poll path is not yet connected to customer traffic. The worker is ready to process validated `ai_completion` queue messages, but that does not mean all customer requests currently use the queue.
+- GitHub Pages deployment run 684 for commit `78e6aa2e69b8d97a67408a2aaa841b97e74381d2` succeeded; frontend validation run 71 succeeded. The owner panel is deployed, but positive testing from the real authenticated owner browser session remains outstanding.
+- No high-concurrency/load/chaos/10x test, multi-region redundancy, or production-scale certification exists. No Railway worker fleet or paid infrastructure was provisioned.
 
 ## 7. Acceptance gates before calling it production-ready
 
 1. Verify provider secrets by safe presence/validity checks and run live owner-approved provider tests without exposing values.
-2. Establish a real durable queue and worker runtime, then prove jobs are claimed, retried, deduplicated and dead-lettered.
-3. Connect the unified orchestrator to the shared intelligence fabric and preserve auth, subscription, tenant isolation and usage controls.
-4. Measure concurrent requests, first-token latency, p50/p95/p99, errors, queue age, throughput and cost.
+2. Integrate asynchronous enqueue-and-poll into suitable customer/background workflows while preserving the synchronous fast path for interactive conversations.
+3. Prove idempotency, retries, dead-letter handling and tenant isolation with real queued business jobs and controlled failure injection.
+4. Measure concurrent requests, first-token latency, p50/p95/p99, errors, queue age, throughput and cost under representative 1x/2x/10x workloads.
 5. Test provider outage, worker termination, queue interruption, database connection pressure and recovery.
-6. Verify owner controls, audit trail, rollback and truthful live telemetry.
+6. Complete positive owner-session tests for the dashboard, audit trail, rollback and truthful live telemetry.
 7. Only publish availability or capacity claims after an adequately long measurement window and repeatable test reports.
 
 ## 8. Cost and deployment policy
