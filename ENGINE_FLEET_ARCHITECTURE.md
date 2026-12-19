@@ -67,6 +67,7 @@ No system can honestly guarantee never to stop. Multi-region failover, redundant
 - `ai-gateway` v40 is ACTIVE and routes through the provider router while retaining existing authentication, subscription, tenant and usage checks. Its current response adapter buffers the model response before emitting an SSE-compatible payload; true token-by-token streaming is not established.
 - `public-ai-assistant` v5 is ACTIVE and uses the same provider router.
 - `test-ai-providers` v12 is ACTIVE; a live owner-authorized provider test is still required.
+- Supabase Edge Function `engine-fleet-control` v1 is ACTIVE with JWT verification. It validates the caller using the existing `is_admin()` authorization check and exposes fleet configuration/telemetry plus versioned, audited configuration updates. Authenticated owner browser testing and owner-dashboard UI wiring remain outstanding.
 - The Supabase database now has a unified fleet control-plane foundation: `engine_fleet_config`, `engine_fleet_health`, `engine_fleet_audit`, and `engine_fleet_jobs`. The configuration row is seeded with one unified fleet and a twelve-capability manifest.
 - Verified database state after migration: fleet key `unified_core`, enabled desired state, config version 1, 12 manifest components, zero measured health snapshots and zero jobs.
 - The jobs table is a durable job ledger/queue foundation only. No worker currently claims jobs; it must not be described as an operational distributed queue.
