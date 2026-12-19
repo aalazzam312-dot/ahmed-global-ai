@@ -400,3 +400,13 @@ This section supersedes older contradictory status statements where noted; it re
 - Unified logs for the latest 24 hours contain Postgres and PgBouncer entries but no `function_edge_logs` source. Therefore there is no log evidence in this window proving successful AI-provider, SMS, WhatsApp, or email delivery.
 - The connected Supabase actions available in this session do not expose project-secret management or Auth SMTP configuration. No provider credentials were generated, guessed, exposed, or overwritten. AI provider calls, Twilio delivery, and SMTP delivery remain unverified until valid provider credentials and a live authenticated test are available.
 - No production database policies, customer records, or Edge Functions were modified in this snapshot. This is a verification record, not a claim that external message delivery is operational.
+
+
+## Follow-up execution check — 2026-12-19 10:34 Asia/Amman
+
+- Re-read the production Supabase project metadata: project `ldqyfoydrlktvzgcxiqn` is `ACTIVE_HEALTHY` in `eu-central-1`.
+- Re-read the deployed `ai-provider-status` Edge Function source (ACTIVE, version 14). It requires an authenticated owner session and reports whether `AI_API_KEY` exists; this function does not expose secret values.
+- Re-read the deployed `ai-gateway` source. It requires an authenticated user, an active registered AI system, quota reservation, and server-side `AI_API_KEY`; default model is `gemini-2.5-flash` and default OpenAI-compatible base URL is Google's Gemini endpoint. It returns a configuration error if the API key is absent and cannot produce a real model answer without a valid key.
+- Rechecked GitHub Actions: latest Pages workflow run #636 (commit `ebf674b1a8e3e10ca1b3bee5715b5a0e571b6be2`) is `completed / success`. This verifies the repository deployment workflow, not third-party provider delivery or browser behavior.
+- The available connected Supabase actions still provide no project-secret write/read action and no SMTP configuration action. Therefore no AI key, Tavily key, Twilio credentials, or SMTP credentials were created or changed. No credentials were fabricated and no production auth/security policies were weakened.
+- No authenticated owner session or live provider credential was available in this check, so it would be unsafe and misleading to claim a successful AI response or WhatsApp/SMS/email delivery.
