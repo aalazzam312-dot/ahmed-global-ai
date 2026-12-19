@@ -22,8 +22,6 @@ button.secondary,.button.secondary{background:#eef1f6;color:#344054}button:disab
 @media(max-width:600px){.wrap{margin:14px auto}.panel{padding:16px}header{align-items:flex-start;flex-direction:column}.brand-avatar{width:52px;height:52px;flex-basis:52px}}
  .otp-grid{display:flex;gap:8px;direction:ltr;justify-content:flex-start;margin-top:6px}.otp-cell{width:44px;max-width:14vw;text-align:center;font-size:22px;font-weight:800;padding:10px 4px;margin:0}
 
-.guide-videos{border:2px solid #d9e5ff}.guide-count{background:#edf3ff;color:#174ea6;border-radius:999px;padding:7px 12px;font-weight:800;white-space:nowrap}.guide-player-wrap{background:#0b1b3a;border-radius:14px;padding:10px;margin:14px 0}.guide-player-wrap video{display:block;width:100%;max-height:480px;aspect-ratio:16/9;background:#071326;border-radius:9px}.guide-player-info{display:grid;gap:5px;color:#fff;padding:10px 4px 4px}.guide-player-info span{color:#d6deeb;font-size:13px}.guide-video-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;max-height:340px;overflow:auto;padding:2px}.guide-video-item{display:flex;align-items:center;gap:10px;text-align:right;background:#f7f9fc;color:#25324a;border:1px solid #e4eaf3;padding:10px;border-radius:10px;font-weight:600}.guide-video-item.active{background:#eaf1ff;border-color:#1e6bff;color:#124db4}.guide-video-number{display:grid;place-items:center;min-width:30px;height:30px;border-radius:8px;background:#e4eaf3;color:#17315b;font-size:12px}.guide-controls{justify-content:flex-start;margin-top:12px}
-@media(max-width:600px){.guide-video-list{grid-template-columns:1fr}.guide-player-wrap video{max-height:260px}}
 </style>
 <meta name="theme-color" content="#10264a">
 <link rel="icon" type="image/svg+xml" href="/ahmed-global-ai/favicon-48x48.png?v=20261216-profile">
@@ -53,51 +51,6 @@ button.secondary,.button.secondary{background:#eef1f6;color:#344054}button:disab
 <section id="workspace" class="hidden">
 <div class="panel"><div class="row"><div><h1 id="orgTitle">مساحة العمل</h1><p id="orgMeta" class="muted"></p></div><select id="orgPicker" aria-label="اختيار المؤسسة"></select></div><div id="workspaceNotice" class="notice">تم تسجيل الدخول.</div></div>
 
-<section id="customerGuideVideos" class="panel guide-videos" aria-labelledby="guideVideosTitle">
- <div class="row"><div><h2 id="guideVideosTitle">شاهد شرح المنصة</h2><p>دليل مرئي لخدمات المنصة وطريقة الاستفادة منها — 40 فيديو مرتبة.</p></div><span class="guide-count">40 فيديو</span></div>
- <div class="guide-player-wrap"><video id="guideVideoPlayer" controls playsinline preload="metadata" poster="./icon-512.png" aria-label="فيديو شرح المنصة"></video><div class="guide-player-info"><strong id="guideVideoTitle">01 — منصة ذكاء اصطناعي لأعمالك</strong><span id="guideVideoStatus" role="status">تم تجهيز قائمة الشروحات. ملفات الفيديو لم تُنشر على الموقع بعد.</span></div></div>
- <div class="guide-video-list" id="guideVideoList"><button type="button" class="guide-video-item active" data-video-index="0" aria-pressed="true"><span class="guide-video-number">01</span><span>منصة ذكاء اصطناعي لأعمالك</span></button>
-<button type="button" class="guide-video-item" data-video-index="1" aria-pressed="false"><span class="guide-video-number">02</span><span>رد فوري على الرسائل</span></button>
-<button type="button" class="guide-video-item" data-video-index="2" aria-pressed="false"><span class="guide-video-number">03</span><span>لا تفوّت مكالمة</span></button>
-<button type="button" class="guide-video-item" data-video-index="3" aria-pressed="false"><span class="guide-video-number">04</span><span>حجوزات منظمة</span></button>
-<button type="button" class="guide-video-item" data-video-index="4" aria-pressed="false"><span class="guide-video-number">05</span><span>تذكيرات للزبائن</span></button>
-<button type="button" class="guide-video-item" data-video-index="5" aria-pressed="false"><span class="guide-video-number">06</span><span>بيانات بلا إدخال يدوي</span></button>
-<button type="button" class="guide-video-item" data-video-index="6" aria-pressed="false"><span class="guide-video-number">07</span><span>تقارير جاهزة</span></button>
-<button type="button" class="guide-video-item" data-video-index="7" aria-pressed="false"><span class="guide-video-number">08</span><span>تحليلات واضحة</span></button>
-<button type="button" class="guide-video-item" data-video-index="8" aria-pressed="false"><span class="guide-video-number">09</span><span>منشورات في ثوانٍ</span></button>
-<button type="button" class="guide-video-item" data-video-index="9" aria-pressed="false"><span class="guide-video-number">10</span><span>أفكار تصاميم وعروض</span></button>
-<button type="button" class="guide-video-item" data-video-index="10" aria-pressed="false"><span class="guide-video-number">11</span><span>وكلاء أتمتة</span></button>
-<button type="button" class="guide-video-item" data-video-index="11" aria-pressed="false"><span class="guide-video-number">12</span><span>مساعدك الذكي</span></button>
-<button type="button" class="guide-video-item" data-video-index="12" aria-pressed="false"><span class="guide-video-number">13</span><span>بلغتك</span></button>
-<button type="button" class="guide-video-item" data-video-index="13" aria-pressed="false"><span class="guide-video-number">14</span><span>لعملاء من دول كثيرة</span></button>
-<button type="button" class="guide-video-item" data-video-index="14" aria-pressed="false"><span class="guide-video-number">15</span><span>بياناتك لك وحدك</span></button>
-<button type="button" class="guide-video-item" data-video-index="15" aria-pressed="false"><span class="guide-video-number">16</span><span>تشفير وتحقق بخطوتين</span></button>
-<button type="button" class="guide-video-item" data-video-index="16" aria-pressed="false"><span class="guide-video-number">17</span><span>مساحة عمل خاصة</span></button>
-<button type="button" class="guide-video-item" data-video-index="17" aria-pressed="false"><span class="guide-video-number">18</span><span>ابدأ برابط</span></button>
-<button type="button" class="guide-video-item" data-video-index="18" aria-pressed="false"><span class="guide-video-number">19</span><span>جرّب قبل التفعيل</span></button>
-<button type="button" class="guide-video-item" data-video-index="19" aria-pressed="false"><span class="guide-video-number">20</span><span>ساعات توفرها</span></button>
-<button type="button" class="guide-video-item" data-video-index="20" aria-pressed="false"><span class="guide-video-number">21</span><span>مهام الرد والمتابعة</span></button>
-<button type="button" class="guide-video-item" data-video-index="21" aria-pressed="false"><span class="guide-video-number">22</span><span>للفنادق</span></button>
-<button type="button" class="guide-video-item" data-video-index="22" aria-pressed="false"><span class="guide-video-number">23</span><span>للمطاعم</span></button>
-<button type="button" class="guide-video-item" data-video-index="23" aria-pressed="false"><span class="guide-video-number">24</span><span>للمتاجر</span></button>
-<button type="button" class="guide-video-item" data-video-index="24" aria-pressed="false"><span class="guide-video-number">25</span><span>للشركات</span></button>
-<button type="button" class="guide-video-item" data-video-index="25" aria-pressed="false"><span class="guide-video-number">26</span><span>للعيادات والصالونات</span></button>
-<button type="button" class="guide-video-item" data-video-index="26" aria-pressed="false"><span class="guide-video-number">27</span><span>Starter — 400$</span></button>
-<button type="button" class="guide-video-item" data-video-index="27" aria-pressed="false"><span class="guide-video-number">28</span><span>Professional — 500$</span></button>
-<button type="button" class="guide-video-item" data-video-index="28" aria-pressed="false"><span class="guide-video-number">29</span><span>Business — 600$</span></button>
-<button type="button" class="guide-video-item" data-video-index="29" aria-pressed="false"><span class="guide-video-number">30</span><span>Enterprise — 700$</span></button>
-<button type="button" class="guide-video-item" data-video-index="30" aria-pressed="false"><span class="guide-video-number">31</span><span>Ultimate — 1300$</span></button>
-<button type="button" class="guide-video-item" data-video-index="31" aria-pressed="false"><span class="guide-video-number">32</span><span>CRM — 80$</span></button>
-<button type="button" class="guide-video-item" data-video-index="32" aria-pressed="false"><span class="guide-video-number">33</span><span>الفواتير والمحاسبة — 100$</span></button>
-<button type="button" class="guide-video-item" data-video-index="33" aria-pressed="false"><span class="guide-video-number">34</span><span>المخزون — 90$</span></button>
-<button type="button" class="guide-video-item" data-video-index="34" aria-pressed="false"><span class="guide-video-number">35</span><span>الموارد البشرية — 90$</span></button>
-<button type="button" class="guide-video-item" data-video-index="35" aria-pressed="false"><span class="guide-video-number">36</span><span>فنادق ومطاعم — 150$</span></button>
-<button type="button" class="guide-video-item" data-video-index="36" aria-pressed="false"><span class="guide-video-number">37</span><span>لوحة تحكم واحدة</span></button>
-<button type="button" class="guide-video-item" data-video-index="37" aria-pressed="false"><span class="guide-video-number">38</span><span>دعم يرافقك</span></button>
-<button type="button" class="guide-video-item" data-video-index="38" aria-pressed="false"><span class="guide-video-number">39</span><span>ثلاث خطوات</span></button>
-<button type="button" class="guide-video-item" data-video-index="39" aria-pressed="false"><span class="guide-video-number">40</span><span>ابدأ اليوم</span></button></div>
- <div class="row guide-controls"><button type="button" class="secondary" id="guidePrev">الفيديو السابق</button><button type="button" id="guideNext">الفيديو التالي</button></div>
-</section>
 <div id="supportPanel" class="panel hidden">
 <h2>إذن مؤقت للدعم الفني</h2>
 <p>محادثاتك خاصة ولا يطّلع عليها مالك المنصة. إذا احتجت دعماً، يمكنك منح إذن مؤقت ومحدد لمؤسستك، ويمكنك إلغاؤه في أي وقت. ينتهي الإذن تلقائياً بحد أقصى 24 ساعة.</p>
@@ -123,7 +76,6 @@ button.secondary,.button.secondary{background:#eef1f6;color:#344054}button:disab
 </div>
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
-(()=>{const root=document.getElementById('customerGuideVideos');if(!root)return;const titles=["منصة ذكاء اصطناعي لأعمالك","رد فوري على الرسائل","لا تفوّت مكالمة","حجوزات منظمة","تذكيرات للزبائن","بيانات بلا إدخال يدوي","تقارير جاهزة","تحليلات واضحة","منشورات في ثوانٍ","أفكار تصاميم وعروض","وكلاء أتمتة","مساعدك الذكي","بلغتك","لعملاء من دول كثيرة","بياناتك لك وحدك","تشفير وتحقق بخطوتين","مساحة عمل خاصة","ابدأ برابط","جرّب قبل التفعيل","ساعات توفرها","مهام الرد والمتابعة","للفنادق","للمطاعم","للمتاجر","للشركات","للعيادات والصالونات","الباقات والاشتراكات — الجزء 1","الباقات والاشتراكات — الجزء 2","الباقات والاشتراكات — الجزء 3","الباقات والاشتراكات — الجزء 4","الباقات والاشتراكات — الجزء 5","CRM — 80$","الفواتير والمحاسبة — 100$","المخزون — 90$","الموارد البشرية — 90$","فنادق ومطاعم — 150$","لوحة تحكم واحدة","دعم يرافقك","ثلاث خطوات","ابدأ اليوم"];let current=0;const player=document.getElementById('guideVideoPlayer'),title=document.getElementById('guideVideoTitle'),status=document.getElementById('guideVideoStatus'),items=[...root.querySelectorAll('[data-video-index]')];function selectVideo(index,autoplay=false){current=Math.max(0,Math.min(titles.length-1,index));const n=String(current+1).padStart(2,'0');title.textContent=n+' — '+titles[current];items.forEach((b,i)=>{const active=i===current;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});player.src='https://ldqyfoydrlktvzgcxiqn.supabase.co/storage/v1/object/public/customer-guide-videos/video_'+n+'.mp4';player.load();status.textContent='جاري تحميل الفيديو '+n+' — '+titles[current];if(autoplay)player.play().catch(()=>{});}items.forEach(b=>b.addEventListener('click',()=>selectVideo(Number(b.dataset.videoIndex),true)));document.getElementById('guidePrev').addEventListener('click',()=>selectVideo(Math.max(0,current-1),true));document.getElementById('guideNext').addEventListener('click',()=>selectVideo(Math.min(titles.length-1,current+1),true));player.addEventListener('ended',()=>{if(current<titles.length-1)selectVideo(current+1,true);});player.addEventListener('loadedmetadata',()=>{status.textContent='الفيديو جاهز للتشغيل.';});player.addEventListener('error',()=>{status.textContent='ملف الفيديو غير موجود على استضافة الموقع حتى الآن. تم تجهيز المشغّل والقائمة، وبقي نشر ملفات MP4 داخل مجلد videos.';});})();
 </script>
 \n<script src="./workspace.js?v=20261212-customer-upgrade-1"></script>
 </body></html>
