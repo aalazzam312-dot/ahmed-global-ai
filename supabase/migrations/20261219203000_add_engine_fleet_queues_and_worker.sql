@@ -138,3 +138,7 @@ select cron.schedule(
  ) as request_id;
  $job$
 );
+
+-- Cover fleet control/audit foreign keys for owner dashboard lookups.
+create index if not exists engine_fleet_audit_actor_idx on public.engine_fleet_audit(actor_id) where actor_id is not null;
+create index if not exists engine_fleet_config_updated_by_idx on public.engine_fleet_config(updated_by) where updated_by is not null;
