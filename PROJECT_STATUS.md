@@ -417,3 +417,9 @@ This section supersedes older contradictory status statements where noted; it re
 - Rechecked GitHub Actions: latest Pages workflow run #636 (commit `ebf674b1a8e3e10ca1b3bee5715b5a0e571b6be2`) is `completed / success`. This verifies the repository deployment workflow, not third-party provider delivery or browser behavior.
 - The available connected Supabase actions still provide no project-secret write/read action and no SMTP configuration action. Therefore no AI key, Tavily key, Twilio credentials, or SMTP credentials were created or changed. No credentials were fabricated and no production auth/security policies were weakened.
 - No authenticated owner session or live provider credential was available in this check, so it would be unsafe and misleading to claim a successful AI response or WhatsApp/SMS/email delivery.
+
+## 2026-12-19 execution update
+- Removed the cancelled 40-video guide player and all 40-item navigation from `workspace.html`; verified that no video-player references remain in that customer page. The empty Storage bucket was not deleted.
+- Updated the owner-only `test-ai-providers` Edge Function to report a provider-neutral `ai_provider` result instead of incorrectly labeling every configured OpenAI-compatible provider as Gemini. The test marker now uses the exact product name AHMAD GLOBAL AI. Deployed ACTIVE version 4 with JWT verification still enabled.
+- `ai-gateway` remains ACTIVE version 31 and already supports provider configuration through server-side `AI_API_BASE_URL` and `AI_MODEL`, with the API key read only from `AI_API_KEY`. No secrets were read or changed, and no live provider response is claimed.
+- The GitHub Pages deployment triggered by the workspace removal is still being checked; do not treat the UI change as live until the workflow succeeds.
