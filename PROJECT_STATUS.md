@@ -499,3 +499,9 @@ This section supersedes older contradictory status statements where noted; it re
 - Added cross-sector platform requirements for tenant isolation, AI manager/agent orchestration, workflow automation, knowledge, channels, integrations, usage metering, security, human approvals, and customer onboarding.
 - Pricing for new sector packages remains undecided; general platform tiers and hotel sector pricing are not changed.
 - **Scope/status:** documentation and product architecture only. No frontend package selector, customer-facing pricing, database entitlements, new agents, workflows, integrations, or deployment were changed or verified by this documentation commit. Every feature must be implemented, secured, and end-to-end tested before being sold as ready.
+
+
+## 2026-12-19 — Customer AI assistant visibility
+- Confirmed `workspace.html` already contains a customer-facing AI chat interface that sends authenticated requests to the Supabase `ai-gateway`, with system selection, streaming responses, voice dictation, and speech playback controls.
+- Updated the customer workspace to add a prominent shortcut near the top that jumps to the AI assistant panel, and clarified the panel heading.
+- This UI change does not prove that provider credentials, model configuration, subscription entitlements, or live AI responses are working. End-to-end testing with a real customer session remains required.
