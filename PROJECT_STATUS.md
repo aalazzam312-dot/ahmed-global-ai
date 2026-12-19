@@ -1,3 +1,10 @@
+# Latest owner decision — 2026-12-19
+- The owner cancelled the entire 40-video customer guide deliverable. It is removed from the active launch scope and is no longer a commercial launch blocker.
+- The 40-video player, list, and navigation controls were removed from `workspace.html` in commit `f3eb99a`. No video files were uploaded; the empty Storage bucket was left untouched.
+- Historical checkpoints below may mention the former video task. Those entries are retained as historical records and do not represent current work requirements.
+- Work should proceed one task at a time. Complete tasks that can be done with connected GitHub/Supabase capabilities first; defer tasks that require owner-only dashboard access, external credentials, account verification, legal approval, or real payment/provider accounts until last.
+- Current immediate focus: validate the latest Pages workflow/deployment after the workspace change, then continue with AI provider configuration/code validation and the remaining testable product work.
+
 # AHMAD GLOBAL AI — Project Status
 
 Updated: 2026-12-15 (UTC)
