@@ -505,3 +505,9 @@ This section supersedes older contradictory status statements where noted; it re
 - Confirmed `workspace.html` already contains a customer-facing AI chat interface that sends authenticated requests to the Supabase `ai-gateway`, with system selection, streaming responses, voice dictation, and speech playback controls.
 - Updated the customer workspace to add a prominent shortcut near the top that jumps to the AI assistant panel, and clarified the panel heading.
 - This UI change does not prove that provider credentials, model configuration, subscription entitlements, or live AI responses are working. End-to-end testing with a real customer session remains required.
+
+
+## 2026-12-19 — Customer AI assistant shortcut follow-up
+- Replaced the in-page anchor with an explicit button that smoothly scrolls to the AI chat and focuses the message box.
+- Updated the customer workspace JavaScript cache-busting version so browsers request the current script after deployment.
+- GitHub Pages deployment and a signed-in customer end-to-end AI response are still separate checks; do not mark AI live until a customer test receives a provider response.
