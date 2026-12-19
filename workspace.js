@@ -418,14 +418,23 @@ $("aiSystem").onchange=resetAiChat;
 $("aiStop").onclick=()=>{if(aiAbortController)aiAbortController.abort();};
 $("aiForm").onsubmit=async e=>{
  e.preventDefault();
- if(!activeOrg){msg("aiNotice","اختر مساحة عمل أولاً.",true);return;}
- const textValue=$("aiInput").value.trim();if(!textValue)return;
- const {data:{session}}=await db.auth.getSession();if(!session){msg("aiNotice","انتهت الجلسة. سجّل الدخول مجدداً.",true);return;}
- const userMessage={role:"user",content:textValue};aiHistory.push(userMessage);addAiBubble("user",textValue);
- $("aiInput").value="";$("aiSend").disabled=true;show("aiStop");msg("aiNotice","جارٍ الاتصال بالمساعد...");
- const assistantNode=addAiBubble("assistant","جارٍ إعداد الرد...");
- aiAbortController=new AbortController();
+ const sendButton=$("aiSend"),input=$("aiInput");
+ if(sendButton.disabled)return;
+ const textValue=input.value.trim();
+ if(!textValue){input.focus();return;}
+ if(!activeOrg){msg("aiNotice","افتح مساحة شركة العميل أولاً. حساب مالك المنصة لا يفتح محادثة العملاء.",true);return;}
+ sendButton.disabled=true;
+ let userMessageAdded=false;
  try{
+  const {data:{session},error:sessionError}=await db.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!session)throw new Error("انتهت جلسة الدخول. سجّل الدخول بحساب العميل أولاً.");
+  const userMessage={role:"user",content:textValue};
+  aiHistory.push(userMessage);userMessageAdded=true;addAiBubble("user",textValue);
+  input.value="";
+  show("aiStop");msg("aiNotice","جارٍ الاتصال بالمساعد...");
+  const assistantNode=addAiBubble("assistant","جارٍ إعداد الرد...");
+  aiAbortController=new AbortController();
   const {error:linkError}=await db.rpc("link_my_customer_account");
   if(linkError&&!String(linkError.message||"").includes("customer_email_not_found"))throw linkError;
   const {data:orgSubscription,error:orgSubscriptionError}=await db.from("subscriptions").select("id").eq("org_id",activeOrg.id).eq("status","active").gte("end_date",new Date().toISOString().slice(0,10)).limit(1).maybeSingle();
@@ -447,9 +456,9 @@ $("aiForm").onsubmit=async e=>{
   while(true){
    const {value,done}=await reader.read();if(done)break;
    buffer+=decoder.decode(value,{stream:true});
-   const events=buffer.split("\n\n");buffer=events.pop()||"";
+   const events=buffer.split(/\r?\n\r?\n/);buffer=events.pop()||"";
    for(const event of events){
-    for(const line of event.split("\n")){
+    for(const line of event.split(/\r?\n/)){
      if(!line.startsWith("data:"))continue;
      const raw=line.slice(5).trim();if(!raw||raw==="[DONE]")continue;
      try{const part=JSON.parse(raw),delta=part.choices?.[0]?.delta?.content;if(typeof delta==="string"){answer+=delta;assistantNode.textContent="المساعد: "+answer;}}
@@ -457,10 +466,19 @@ $("aiForm").onsubmit=async e=>{
     }
    }
   }
-  if(!answer)throw new Error("لم يصل رد من المزوّد.");
-  aiHistory.push({role:"assistant",content:answer});lastAiAnswer=answer;msg("aiNotice","اكتمل الرد.");
+  buffer+=decoder.decode();
+  if(buffer.trim().startsWith("data:")){
+   const raw=buffer.trim().slice(5).trim();
+   if(raw&&raw!=="[DONE]"){try{const part=JSON.parse(raw),delta=part.choices?.[0]?.delta?.content;if(typeof delta==="string")answer+=delta;}catch(_){}}
+  }
+  if(!answer)throw new Error("لم يصل رد من مزوّد الذكاء الاصطناعي. تحقق من إعداد المفتاح والاشتراك وحدود الاستخدام.");
+  aiHistory.push({role:"assistant",content:answer});lastAiAnswer=answer;msg("aiNotice","وصل رد المساعد بنجاح.");
  }catch(err){
-  if(err.name==="AbortError"){assistantNode.textContent="المساعد: تم إيقاف الطلب.";msg("aiNotice","تم إيقاف الطلب.");}
-  else{assistantNode.textContent="المساعد: "+(err.message||"حدث خطأ.");msg("aiNotice",err.message||"تعذر تشغيل المساعد.",true);}
- }finally{$("aiSend").disabled=false;show("aiStop",false);aiAbortController=null;}
+  if(err.name==="AbortError"){msg("aiNotice","تم إيقاف الطلب.");}
+  else{msg("aiNotice",err.message||"تعذر تشغيل المساعد.",true);}
+  if(userMessageAdded)aiHistory=aiHistory.slice(0,-1);
+  if(!input.value)input.value=textValue;
+ }finally{
+  sendButton.disabled=false;show("aiStop",false);aiAbortController=null;
+ }
 };
