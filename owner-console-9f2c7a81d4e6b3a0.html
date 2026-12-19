@@ -59,6 +59,7 @@
   <button class="navtab" data-panel="alertsPanel" data-i18n="alerts"><span class="nav-icon">♧</span>التنبيهات</button>
   <p class="nav-caption">الذكاء والتحكم</p>
   <button class="navtab" data-panel="aiSystemsPanel"><span class="nav-icon">✧</span>أنظمة الذكاء الاصطناعي</button>
+  <button class="navtab" data-panel="engineFleetPanel"><span class="nav-icon">✧</span>المحركات المركزية</button>
   <button class="navtab" data-panel="ownerGrowthPanel"><span class="nav-icon">◎</span>وكيل المبيعات الذكي · للمالك</button>
   <button class="navtab" data-panel="settingsPanel"><span class="nav-icon">⚙</span>الإعدادات والأمان</button>
   <p class="nav-caption">المتابعة والمساندة</p>
@@ -126,6 +127,40 @@
   <div id="addonCatalogue" class="plan-list"></div>
   <div class="section-head" style="margin-top:24px"><div><h3>استهلاك الذكاء الاصطناعي (مجمّع)</h3><p class="tiny muted">لا يتم عرض رسائل العملاء أو سجلاتهم الفردية هنا.</p></div></div>
   <div id="ownerAiUsageSummary" class="notice">جارٍ تحميل إحصاءات الاستخدام...</div>
+ </section>
+ <section id="engineFleetPanel" class="panel content-panel hidden">
+  <div class="section-head"><div><h2>منظومة المحركات المركزية الموحدة</h2><p class="tiny muted">مجموعة محركات متعاونة تدعم جميع قطاعات المنصة، مع طوابير منفصلة حسب أولوية الطلب.</p></div><button id="engineFleetRefresh" class="secondary mini" type="button">تحديث الحالة</button></div>
+  <div id="engineFleetStatus" class="notice" role="status">جارٍ تحميل حالة المنظومة...</div>
+  <div class="stats-grid" id="engineFleetStats">
+   <article class="stat-card"><span>حالة الإعداد المركزي</span><strong id="fleetDesiredState">—</strong></article>
+   <article class="stat-card"><span>قدرات المنظومة المسجلة</span><strong id="fleetComponents">—</strong></article>
+   <article class="stat-card"><span>العمال المطلوبون بالإعداد</span><strong id="fleetDesiredWorkers">—</strong></article>
+   <article class="stat-card"><span>لقطات صحة مقاسة</span><strong id="fleetHealthSamples">—</strong></article>
+  </div>
+  <div class="panel" style="margin:16px 0;padding:18px">
+   <h3>قنوات توزيع المهام</h3>
+   <p class="tiny muted">هذه أطوال الطوابير الفعلية في قاعدة البيانات، وليست عدد العمال أو سعة المعالجة.</p>
+   <div class="tablewrap"><table><thead><tr><th>قناة الأولوية</th><th>الرسائل المنتظرة</th><th>عمر أقدم رسالة بالثواني</th></tr></thead><tbody id="fleetQueueRows"><tr><td colspan="3">جارٍ التحميل...</td></tr></tbody></table></div>
+  </div>
+  <div class="panel" style="margin:16px 0;padding:18px">
+   <h3>إعدادات المنظومة</h3>
+   <form id="engineFleetConfigForm" class="form-grid compact">
+    <label><span>تشغيل الإعداد المركزي</span><select id="fleetEnabled"><option value="true">مفعّل</option><option value="false">متوقف</option></select></label>
+    <label><span>الحد الأدنى المطلوب للعمال</span><input id="fleetMinWorkers" type="number" min="1" max="100" required></label>
+    <label><span>الحد الأعلى المطلوب للعمال</span><input id="fleetMaxWorkers" type="number" min="1" max="100" required></label>
+    <label><span>الحد الأقصى للتزامن (إعداد)</span><input id="fleetMaxConcurrency" type="number" min="1" max="500" required></label>
+    <label><span>المحاولات القصوى</span><input id="fleetMaxRetries" type="number" min="0" max="10" required></label>
+    <button id="fleetSaveConfig" class="primary" type="submit">حفظ إعدادات المنظومة</button>
+   </form>
+   <p class="tiny muted">هذه قيم مرغوبة محفوظة في قاعدة البيانات؛ لا تنشئ نسخ عمال فعلية أو توسعاً تلقائياً حتى يتم ربط خدمة تشغيل مستقلة.</p>
+  </div>
+  <div class="panel" style="margin:16px 0;padding:18px">
+   <h3>اختبار الطابور المركزي</h3>
+   <p class="tiny muted">يرسل الاختبار رسالة تشخيصية، يقرأها من طابور الأولوية، ثم يؤرشفها. لا يختبر ضغطاً متزامناً أو استجابة مزود ذكاء اصطناعي.</p>
+   <button id="engineFleetQueueTest" class="secondary" type="button">تنفيذ اختبار إرسال وقراءة وأرشفة</button>
+   <pre id="engineFleetTestResult" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+  </div>
+  <p class="tiny muted">مقاييس RPS وزمن الاستجابة والتوافر والعمال النشطين ستبقى غير متاحة حتى تشغيل عمال فعليين وتسجيل القياسات. لن تظهر أرقام افتراضية.</p>
  </section>
  <section id="ownerGrowthPanel" class="panel content-panel hidden" style="padding:0;overflow:hidden">
   <div class="section-head" style="padding:20px 20px 0"><div><h2>وكيل المبيعات الذكي · Owner AI Growth</h2><p class="tiny muted">مساحة خاصة بالمالك لإدارة فرص الشركات وتحليل احتياجاتها وتجهيز رسائل تواصل مخصصة.</p></div></div>
