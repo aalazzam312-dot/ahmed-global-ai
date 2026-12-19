@@ -1,6 +1,7 @@
 -- Unified central engine fleet queue and scheduled worker runtime.
 -- The worker token is generated inside Postgres and stored only in Vault + a SHA-256 verifier table.
 create schema if not exists pgmq;
+create schema if not exists private;
 create schema if not exists extensions;
 create extension if not exists pgmq with schema pgmq;
 create extension if not exists pg_net with schema extensions;
@@ -134,7 +135,7 @@ select cron.schedule(
    'Authorization','Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name='engine_worker_token')
   ),
   body := jsonb_build_object('trigger','cron','scheduled_at',now()),
-  timeout_milliseconds := 10000
+  timeout_milliseconds := 60000
  ) as request_id;
  $job$
 );
