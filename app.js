@@ -394,14 +394,22 @@ $("refreshAiUsage")?.addEventListener("click",async()=>{
 $("testAiProviders")?.addEventListener("click",async()=>{
  const status=$("aiAdminStatus");
  if(!currentUser||currentUser.id!==OWNER_UID){status.textContent="هذه العملية متاحة لمالك المنصة فقط.";return;}
- const button=$("testAiProviders");button.disabled=true;status.textContent="جارٍ اختبار اتصال مزود الذكاء الاصطناعي...";
+ const button=$("testAiProviders");button.disabled=true;status.textContent="جارٍ فحص المزوّد الأساسي والاحتياطيين واحداً تلو الآخر...";
  try{
   const {data,error}=await db.functions.invoke("test-ai-providers",{body:{}});
   if(error)throw error;
-  const ai=data?.gemini||{};
-  if(!ai.configured){status.textContent="فشل الإعداد: مفتاح AI_API_KEY غير موجود في أسرار Supabase. لم يتم إرسال أي مفتاح أو كشفه.";}
-  else if(ai.ok){status.textContent="نجح اختبار Gemini فعلياً — النموذج: "+(ai.model||data.model||"المحدد في الخادم")+". "+(data.tavily?.ok?"اختبار البحث Tavily نجح أيضاً.":"");}
-  else{status.textContent="المفتاح موجود لكن اختبار Gemini فشل (HTTP "+(ai.http_status||"غير متاح")+"): "+(ai.error||"تحقق من المفتاح والفوترة وإعدادات النموذج.");}
+  const providers=Array.isArray(data?.providers)?data.providers:[];
+  if(!providers.length){status.textContent="لم تصل نتائج فحص المزوّدين. أعد المحاولة لاحقاً.";return;}
+  const labels={primary:"الأساسي",fallback2:"الاحتياطي الأول",fallback3:"الاحتياطي الثاني"};
+  const lines=providers.map(p=>{
+   const name=labels[p.name]||p.name;
+   if(!p.configured)return name+": غير مكتمل الإعداد — "+((p.missing_fields||[]).join("، ")||"بيانات إعداد ناقصة");
+   if(p.ok)return name+": يعمل فعلياً ("+(p.model||"النموذج المحدد")+")";
+   return name+": فشل الاختبار"+(p.http_status?" — HTTP "+p.http_status:"")+(p.error?" — "+p.error:"");
+  });
+  const healthy=Number(data.healthy_provider_count)||0;
+  const configured=Number(data.ready_provider_count)||0;
+  status.textContent="نتيجة فحص المحرك: "+healthy+" مزوّد يعمل من أصل "+configured+" مكتمل الإعداد. "+lines.join(" | ")+(data.tavily?.ok?" | البحث الخارجي يعمل.":data.tavily?.configured?" | البحث الخارجي لم يجتز الاختبار.":"");
  }catch(e){status.textContent="تعذر تنفيذ الاختبار: "+(e.message||"خطأ غير معروف")+". تأكد من تسجيل الدخول كمالك وأن الجلسة صالحة.";}
  finally{button.disabled=false;}
 });
