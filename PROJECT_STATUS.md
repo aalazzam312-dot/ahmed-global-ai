@@ -330,3 +330,14 @@ Updated: 2026-12-15 (UTC)
 - The public customer workspace contains the email OTP → password setup → phone OTP flow and separate SMS / WhatsApp buttons. It still depends on the external provider configuration above.
 - No new customer data was created, no existing data was deleted, and no authentication or security requirements were weakened during this audit.
 - Commercial readiness remains BLOCKED. Required external dependencies and tests include verified SMTP sender and delivery, Twilio Verify credentials and SMS/WhatsApp delivery, successful AI provider test, publication of the 40 video files, live owner/customer browser journeys, payment-gateway approval and webhook integration, and final security/legal review.
+
+## Independent checkpoint — 2026-12-19 (latest live inspection; supersedes older conflicting snapshots)
+
+- Supabase project `ldqyfoydrlktvzgcxiqn` reports `ACTIVE_HEALTHY`.
+- Current live plan table contains six active USD tiers: Free Trial 48h $0, Starter $400, Professional $500, Business $600, Enterprise $700, Ultimate $1,300 per month. No Growth tier was returned by the current live query.
+- Current counts: customers 0; organizations 0; subscriptions 0; members 0; public subscription requests 3; AI system records 35. The owner confirmed the three public requests are personal test submissions, not real leads or customers. AI usage rows include historical failed attempts; do not count them as successful AI service.
+- The public landing page source submits requests to `public_subscription_requests`. RLS is enabled; anonymous users can insert, while owner-only policies govern reading/updating.
+- The `ai-gateway` Edge Function is ACTIVE at version 31 with JWT verification enabled. Its source requires the server-side secret `AI_API_KEY`; secret presence/value and a successful provider response were not verifiable with the connected actions.
+- Security Advisor currently returns 17 authenticated-executable `SECURITY DEFINER` RPC warnings, plus two Auth warnings: leaked-password protection disabled and email OTP expiry above the recommended threshold. Do not blanket-revoke RPC execution; review each function's authorization logic and dependencies before changing grants.
+- No code deployment or database mutation was performed during this inspection. Public Pages content and owner/customer flows were not live-browser tested in this checkpoint.
+- Commercial launch remains unverified: no genuine customers or paid subscriptions; AI provider, email/SMS delivery, payments, external actions and complete browser journeys require live end-to-end tests.
