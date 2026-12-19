@@ -341,3 +341,27 @@ Updated: 2026-12-15 (UTC)
 - Security Advisor currently returns 17 authenticated-executable `SECURITY DEFINER` RPC warnings, plus two Auth warnings: leaked-password protection disabled and email OTP expiry above the recommended threshold. Do not blanket-revoke RPC execution; review each function's authorization logic and dependencies before changing grants.
 - No code deployment or database mutation was performed during this inspection. Public Pages content and owner/customer flows were not live-browser tested in this checkpoint.
 - Commercial launch remains unverified: no genuine customers or paid subscriptions; AI provider, email/SMS delivery, payments, external actions and complete browser journeys require live end-to-end tests.
+
+
+## تنفيذ ومراجعة مباشرة — 2026-12-19
+
+### ما تم التحقق منه في هذه الجلسة
+- مشروع Supabase `ldqyfoydrlktvzgcxiqn` حالته الحالية `ACTIVE_HEALTHY`، والمنطقة `eu-central-1`.
+- قائمة Edge Functions تعرض 13 وظيفة بحالة `ACTIVE`، ومنها `ai-gateway` بالإصدار 31، و`ai-provider-status` بالإصدار 14، و`test-ai-providers` بالإصدار 3، و`business-ai-assistant` بالإصدار 18.
+- تمت قراءة كود `ai-gateway`: يتطلب جلسة مستخدم صحيحة، يتحقق من النظام والصلاحيات وحدود الاستخدام، ويقرأ مفتاح المزوّد من سر الخادم `AI_API_KEY`. عند غياب المفتاح يعيد `AI_PROVIDER_NOT_CONFIGURED`؛ لا يجوز وضع المفتاح في ملفات الواجهة.
+- تمت قراءة `ai-provider-status`: فحص وجود المفتاح يتطلب جلسة مالك صالحة؛ لم يتم استدعاؤه دون رمز دخول المالك، لذلك حالة المفتاح وصلاحيته ما زالتا غير مثبتتين.
+- فحص Security Advisor الحالي يعرض 17 تحذيراً لدوال `SECURITY DEFINER` قابلة للاستدعاء من المستخدم المسجل، وتحذير حماية كلمات المرور المسربة، وتحذير مدة صلاحية OTP. لم تُلغَ أي صلاحيات ولم تُجرَ تغييرات تخمينية على قاعدة الإنتاج.
+- ملف `package.json` غير موجود في جذر المستودع؛ لا يُفترض أن المشروع يستخدم npm أو أن هذا خطأ بحد ذاته، لأن النشر السابق يعتمد صفحات ثابتة وملفات JavaScript مباشرة.
+
+### ما أُنجز وما لم يُنجز
+- أُنجز فحص مباشر لحالة Supabase، وقائمة الوظائف، وكود بوابة الذكاء الاصطناعي، والتنبيهات الأمنية.
+- لم يُنفّذ بعد اختبار طلب ذكاء اصطناعي حي، أو تسجيل دخول متصفح، أو إرسال بريد/SMS، أو حجز خارجي، أو دفع حقيقي؛ هذه النتائج لا يمكن إعلانها ناجحة دون جلسة اختبار ومزود فعّال.
+- لم تُعدّل أسرار Supabase أو إعدادات Auth أو سياسات قاعدة البيانات في هذه الجلسة. السبب هو أن هذه تغييرات حساسة ولا يجوز تنفيذها عشوائياً أو تعطيل وظائف يعتمد عليها العملاء.
+
+### الخطوة التنفيذية التالية
+1. مراجعة دوال SECURITY DEFINER السبع عشرة واحدةً واحدةً مع تعريفاتها وقيودها قبل أي تعديل.
+2. مراجعة تدفق استدعاء `ai-gateway` من واجهة العميل واختبار أخطاء الإعداد بطريقة لا تكشف الأسرار.
+3. إجراء اختبارات قبول آمنة لتدفق طلب العميل وصندوق وارد المالك وعزل المؤسسات، ثم توثيق كل نتيجة منفصلة.
+4. إبقاء الإطلاق التجاري محجوباً حتى نجاح اختبار مزود الذكاء الاصطناعي والبريد/الهاتف والدفع والأمن والرحلة الكاملة للعميل.
+
+**حالة الإطلاق التجاري: غير جاهز/غير مثبت.** وجود وظائف منشورة أو نجاح النشر لا يثبت وحده أن الخدمات الخارجية تعمل أو أن المنصة جاهزة للبيع.
