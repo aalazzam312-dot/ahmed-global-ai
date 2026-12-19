@@ -34,12 +34,13 @@ Deno.serve(async (req: Request) => {
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
 
   if (req.method === "GET") {
-    const [configRes, healthRes, queuedRes, runningRes, failedRes] = await Promise.all([
+    const [configRes, healthRes, queuedRes, runningRes, failedRes, queueMetricsRes] = await Promise.all([
       admin.from("engine_fleet_config").select("*").eq("fleet_key", "unified_core").single(),
       admin.from("engine_fleet_health").select("*").eq("fleet_key", "unified_core").order("observed_at", { ascending: false }).limit(1).maybeSingle(),
       admin.from("engine_fleet_jobs").select("id", { count: "exact", head: true }).eq("fleet_key", "unified_core").eq("status", "queued"),
       admin.from("engine_fleet_jobs").select("id", { count: "exact", head: true }).eq("fleet_key", "unified_core").eq("status", "running"),
       admin.from("engine_fleet_jobs").select("id", { count: "exact", head: true }).eq("fleet_key", "unified_core").in("status", ["failed", "dead_letter"]),
+      admin.rpc("engine_fleet_queue_metrics"),
     ]);
     if (configRes.error) return reply({ error: "fleet_config_unavailable" }, 500);
     if (healthRes.error || queuedRes.error || runningRes.error || failedRes.error) return reply({ error: "fleet_telemetry_unavailable" }, 500);
@@ -47,12 +48,18 @@ Deno.serve(async (req: Request) => {
       fleet: configRes.data,
       latest_measured_health: healthRes.data,
       job_counts: { queued: queuedRes.count ?? 0, running: runningRes.count ?? 0, failed_or_dead_letter: failedRes.count ?? 0 },
+      queue_metrics: queueMetricsRes.data ?? [],
       telemetry_note: healthRes.data ? "measured_snapshot" : "no_health_snapshots_recorded",
     });
   }
 
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return reply({ error: "invalid_json" }, 400); }
+  if (body.action === "queue_self_test") {
+    const { data, error } = await admin.rpc("engine_fleet_self_test");
+    if (error) return reply({ error: "queue_self_test_failed" }, 500);
+    return reply({ queue_test: data });
+  }
   const patch: Record<string, unknown> = {};
   if (typeof body.enabled === "boolean") patch.enabled = body.enabled;
   if (Number.isInteger(body.min_workers) && (body.min_workers as number) >= 1) patch.min_workers = body.min_workers;
