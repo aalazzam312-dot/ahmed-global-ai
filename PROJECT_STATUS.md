@@ -477,3 +477,11 @@ This section supersedes older contradictory status statements where noted; it re
 - Updated `owner-growth.html` so the owner-side provider test reads the provider-neutral `ai_provider` result and no longer assumes Gemini; the page labels the check generically. Commit: `fadb8aa`.
 - GitHub Actions run #641 for the latest owner-page change has passed checkout, JavaScript syntax checks, Pages configuration, and site artifact upload. At this checkpoint it is still waiting for Pages artifact indexing; final deployment is not yet confirmed.
 - A fresh Supabase Security Advisor scan still reports 17 authenticated-executable SECURITY DEFINER functions and two Auth configuration warnings. The function source review shows many endpoints enforce their own admin, verified-session, ownership, or organization-membership checks; blanket revocation would risk breaking the app. These need targeted security testing rather than blind permission changes.
+
+## Hotel sector package decision — 2026-12-19
+- Approved and documented the hotel-sector package specification in `HOTEL_SECTOR_PACKAGES.md` (commit `a9cbb350f957162a8c662f25cde7619a54bb7509`).
+- Hotel Basic: $400/month, 10 core systems.
+- Hotel Premium: $700/month, comprehensive scope comprising the same 10 core systems plus 80 advanced capabilities (90 listed capabilities total).
+- The specification covers the guest lifecycle, reception, reservations, rooms, restaurants, facilities, workforce, finance, procurement, sales/marketing, communications, quality, security, analytics, multi-property operations, and AI-agent orchestration.
+- This is an approved target product specification only. It does not mean all 90 capabilities are implemented, integrated, or tested. External PMS/POS, booking channels, payments, telephony, WhatsApp, social, and accounting connections require customer authorization and end-to-end validation.
+- This decision does not alter the existing general subscription tiers or database entitlements, and does not change the public pricing UI. Usage quotas and third-party cost limits must be defined before commercial activation.
