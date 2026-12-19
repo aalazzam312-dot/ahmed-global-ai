@@ -387,3 +387,16 @@ Updated: 2026-12-15 (UTC)
 - تمت مراجعة مصدر `ai-gateway`: يتطلب `AI_API_KEY` في أسرار الخادم ويستخدم نموذج `AI_MODEL` (الافتراضي `gemini-2.5-flash`). لا يجوز وضع مفاتيح المزود في ملفات الواجهة أو المستودع.
 - استعلام سجل وظائف Edge Functions خلال آخر 24 ساعة لم يُرجع سجلات من `function_edge_logs`؛ المصادر المتاحة في نافذة السجل كانت `pgbouncer_logs` و`postgres_logs` فقط. لذلك لا توجد سجلات تشغيل كافية لإثبات نجاح أو فشل إرسال فعلي خلال هذه النافذة.
 - لم تُجرَ أي تغييرات على قاعدة الإنتاج أو الأسرار أو سياسات الأمان في هذا الفحص. لم يتم الادعاء بنجاح إرسال SMS/WhatsApp أو البريد أو رد ذكاء اصطناعي حي.
+
+
+## Live verification snapshot — 2026-12-19
+
+This section supersedes older contradictory status statements where noted; it records only checks performed against the connected production project during this review.
+
+- Supabase project `ldqyfoydrlktvzgcxiqn` returned 13 Edge Functions, all with status `ACTIVE`: `ai-gateway`, `ai-provider-status`, `test-ai-providers`, `send-phone-code`, `check-phone-code`, `owner-password-recovery-send`, `phone-account-sync`, `business-ai-assistant`, `activate-customer-trial`, `submit-payment-request`, `search-owner-prospects`, `research-owner-lead`, and `send-owner-growth-outreach`.
+- Live database query confirms six active plan rows: Free Trial 48h ($0), Starter ($400), Professional ($500), Business ($600), Enterprise ($700), and Ultimate ($1,300). This resolves the older note that Ultimate was inactive; all six are currently active in the database.
+- Current Supabase issue scan reports two Auth security warnings: leaked-password protection disabled and email OTP expiry longer than recommended. It also reports 17 authenticated-executable SECURITY DEFINER RPC warnings and two overlapping permissive policies on `public.bookings`. These require function-by-function authorization review; they were not blindly revoked because that could break legitimate owner/customer flows.
+- Booking RLS policy inspection confirms the two overlapping policies are the organization-member `ALL` policy and owner-only SELECT/UPDATE policies, with an additional restrictive verified-session policy. No policy was changed in this review.
+- Unified logs for the latest 24 hours contain Postgres and PgBouncer entries but no `function_edge_logs` source. Therefore there is no log evidence in this window proving successful AI-provider, SMS, WhatsApp, or email delivery.
+- The connected Supabase actions available in this session do not expose project-secret management or Auth SMTP configuration. No provider credentials were generated, guessed, exposed, or overwritten. AI provider calls, Twilio delivery, and SMTP delivery remain unverified until valid provider credentials and a live authenticated test are available.
+- No production database policies, customer records, or Edge Functions were modified in this snapshot. This is a verification record, not a claim that external message delivery is operational.
