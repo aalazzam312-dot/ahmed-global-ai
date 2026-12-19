@@ -491,3 +491,11 @@ This section supersedes older contradictory status statements where noted; it re
 - For hotels, the approved names are **باقة الفنادق العادية** ($400/month, 10 core systems) and **باقة الفنادق المميزة الشاملة** ($700/month, 90 listed capabilities).
 - Apply the same Arabic naming convention to every sector's comprehensive package, while tailoring its systems and services to that sector.
 - This is a naming/specification decision; customer-facing UI and database records have not been changed by this documentation update.
+
+
+## 2026-12-19 — Unified sector package architecture
+- Added `SECTOR_PACKAGE_CATALOG.md` (commit `5034de5ebd9cbd4a4fdd832134dc829d6326a4b6`) defining the binding two-package rule for every sector/service: `[sector] — الباقة العادية` and `[sector] — الباقة المميزة الشاملة`.
+- Documented ordinary and comprehensive target scopes for companies/institutions, content creation, commerce/e-commerce, restaurants/cafes, retail, manufacturing, healthcare, education, real estate, logistics, and professional services/agencies. Hotel packages remain separately specified in `HOTEL_SECTOR_PACKAGES.md` with their approved sector prices ($400 and $700/month).
+- Added cross-sector platform requirements for tenant isolation, AI manager/agent orchestration, workflow automation, knowledge, channels, integrations, usage metering, security, human approvals, and customer onboarding.
+- Pricing for new sector packages remains undecided; general platform tiers and hotel sector pricing are not changed.
+- **Scope/status:** documentation and product architecture only. No frontend package selector, customer-facing pricing, database entitlements, new agents, workflows, integrations, or deployment were changed or verified by this documentation commit. Every feature must be implemented, secured, and end-to-end tested before being sold as ready.
