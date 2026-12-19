@@ -1,3 +1,20 @@
+# Latest confirmed execution — Unified Engine Fleet queues, worker, and owner panel (2026-12-19)
+
+- Implemented the unified central fleet as one cooperating intelligence fabric for all tenants, rather than one isolated assistant per feature.
+- Enabled Supabase extensions `pgmq` 1.5.1, `pg_net` 0.20.4, `pg_cron` 1.6.4 and used the existing Vault 0.3.2.
+- Created four durable queues: `fleet_interactive`, `fleet_operations`, `fleet_background`, and `fleet_dead_letter`.
+- Added server-only queue RPCs for enqueue/read/archive/metrics and a send-read-archive self-test. Queue functions are revoked from anon/authenticated and granted to service_role only.
+- Deployed `engine-fleet-worker` v1 ACTIVE. It validates a generated internal token via a SHA-256 hash in the private schema, reads up to one message from each of three working queues per invocation, processes `ai_completion` messages through `ai-provider-router`, retries with a 120-second visibility timeout, and moves repeated failures to the dead-letter queue after three reads.
+- Scheduled the worker through `pg_cron` + `pg_net` every 15 seconds. The cron job `engine-fleet-worker-15s` is active; multiple successful cron runs were observed. The token is stored in Supabase Vault; the worker compares it through a restricted service-role RPC. No raw worker token is in the repository.
+- End-to-end queue test passed: a diagnostic message was enqueued, the scheduled worker returned HTTP 200 and processed it, and the message appeared in the PGMQ archive. The queue self-test also passed send/read/archive.
+- Deployed `engine-fleet-control` v2 ACTIVE. It returns measured queue metrics and allows owner-only, versioned, audited configuration changes plus queue self-test.
+- Added a new **المحركات المركزية** panel to the owner console, wired to the control API. It displays actual queue depths, measured worker health snapshots, desired worker settings and a queue test. Browser verification from the authenticated owner session is still pending.
+- GitHub Pages UI source updated in commits `743441c91068ebb08f67a497e43706df55a71213` and `dbbd939fd932b470d0b2e90dd1b86d426a015b37`. The workflow query returned no run for the latest app commit yet; live page deployment is not confirmed.
+- Important capacity boundary: this is one scheduled serverless worker invocation every 15 seconds, processing at most three queue messages per invocation. It is not a fleet of multiple independent replicas, and no autoscaling or high-concurrency/load test has been proven.
+- Existing `ai-gateway` customer interactive requests still use their current direct provider-router path. The queue worker supports queued `ai_completion` jobs, but the current customer gateway/front-end has not yet been migrated to asynchronous enqueue-and-poll. Do not claim all customer AI traffic is currently flowing through the queues.
+- No Railway worker services or Redis cluster were provisioned; the previous Railway projects were unrelated/failed. No paid infrastructure was created.
+- No 99.95% availability, never-stop guarantee, 10x capacity, sub-2-second first token, or massive-load readiness is certified.
+
 # Latest confirmed execution — Unified Central Engine Fleet (2026-12-19)
 
 - The owner's requirement is one unified central AI intelligence fabric: a large cooperating group of engines that supports the entire AHMAD GLOBAL AI platform together. The twelve manifest entries are cooperating capabilities, not twelve separate customer-facing feature engines.
