@@ -511,3 +511,18 @@ This section supersedes older contradictory status statements where noted; it re
 - Replaced the in-page anchor with an explicit button that smoothly scrolls to the AI chat and focuses the message box.
 - Updated the customer workspace JavaScript cache-busting version so browsers request the current script after deployment.
 - GitHub Pages deployment and a signed-in customer end-to-end AI response are still separate checks; do not mark AI live until a customer test receives a provider response.
+
+
+## 2026-12-19 — Central AI provider router rollout
+
+- Deployed Supabase Edge Function `ai-provider-router` (version 2, ACTIVE). It is server-to-server only and checks the Supabase service-role bearer token; provider keys remain server-side.
+- Central router supports the primary provider, the two configured fallback slots, and additional numbered provider slots `AI_PROVIDER_4_*` through `AI_PROVIDER_20_*` (API key, base URL, model). Additional slots are supported only when their own credentials and provider capacity are configured.
+- Added weighted provider selection (primary weight 3, fallback 2 weight 2, fallback 3 weight 1 by default), then automatic sequential failover on HTTP, empty-response, or network failures. Up to five configured providers are attempted per request with a bounded timeout.
+- Routed customer AI requests through the central router via `ai-gateway` version 40. Subscription checks, tenant isolation, usage recording, and encrypted conversation storage remain in the gateway. Client response is buffered before being returned as an SSE-compatible stream so provider failover can complete before the answer is sent.
+- Routed the public website assistant through the same router via `public-ai-assistant` version 5.
+- Routed owner prospect research and prospect-result analysis through the same router: `research-owner-lead` version 16 and `search-owner-prospects` version 16.
+- Upgraded `test-ai-providers` to version 12. It checks the configuration completeness of provider slots and can make a small live request to each configured provider; the owner dashboard now displays per-provider status and missing secret names without exposing secret values.
+- Front-end provider test UI commit: `33fb1edd1feef193ba6a817d8022dd40b3dc9fee`; GitHub Pages deploy workflow run 665 completed successfully; frontend validation run 68 completed successfully.
+- Important verification limitation: Supabase deployment/bundling succeeded, but no authenticated owner live-provider test has yet been run from the dashboard. Provider secrets cannot be inspected by value from this tool. Do not mark any provider as healthy until the live test reports success.
+- Existing plan-level AI request/token caps remain active in the database. These are separate from provider quotas and can still stop customer requests when reached; they were not removed because unlimited use can create uncapped third-party API costs.
+- This rollout centralizes the AI model calls discovered in the deployed Edge Functions. It does not itself complete external operational integrations (hotel PMS, reservations, telephony, WhatsApp, payments, etc.), which require separate connected services and end-to-end tests.
