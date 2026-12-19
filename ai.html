@@ -1,34 +1,17 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="refresh" content="0;url=workspace.html">
-<meta name="robots" content="noindex">
-<title>مساحة العملاء | AHMAD GLOBAL AI</title>
-<style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1220;color:#edf3ff;font-family:Tahoma,Arial,sans-serif;padding:24px}
-main{max-width:520px;text-align:center;background:#121d31;border:1px solid #273751;border-radius:18px;padding:28px;line-height:1.9}
-a{color:#a9c4ff}
-</style>
-<meta name="theme-color" content="#10264a">
-<link rel="icon" type="image/svg+xml" href="/ahmed-global-ai/favicon.svg?v=20261213-favicon-1">
-<link rel="icon" type="image/png" sizes="48x48" href="/ahmed-global-ai/favicon-48x48.png?v=20261213-favicon-1">
-<link rel="icon" type="image/x-icon" href="/ahmed-global-ai/favicon.ico?v=20261213-favicon-1">
-<link rel="apple-touch-icon" sizes="180x180" href="/ahmed-global-ai/apple-touch-icon.png?v=20261213-favicon-1">
-<link rel="manifest" href="/ahmed-global-ai/site.webmanifest?v=20261213-favicon-1">
-<meta property="og:image" content="https://aalazzam312-dot.github.io/ahmed-global-ai/icon-512.png?v=20261213-favicon-1">
-<meta property="og:image:width" content="512"><meta property="og:image:height" content="512">
-<meta property="og:image:alt" content="AHMAD GLOBAL AI logo">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://aalazzam312-dot.github.io/ahmed-global-ai/icon-512.png?v=20261213-favicon-1">
-</head>
-<body>
-<main>
-<h1>AHMAD GLOBAL AI</h1>
-<p>تم نقل مساحة الذكاء الاصطناعي إلى بوابة العملاء الموحدة، لتستخدم تسجيل الدخول والتحقق بخطوتين وحماية الاشتراك نفسها.</p>
-<p><a href="workspace.html">اضغط هنا للانتقال إلى مساحة العملاء</a></p>
-</main>
-<script>location.replace("workspace.html");</script>
-</body>
-</html>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>مساعد AHMAD GLOBAL AI</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#14213a;font:16px/1.7 system-ui,Tahoma,Arial}header{background:#0b1b3a;color:white;padding:16px 5%;display:flex;justify-content:space-between}a{color:#dbeafe}main{width:min(850px,94%);margin:28px auto}.panel{background:white;border:1px solid #e1e8f2;border-radius:18px;padding:22px;box-shadow:0 10px 30px #12284a0d}h1{margin:0;color:#0b1b3a}p{color:#66758b}label{display:block;font-weight:700;margin:12px 0 5px}input,textarea{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:12px;font:inherit}button{border:0;border-radius:12px;background:#1e6bff;color:white;padding:12px 18px;font:inherit;font-weight:800;cursor:pointer}button:disabled{opacity:.5}#chat{display:none}.messages{height:50vh;min-height:280px;overflow:auto;background:#f7f9fd;border:1px solid #e2e8f0;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}.bubble{padding:12px 14px;border-radius:14px;max-width:90%;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-start;background:#e5edff}.assistant{align-self:flex-end;background:white;border:1px solid #dce5f2}.compose{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:12px;align-items:end}.compose textarea{min-height:65px}.tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.secondary{background:#e8eef8;color:#17345f}#status{color:#9f2435;min-height:24px;font-size:14px}@media(max-width:600px){.compose{grid-template-columns:1fr}.compose button{width:100%}.panel{padding:15px}}</style></head><body><header><b>AHMAD GLOBAL AI · المساعد الذكي</b><a href="./">العودة للموقع</a></header><main>
+<section id="login" class="panel"><h1>اختبار الذكاء الاصطناعي</h1><p>بوابة اختبار خاصة بمالك المنصة. سجّل الدخول بحساب المالك لتجربة المساعد الحقيقي.</p><form id="loginForm"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required><p><button id="loginBtn">دخول وبدء الاختبار</button></p></form></section>
+<section id="chat" class="panel"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><h1>مساعد AHMAD GLOBAL AI</h1><p>اسأله عن المنصة والأنظمة والباقات.</p></div><button id="logout" class="secondary">خروج</button></div><div id="messages" class="messages"><div class="bubble assistant">أهلاً بك! اسألني عن منصة AHMAD GLOBAL AI.</div></div><form id="form" class="compose"><textarea id="q" maxlength="4000" placeholder="اكتب سؤالك هنا..." required></textarea><button id="send">إرسال</button></form><div class="tools"><button id="stop" class="secondary" type="button" disabled>إيقاف الرد</button><button id="clear" class="secondary" type="button">محادثة جديدة</button></div></section><p id="status" role="status"></p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+const URL="https://ldqyfoydrlktvzgcxiqn.supabase.co",KEY="sb_publishable_hiHjChyOou8HGC8-IdDsgg_YrAfyiG-",db=window.supabase.createClient(URL,KEY,{auth:{storage:sessionStorage,storageKey:"ahmad-ai-test-session",persistSession:true,autoRefreshToken:true}}),$=id=>document.getElementById(id);
+let history=[],conversation=null,abort=null;
+const facts="مرجع المنصة: الاسم AHMAD GLOBAL AI. منصة SaaS للشركات والمؤسسات، تشمل قطاعات الفنادق والمطاعم والمتاجر وغيرها، وتستهدف جمع المساعد الذكي والأنظمة المتخصصة وإدارة المعرفة وخدمة العملاء والحجوزات والتقارير والأتمتة. الباقات المسجلة: Starter 400 دولار شهرياً، Professional 500، Business 600، Enterprise 700، Ultimate 1300. باقات الفنادق: عادية 400 دولار ومميزة شاملة 700 دولار شهرياً. لا تخترع أسعاراً لقطاعات أخرى ولا تدّع أن أي تكامل أو دفع أو حجز يعمل قبل اختباره. لا تخترع روابط فيديو؛ مكتبة الفيديوهات غير مربوطة هنا بعد.";
+async function owner(){const {data,error}=await db.rpc("is_admin");if(error)throw error;if(data!==true)throw Error("هذا الحساب ليس حساب مالك المنصة.");}
+function add(role,text){let d=document.createElement("div");d.className="bubble "+role;d.textContent=(role==="user"?"أنت: ":"المساعد: ")+text;$("messages").append(d);$("messages").scrollTop=$("messages").scrollHeight;return d;}
+$("loginForm").onsubmit=async e=>{e.preventDefault();$("loginBtn").disabled=true;$("status").textContent="جارٍ التحقق...";try{let {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await owner();$("login").style.display="none";$("chat").style.display="block";$("status").textContent="تم تسجيل الدخول. اسأل سؤالك الآن.";}catch(err){await db.auth.signOut();$("status").textContent=err.message;}finally{$("loginBtn").disabled=false;}};
+$("logout").onclick=async()=>{abort?.abort();await db.auth.signOut();$("chat").style.display="none";$("login").style.display="block";history=[];conversation=null;};
+$("clear").onclick=()=>{history=[];conversation=null;$("messages").replaceChildren();add("assistant","محادثة جديدة. تفضل اسألني.");$("status").textContent="";};
+$("stop").onclick=()=>abort?.abort();
+$("form").onsubmit=async e=>{e.preventDefault();let q=$("q").value.trim();if(!q||$("send").disabled)return;$("send").disabled=true;$("stop").disabled=false;add("user",q);$("q").value="";let node=add("assistant","جارٍ التفكير...");abort=new AbortController();try{let {data:{session}}=await db.auth.getSession();if(!session)throw Error("انتهت الجلسة. سجّل الدخول مجدداً.");await owner();let msgs=[{role:"assistant",content:facts},...history,{role:"user",content:q}].slice(-12);let r=await fetch(URL+"/functions/v1/ai-gateway",{method:"POST",signal:abort.signal,headers:{"Authorization":"Bearer "+session.access_token,"apikey":KEY,"Content-Type":"application/json"},body:JSON.stringify({system_id:"assistant",messages:msgs,conversation_id:conversation})});if(!r.ok){let e=await r.json().catch(()=>({}));throw Error(e.error||"فشل الاتصال ("+r.status+").");}conversation=r.headers.get("X-Conversation-Id")||conversation;let reader=r.body.getReader(),decoder=new TextDecoder(),buf="",answer="";while(true){let {value,done}=await reader.read();if(done)break;buf+=decoder.decode(value,{stream:true});let ev=buf.split(/\r?\n\r?\n/);buf=ev.pop()||"";for(let part of ev)for(let line of part.split(/\r?\n/)){if(!line.startsWith("data:"))continue;let raw=line.slice(5).trim();if(!raw||raw==="[DONE]")continue;try{let d=JSON.parse(raw).choices?.[0]?.delta?.content;if(typeof d==="string"){answer+=d;node.textContent="المساعد: "+answer;}}catch(_){}}}if(!answer)throw Error("لم يصل رد من المزوّد. تحقق من مفتاح API والرصيد وإعدادات المزود.");history.push({role:"user",content:q},{role:"assistant",content:answer});$("status").textContent="نجح الاختبار: وصل رد فعلي من الذكاء الاصطناعي.";}catch(err){if(err.name==="AbortError")$("status").textContent="تم إيقاف الرد.";else $("status").textContent=err.message;if(node.textContent==="المساعد: جارٍ التفكير...")node.remove();$("q").value=q;}finally{$("send").disabled=false;$("stop").disabled=true;abort=null;}};
+(async()=>{let {data:{session}}=await db.auth.getSession();if(session){try{await owner();$("login").style.display="none";$("chat").style.display="block";}catch(_){await db.auth.signOut();}}})();
+</script></body></html>
