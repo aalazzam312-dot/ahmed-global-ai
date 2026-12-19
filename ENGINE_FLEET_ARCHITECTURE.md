@@ -91,3 +91,10 @@ No system can honestly guarantee never to stop. Multi-region failover, redundant
 ## 8. Cost and deployment policy
 
 Prefer free tiers and low-cost resources where viable, but do not misrepresent free-tier quotas as unlimited or production-grade high availability. Do not provision paid Railway, Redis, worker, database or model resources without explicit spending authorization. Estimate total cost from measured tokens, requests, voice minutes, compute, queue/cache, storage, egress and redundancy.
+
+
+## 9. Engine registry implementation update (2026-12-20)
+
+A protected `public.engine_fleet_components` registry now records the 14 requested engine domains, responsibility, queue class, desired replica bounds, measured/deployed replica count, implementation state, health state and external-account dependency. RLS is enabled; direct access is revoked from anon/authenticated and service_role is granted access. The owner-only `engine-fleet-control` API is now v3 and its GET response includes this registry. Desired replica counts are explicitly labeled as targets, not deployed capacity.
+
+Verified database snapshot after deployment: 14 components; 7 foundation, 6 planned, 1 externally blocked; one actual scheduled worker replica recorded. This is a control-plane inventory improvement, not completion of the 14 engines or horizontal scaling. Existing limits remain: one scheduled worker every 15 seconds, three queue reads maximum per invocation, no autoscaling, no live customer enqueue/poll path, and no production load test.
