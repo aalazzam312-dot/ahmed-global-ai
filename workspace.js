@@ -382,6 +382,7 @@ db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){currentUser
 db.auth.getSession().then(({data,error})=>{if(error)throw error;if(data.session)return loadWorkspace();displayAuth();const savedEmail=sessionStorage.getItem(pendingEmailStorageKey);if(savedEmail){pendingSignupEmail=savedEmail;pendingSignupPhone=sessionStorage.getItem(pendingPhoneStorageKey)||"";pendingOtpType=sessionStorage.getItem(pendingTypeStorageKey)||"signup";$("signupForm").classList.add("hidden");$("phoneOtpForm").classList.add("hidden");$("otpForm").classList.remove("hidden");msg("authNotice","لديك تسجيل غير مكتمل. أدخل رمز البريد الذي وصلك أو أعد إرساله.");}}).catch(e=>msg("authNotice",e.message||"تعذر تحميل الحساب.",true));
 
 let aiHistory=[],aiConversationId=null,aiAbortController=null,lastAiAnswer="",aiSpeechRecognition=null;
+$("openAiAssistantBtn").onclick=()=>{const panel=$("aiAssistantPanel");panel.scrollIntoView({behavior:"smooth",block:"start"});$("aiInput").focus({preventScroll:true});};
 function resetAiChat(){
  aiHistory=[];aiConversationId=null;lastAiAnswer="";
  if(window.speechSynthesis)window.speechSynthesis.cancel();
