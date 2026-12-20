@@ -2,7 +2,8 @@
 
 التاريخ: 20-12-2026
 المستودع: https://github.com/aalazzam312-dot/ahmed-global-ai
-PR الحالي: https://github.com/aalazzam312-dot/ahmed-global-ai/pull/2
+PR PWA المدمج: https://github.com/aalazzam312-dot/ahmed-global-ai/pull/2
+PR شاشة المشتركين قيد المراجعة: https://github.com/aalazzam312-dot/ahmed-global-ai/pull/8
 
 ## ما أُنجز في فرع منفصل
 - إزالة السطر الذي كان يمسح جلسة Supabase المخزنة عند كل فتح؛ أصبحت الجلسة قابلة للاستمرار وتجديد الرمز وفق إعدادات Auth الحالية.
@@ -21,8 +22,8 @@ PR الحالي: https://github.com/aalazzam312-dot/ahmed-global-ai/pull/2
 - Security Advisor أعاد تحذيرات حماية كلمات المرور المسرّبة، وOTP، ودوال SECURITY DEFINER، و12 جدولاً عليها RLS بلا سياسات. لا يعني وجود 12 جدولاً بلا سياسات أنها مكشوفة؛ اختبار anon المحدود أعلاه أكد المنع لجدول واحد منها فقط.
 
 ## ما لم يُنشر أو يُختبر بعد
-- PR مفتوح ولم يُدمج؛ لم يتغير موقع الإنتاج.
-- لم تتوفر نتيجة CI موثقة بعد، ولا اختبار متصفح دخول حي.
+- تم دمج PR رقم 2 ونشره بنجاح إلى GitHub Pages. نتيجة Workflow النشر: success، والنسخة المنشورة على https://aalazzam312-dot.github.io/ahmed-global-ai/ .
+- اجتازت النسخة المدمجة فحص JavaScript وmanifest والأيقونات وJavaScript المضمّن في HTML، واجتاز Gitleaks دون نتائج فشل. هذا لا يعادل اختبار تسجيل دخول عبر متصفح حقيقي.
 - جلسة 30 يوماً غير مثبتة؛ استمرار الجلسة يعتمد على حدود Supabase Auth الحالية التي لا أستطيع ضبطها من أدوات المشروع المتاحة.
 - MFA/2FA، حماية كلمات المرور المسرّبة، مدة OTP، Push/VAPID، قائمة الأجهزة، التنبيه الفوري، Cloudflare/WAF/DNS، HSTS/CSP، وضع Lockdown، النسخ immutable، والاستعادة لم تُفعّل.
 - لا توجد بيئة staging متاحة؛ لذلك لا يمكن تنفيذ ZAP أو اختبارات IDOR بين عميلين أو DDoS أو Prompt Injection على بيئة اختبار.
