@@ -641,3 +641,8 @@ The Engine Fleet rollout must proceed engine-by-engine with isolated queues, hea
 - No external backup or restore test was performed; backup/restore remains a release blocker. OWASP ZAP, tenant-isolation test with two real users, load testing, Cloudflare/WAF, Push, and real-device verification remain open.
 - Evidence report: [SECURITY_MFA_LOCKDOWN_BACKUP_STATUS_AR.md](docs/security/SECURITY_MFA_LOCKDOWN_BACKUP_STATUS_AR.md).
 - No payment gateway, payout, or money movement was started.
+
+
+- Added idempotent lockdown transitions, fixed the security-log action constraint for MFA/lockdown events, and granted anon only the minimal schema/function access needed for RLS predicate evaluation.
+- Rollback-only simulation passed for anon and a synthetic authenticated tenant: while lockdown was temporarily true, public plans/customer rows/storage objects were not visible; a repeated enable followed by disable restored the original public bucket state. The transaction was rolled back, leaving production lockdown OFF and no test data persisted.
+- Latest PR #11 checks: JavaScript syntax passed; repository-history secret scans passed.
