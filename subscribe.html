@@ -43,7 +43,9 @@ body{background:#f3f6fb;color:#17243b;font-family:Tahoma,Arial,sans-serif}
 <label>الاسم الكامل<input id="fullName" maxlength="120" required autocomplete="name"></label>
 <label>البريد الإلكتروني<input id="email" type="email" maxlength="254" required autocomplete="email"></label>
 <label>رقم الهاتف مع مفتاح الدولة<input id="phone" type="tel" maxlength="32" required autocomplete="tel" placeholder="+962..."></label>
-<label>الدولة<input id="country" maxlength="80" required autocomplete="country-name"></label>
+<label>الدولة<input id="country" maxlength="80" required autocomplete="country-name" placeholder="مثال: الولايات المتحدة"></label>
+<label>المدينة<input id="city" maxlength="100" required autocomplete="address-level2" placeholder="اكتب مدينتك"></label>
+<label>لغة الذكاء الاصطناعي المفضلة<select id="preferredLanguage" required><option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="de">Deutsch</option><option value="tr">Türkçe</option><option value="it">Italiano</option><option value="pt">Português</option><option value="zh">中文</option><option value="ja">日本語</option><option value="hi">हिन्दी</option><option value="ru">Русский</option></select></label>
 <label>اختر الباقة<select id="plan" required><option value="">جاري تحميل الباقات...</option></select></label>
 <label>طريقة التحويل<select id="method" required><option value="orange_money">Orange Money الأردن</option><option value="bank_transfer">البنك الإسلامي الأردني</option></select></label>
 <label>اسم الشخص الذي أرسل الحوالة<input id="senderName" maxlength="120" required></label>
