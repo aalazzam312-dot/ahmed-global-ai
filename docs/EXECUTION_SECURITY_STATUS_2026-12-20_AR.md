@@ -42,3 +42,11 @@ PR شاشة المشتركين المدمج: https://github.com/aalazzam312-dot/
 
 ## قيد حوكمة GitHub
 - Gitleaks يعمل على push وPull Request ونجح في الفحوصات المرصودة. لكن لا تتوفر في أدوات GitHub المتصلة هنا واجهة ضبط Branch Protection/Rulesets؛ لذلك لم أستطع جعل فحص Gitleaks شرطاً إلزامياً يمنع الدمج. يلزم تفعيل Required status checks في إعدادات المستودع يدوياً قبل اعتبار منع الدمج مضموناً.
+
+
+## إجراءات أمنية إضافية مطبقة على الإنتاج — 2026-12-20
+
+- قُيدت جداول داخلية خاضعة لـ RLS لكن لم تكن تحتاج وصول API من anon/authenticated: auth_audit_events وengine_fleet_* وphone_otp_* وpublic_*_rate_limits. جرى سحب امتيازات API المباشرة عن anon/authenticated مع إبقاء service_role. اختبار SQL بعد التطبيق أثبت أن anon/authenticated لا يملكان SELECT أو TRUNCATE على هذه الجداول.
+- سُحبت صلاحية anon/authenticated من RPC ذات SECURITY DEFINER المسماة check_public_ai_rate_limit؛ Edge Function public-ai-assistant يستدعيها باستخدام service_role. اختبار الامتيازات: anon=false، authenticated=false، service_role=true. PR #9 دُمج بعد نجاح Gitleaks: https://github.com/aalazzam312-dot/ahmed-global-ai/pull/9
+- جعلت audit_logs غير قابلة للتعديل أو الحذف أو TRUNCATE من أدوار API؛ بقي INSERT وSELECT للمستخدمين وفق سياسات RLS. الاختبار: insert=true, select=true, update=false, delete=false, truncate=false. Migration: 20261220163000_make_audit_logs_append_only_for_api_roles.sql
+- هذه تعديلات امتيازات قابلة للعكس ولا تحذف أي صفوف. لم يتم اختبار الاستعادة من نسخة احتياطية بعد.
