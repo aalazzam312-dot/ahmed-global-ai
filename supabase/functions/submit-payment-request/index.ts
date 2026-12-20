@@ -42,6 +42,8 @@ Deno.serve(async (req: Request) => {
     const email = String(body.email ?? "").trim().toLowerCase();
     const phone = String(body.phone ?? "").trim();
     const country = String(body.country ?? "").trim();
+    const city = String(body.city ?? "").trim();
+    const preferred_language = String(body.preferred_language ?? "en").trim();
     const plan_id = String(body.plan_id ?? "").trim();
     const payment_method = String(body.payment_method ?? "").trim();
     const sender_name = String(body.sender_name ?? "").trim();
@@ -50,7 +52,7 @@ Deno.serve(async (req: Request) => {
 
     if (full_name.length < 2 || full_name.length > 120) return json(400, { error: "يرجى إدخال الاسم الكامل بشكل صحيح." });
     if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254) return json(400, { error: "يرجى إدخال بريد إلكتروني صحيح." });
-    if (phone.length < 5 || phone.length > 32 || country.length < 2 || country.length > 80) return json(400, { error: "يرجى التحقق من الهاتف والدولة." });
+    if (phone.length < 5 || phone.length > 32 || country.length < 2 || country.length > 80 || city.length < 2 || city.length > 100 || preferred_language.length > 12) return json(400, { error: "يرجى التحقق من الهاتف والدولة." });
     if (!/^[0-9a-f-]{36}$/i.test(plan_id)) return json(400, { error: "الباقة المختارة غير صحيحة." });
     if (!["orange_money", "bank_transfer"].includes(payment_method)) return json(400, { error: "طريقة الدفع غير مدعومة." });
     if (sender_name.length < 2 || sender_name.length > 120 || sender_phone.length < 5 || sender_phone.length > 32 || transfer_reference.length < 3 || transfer_reference.length > 160) {
@@ -79,7 +81,7 @@ Deno.serve(async (req: Request) => {
     if (planError || !plan) return json(400, { error: "هذه الباقة غير متاحة حالياً." });
 
     const { data, error } = await admin.from("payment_requests").insert({
-      full_name, email, phone, country, plan_id, plan_name: plan.name,
+      full_name, email, phone, country, city, preferred_language, plan_id, plan_name: plan.name,
       amount: plan.price, currency: plan.currency || "USD", payment_method,
       sender_name, sender_phone, transfer_reference, status: "pending"
     }).select("id,created_at,plan_name,amount,currency").single();
