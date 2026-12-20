@@ -27,7 +27,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - run: node --check app.js && node --check workspace.js
+      - run: node --check app.js && node --check workspace.js && node --check owner-sw.js
+      - name: Validate owner PWA manifest and icons
+        run: |
+          node -e "const fs=require('fs');const m=JSON.parse(fs.readFileSync('owner.webmanifest','utf8'));if(m.name!=='أحمد Global'||m.orientation!=='portrait'||m.dir!=='rtl')process.exit(1);for(const i of m.icons){if(!fs.existsSync(i.src.replace(/^\\.\\//,'')))throw new Error('Missing icon: '+i.src)}console.log('Owner PWA manifest and icon files are valid')"
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Stamp owner PWA cache with this deployment version
