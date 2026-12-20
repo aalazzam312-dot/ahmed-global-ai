@@ -619,3 +619,12 @@ The Engine Fleet rollout must proceed engine-by-engine with isolated queues, hea
 - Added Arabic security documentation and a proposed least-privilege migration. Its SQL was dry-run inside a transaction and rolled back; no production grants or schema were changed.
 - Merged PR #8: https://github.com/aalazzam312-dot/ahmed-global-ai/pull/8. GitHub Pages deployment run 50619109224 completed successfully; subscriber/organization summary, filters, country flags, renewal dates, and paid totals are live.
 - Outstanding: Auth leaked-password/MFA/session configuration, Cloudflare custom-domain edge, VAPID Push, device/session controls, active detection/lockdown, immutable backup/restore, staging penetration testing, and real Android/iPhone device verification. No payment or payout integration was started.
+
+
+## Database security hardening — 2026-12-20
+
+- Applied migration `restrict_internal_api_table_privileges`: 12 internal tables no longer grant direct SELECT/TRUNCATE to anon/authenticated; service_role retained. Post-apply SQL verification passed.
+- Restricted `check_public_ai_rate_limit` SECURITY DEFINER RPC to service_role. Verified anon=false, authenticated=false, service_role=true. PR #9 merged.
+- Made `audit_logs` append-only for API roles: INSERT/SELECT retained under RLS; UPDATE/DELETE/TRUNCATE revoked. Post-apply privilege test passed. PR #10 merged.
+- Gitleaks and frontend validation passed for PR #10. No customer rows or audit rows were deleted.
+- Owner UUID cross-check: app.js, public.is_admin(), and private.has_verified_auth_session() all use the same UUID; prior proposed mismatch fix was closed and not applied.
