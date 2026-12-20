@@ -147,7 +147,7 @@ $("paymentCustomer").onchange=renderPaymentSubscriptionOptions;
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function countryFlag(value){
  const raw=String(value||"").trim(),key=raw.toLowerCase();
- const names={jordan:"JO",الأردن:"JO",saudi:"SA",saudi\ arabia:"SA",السعودية:"SA",uae:"AE",emirates:"AE",الإمارات:"AE",qatar:"QA",قطر:"QA",kuwait:"KW",الكويت:"KW",bahrain:"BH",البحرين:"BH",oman:"OM",عمان:"OM",iraq:"IQ",العراق:"IQ",egypt:"EG",مصر:"EG",palestine:"PS",فلسطين:"PS",lebanon:"LB",لبنان:"LB",turkey:"TR",تركيا:"TR",united\ states:"US",usa:"US",america:"US",المملكة\ المتحدة:"GB",uk:"GB",united\ kingdom:"GB",canada:"CA",كندا:"CA",france:"FR",فرنسا:"FR",germany:"DE",ألمانيا:"DE",india:"IN",الهند:"IN",pakistan:"PK",باكستان:"PK",china:"CN",الصين:"CN",japan:"JP",اليابان:"JP"};
+ const names={"jordan":"JO","الأردن":"JO","saudi":"SA","saudi arabia":"SA","السعودية":"SA","uae":"AE","emirates":"AE","الإمارات":"AE","qatar":"QA","قطر":"QA","kuwait":"KW","الكويت":"KW","bahrain":"BH","البحرين":"BH","oman":"OM","عمان":"OM","iraq":"IQ","العراق":"IQ","egypt":"EG","مصر":"EG","palestine":"PS","فلسطين":"PS","lebanon":"LB","لبنان":"LB","turkey":"TR","تركيا":"TR","united states":"US","usa":"US","america":"US","المملكة المتحدة":"GB","uk":"GB","united kingdom":"GB","canada":"CA","كندا":"CA","france":"FR","فرنسا":"FR","germany":"DE","ألمانيا":"DE","india":"IN","الهند":"IN","pakistan":"PK","باكستان":"PK","china":"CN","الصين":"CN","japan":"JP","اليابان":"JP"};
  const code=/^[a-z]{2}$/i.test(raw)?raw.toUpperCase():names[key];
  return code?String.fromCodePoint(...[...code].map(ch=>127397+ch.charCodeAt(0))):"🌐";
 }
