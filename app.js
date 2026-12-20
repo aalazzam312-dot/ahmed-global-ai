@@ -306,6 +306,12 @@ async function writeSecurityLog(action){if(!currentUser)return;try{const {error}
 function openSettingsTab(id){document.querySelectorAll(".settings-tab").forEach(b=>b.classList.toggle("active",b.dataset.settingsTab===id));document.querySelectorAll(".settings-section").forEach(s=>s.classList.toggle("hidden",s.id!==id));}
 document.querySelectorAll(".settings-tab").forEach(b=>b.addEventListener("click",()=>openSettingsTab(b.dataset.settingsTab)));
 $("accountSettingsBtn").onclick=()=>{const b=document.querySelector('[data-panel="settingsPanel"]');if(b)b.click();openSettingsTab("profileSettings");loadAccountSettings();};
+let emergencyLockdownEnabled=false;
+async function refreshEmergencyLockdown(){
+ const status=$("lockdownStatus"),button=$("toggleEmergencyLockdown");if(!currentUser||currentUser.id!==OWNER_UID){status.textContent="يلزم دخول المالك.";button.disabled=true;return;}
+ try{const {data,error}=await db.rpc("is_platform_lockdown_active");if(error)throw error;emergencyLockdownEnabled=data===true;status.textContent=emergencyLockdownEnabled?"قفل الطوارئ مفعّل حالياً — وصول العملاء متوقف.":"قفل الطوارئ غير مفعّل — المنصة تعمل بالوضع المعتاد.";button.textContent=emergencyLockdownEnabled?"إلغاء قفل الطوارئ":"تفعيل قفل الطوارئ";button.classList.toggle("danger-button",!emergencyLockdownEnabled);button.classList.toggle("secondary",emergencyLockdownEnabled);button.disabled=false;}catch(err){status.textContent="تعذر قراءة حالة القفل: "+err.message;button.disabled=true;}
+}
+$("toggleEmergencyLockdown").onclick=async()=>{const next=!emergencyLockdownEnabled;const warning=next?"سيتم حجب وصول العملاء والزوار إلى بيانات المنصة وإيقاف المساعد العام واستقبال طلبات الدفع. هل تريد المتابعة؟":"سيتم إعادة فتح وصول العملاء والزوار. هل تريد المتابعة؟";if(!confirm(warning))return;const b=$("toggleEmergencyLockdown");b.disabled=true;settingsMessage("lockdownSettingsMsg","جارٍ تحديث حالة القفل...");try{const {data,error}=await db.rpc("set_platform_lockdown",{p_enabled:next});if(error)throw error;emergencyLockdownEnabled=data?.lockdown_enabled===true;await writeSecurityLog(next?"emergency_lockdown_enabled":"emergency_lockdown_disabled");settingsMessage("lockdownSettingsMsg",emergencyLockdownEnabled?"تم تفعيل قفل الطوارئ.":"تم إلغاء قفل الطوارئ.");await refreshEmergencyLockdown();}catch(err){settingsMessage("lockdownSettingsMsg","تعذر تغيير حالة القفل: "+err.message,true);b.disabled=false;}};
 async function refreshMfaSettings(){
  const status=$("mfaStatus"),start=$("startMfaEnroll");if(!currentUser||currentUser.id!==OWNER_UID){status.textContent="يلزم دخول المالك.";start.disabled=true;return;}
  try{const {data,error}=await db.auth.mfa.listFactors();if(error)throw error;const active=(data?.totp||[]).find(f=>f.status==="verified");if(active){status.textContent="المصادقة الثنائية مفعّلة ✓";start.classList.add("hidden");}else{status.textContent="المصادقة الثنائية غير مفعّلة.";start.classList.remove("hidden");}}catch(err){status.textContent="تعذر قراءة حالة MFA: "+err.message;start.disabled=true;}
@@ -323,7 +329,7 @@ async function loadAccountSettings(){
  $("emailCurrentValue").value=currentUser.email||"";
  $("emailBackupValue").value=p?.email_backup||"";
  $("currentSessionInfo").textContent="الجلسة الحالية · "+browserLabel()+" · "+new Date().toLocaleString(lang==="ar"?"ar-JO":"en-US");
- await loadSecurityLogs();await refreshMfaSettings();
+ await loadSecurityLogs();await refreshMfaSettings();await refreshEmergencyLockdown();
 }
 async function loadSecurityLogs(){
  const {data,error}=await db.from("security_logs").select("action,device,ip,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(30);
