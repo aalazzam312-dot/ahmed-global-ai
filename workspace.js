@@ -311,19 +311,19 @@ async function sendSignupOtp(){
  $("signupForm").classList.add("hidden");
  $("otpForm").classList.remove("hidden");
  document.querySelector('[data-otp-group="signupOtp"] .otp-cell')?.focus();
- msg("authNotice","تم طلب رمز التسجيل إلى بريدك. إذا لم تصلك رسالة، فتحقق من إعداد SMTP في المشروع.");
+ msg("authNotice","تم إرسال رمز التحقق إلى بريدك الإلكتروني. افحص الوارد والرسائل غير المرغوب فيها.");
  startSignupOtpCooldown();
 }
-$("signupForm").onsubmit=async e=>{e.preventDefault();const b=$("signupBtn");b.disabled=true;try{await sendSignupOtp();}catch(err){msg("authNotice",err.message||"تعذر إرسال رمز التحقق. حاول لاحقاً.",true);}finally{b.disabled=false;}};
+$("signupForm").onsubmit=async e=>{e.preventDefault();const b=$("signupBtn");b.disabled=true;try{await sendSignupOtp();}catch(err){console.error("Customer signup email OTP failed:",err);msg("authNotice","تعذر إرسال رمز التحقق حالياً. تحقق من البريد الإلكتروني وحاول مرة أخرى.",true);}finally{b.disabled=false;}};
 $("resendOtpBtn").onclick=async()=>{
  const b=$("resendOtpBtn");b.disabled=true;
  try{
   if(!pendingSignupEmail)throw new Error("ارجع لخطوة التسجيل وأدخل بريدك من جديد.");
   const resendType=pendingAccountFlow==="signup"?"signup":(pendingOtpType==="email_change"?"email_change":"signup");pendingOtpType=resendType;sessionStorage.setItem(pendingTypeStorageKey,resendType);const {error}=await db.auth.resend({type:resendType,email:pendingSignupEmail});
   if(error)throw error;
-  msg("authNotice","تم طلب إعادة إرسال رمز التحقق إلى بريدك. إذا لم تصلك رسالة، تحقق من إعداد قالب OTP والبريد في Supabase.");
+  msg("authNotice","تم إرسال رمز تحقق جديد إلى بريدك الإلكتروني.");
   startSignupOtpCooldown();
- }catch(err){msg("authNotice",err.message||"تعذر إعادة إرسال الرمز.",true);b.disabled=false;}
+ }catch(err){console.error("Customer email OTP resend failed:",err);msg("authNotice","تعذر إرسال الرمز حالياً. تأكد من البريد وحاول مرة أخرى بعد قليل.",true);b.disabled=false;}
 };
 $("backToSignupBtn").onclick=()=>{$("otpForm").classList.add("hidden");$("signupForm").classList.remove("hidden");pendingSignupEmail="";pendingAccountFlow="signup";sessionStorage.removeItem(pendingEmailStorageKey);sessionStorage.removeItem(pendingPhoneStorageKey);sessionStorage.removeItem(pendingAccountFlowKey);sessionStorage.removeItem(pendingPasswordSetupKey);clearOtpGroup("signupOtp");msg("authNotice","يمكنك تعديل بيانات التسجيل.");};
 $("otpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyOtpBtn");b.disabled=true;try{
@@ -335,7 +335,7 @@ $("otpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyOtpBtn");b.d
  $("otpForm").classList.add("hidden");
  if(pendingAccountFlow==="signup"){sessionStorage.setItem(pendingPasswordSetupKey,"true");$("customerPasswordForm").classList.remove("hidden");$("customerPassword").focus();msg("authNotice","تم تأكيد البريد. أنشئ كلمة مرور قوية قبل التحقق من الهاتف.");}
  else{$("phoneOtpForm").classList.remove("hidden");$("phoneOtp").focus();msg("authNotice","تم تأكيد البريد. اختر SMS أو WhatsApp لإرسال رمز الخطوة الثانية.");}
- }catch(err){msg("authNotice",err.message||"الرمز غير صحيح أو انتهت صلاحيته.",true);}finally{b.disabled=false;}};
+ }catch(err){console.error("Customer email OTP verification failed:",err);msg("authNotice","الرمز غير صحيح أو انتهت صلاحيته. تحقق منه وحاول مرة أخرى.",true);}finally{b.disabled=false;}};
 
 function customerPasswordScore(value){let score=0;if(value.length>=12)score++;if(/[a-z]/.test(value)&&/[A-Z]/.test(value))score++;if(/\d/.test(value))score++;if(/[^A-Za-z0-9]/.test(value))score++;return score;}
 $("customerPassword").addEventListener("input",()=>{const value=$("customerPassword").value;const score=customerPasswordScore(value);const labels=["ضعيفة","مقبولة","جيدة","قوية","قوية جداً"];$("customerPasswordStrength").textContent=value?"قوة كلمة المرور: "+labels[score]:"قوة كلمة المرور";$("customerPasswordStrengthBar").style.width=(score*25)+"%";});
