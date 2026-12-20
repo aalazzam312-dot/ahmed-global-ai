@@ -19,7 +19,44 @@ jobs:
           node-version: "22"
       - name: Check JavaScript syntax
         run: |
-          for file in $(find . -name "*.js" -not -path "./node_modules/*"); do
+          find . -name "*.js" -not -path "./node_modules/*" -print0 | while IFS= read -r -d '' file; do
             echo "Checking $file"
             node --check "$file"
           done
+      - name: Validate owner PWA manifest and icon assets
+        run: |
+          node - <<'NODE'
+          const fs = require("fs");
+          const manifest = JSON.parse(fs.readFileSync("owner.webmanifest", "utf8"));
+          if (manifest.name !== "أحمد Global" || manifest.orientation !== "portrait" || manifest.dir !== "rtl") {
+            throw new Error("Owner PWA identity/orientation/direction mismatch");
+          }
+          for (const icon of manifest.icons || []) {
+            const path = icon.src.replace(/^\.\//, "");
+            if (!fs.existsSync(path)) throw new Error("Missing PWA icon: " + path);
+          }
+          console.log("Owner PWA manifest and all icon files verified");
+          NODE
+      - name: Check owner page inline JavaScript syntax
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.active=False; self.external=False; self.parts=[]; self.current=[]
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower()=="script":
+                      self.active=True; self.external=any(k=="src" for k,v in attrs); self.current=[]
+              def handle_data(self, data):
+                  if self.active and not self.external: self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag.lower()=="script" and self.active:
+                      if not self.external and "".join(self.current).strip(): self.parts.append("".join(self.current))
+                      self.active=False; self.external=False; self.current=[]
+          parser=Scripts(); parser.feed(Path("owner-console-9f2c7a81d4e6b3a0.html").read_text(encoding="utf-8"))
+          for i, script in enumerate(parser.parts):
+              Path(f"/tmp/owner-inline-{i}.js").write_text(script, encoding="utf-8")
+          print(f"Extracted {len(parser.parts)} inline script(s)")
+          PY
+          for file in /tmp/owner-inline-*.js; do [ -f "$file" ] && node --check "$file"; done

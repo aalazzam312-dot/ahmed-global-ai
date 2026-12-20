@@ -352,3 +352,19 @@ body{background:#f4f7fb;color:#1c2b43;font-family:'Cairo','Inter',Tahoma,sans-se
 .latest-row small{grid-column:1/-1;color:#78869a;font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:1000px){.overview-bottom-cards{grid-template-columns:1fr 1fr}.overview-bottom-cards .project-overview{grid-column:1/-1}}
 @media(max-width:650px){.overview-bottom-cards{grid-template-columns:1fr}.overview-bottom-cards .project-overview{grid-column:auto}}
+
+
+/* Owner PWA: readable mobile cards instead of horizontally scrolling tables. */
+@media(max-width:640px){
+ .tablewrap,.table-wrap{overflow:visible!important}
+ .tablewrap table,.table-wrap table{display:block;width:100%;min-width:0!important;table-layout:fixed}
+ .tablewrap thead,.table-wrap thead{display:none}
+ .tablewrap tbody,.table-wrap tbody{display:grid;gap:10px}
+ .tablewrap tbody tr,.table-wrap tbody tr{display:grid;grid-template-columns:minmax(0,1fr);background:#f8f9fc;border:1px solid #dfe4ec;border-radius:12px;overflow:hidden}
+ .tablewrap td,.table-wrap td{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;min-width:0;padding:9px 10px;border-bottom:1px solid #e8edf4;font-size:12px;overflow-wrap:anywhere}
+ .tablewrap td::before,.table-wrap td::before{content:attr(data-mobile-label);flex:0 0 34%;color:#657184;font-size:11px;font-weight:700}
+ .tablewrap td[colspan]::before,.table-wrap td[colspan]::before{content:none}
+ .tablewrap td[colspan],.table-wrap td[colspan]{justify-content:center}
+ .tablewrap td>* ,.table-wrap td>*{max-width:100%;min-width:0}
+ .tablewrap td input,.tablewrap td select,.table-wrap td input,.table-wrap td select{width:100%;max-width:180px}
+}
