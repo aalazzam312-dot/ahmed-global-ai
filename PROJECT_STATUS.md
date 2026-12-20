@@ -646,3 +646,7 @@ The Engine Fleet rollout must proceed engine-by-engine with isolated queues, hea
 - Added idempotent lockdown transitions, fixed the security-log action constraint for MFA/lockdown events, and granted anon only the minimal schema/function access needed for RLS predicate evaluation.
 - Rollback-only simulation passed for anon and a synthetic authenticated tenant: while lockdown was temporarily true, public plans/customer rows/storage objects were not visible; a repeated enable followed by disable restored the original public bucket state. The transaction was rolled back, leaving production lockdown OFF and no test data persisted.
 - Latest PR #11 checks: JavaScript syntax passed; repository-history secret scans passed.
+
+
+- Supabase documentation confirmed Leaked Password Protection is Pro+ only; the current organization is Free, so this control cannot be enabled without upgrading. Email OTP expiry is adjustable in Authentication → Providers → Email → Email OTP Expiration (set to ≤3600 seconds).
+- Supabase Free does not include automatic daily database backups. A manual `supabase db dump` plus a separate Storage export is required; no CLI access token/database password was available to run those exports, and no restore test is claimed.
