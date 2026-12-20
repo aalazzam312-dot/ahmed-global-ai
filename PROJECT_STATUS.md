@@ -606,3 +606,16 @@ The Engine Fleet rollout must proceed engine-by-engine with isolated queues, hea
 - Still NOT end-to-end verified: customer sign-up/email verification, customer login/session, public payment request submission, owner approval of a payment, customer/subscription creation, subscription entitlement checks, and an authenticated customer AI response. The live AI provider test requires an authenticated owner session; provider secrets are not readable through the connected tools. No provider credentials were guessed or exposed.
 - The public payment flow is manual bank/Orange Money transfer request + owner review, not an integrated automatic card/payment gateway. No actual money transfer or payout has been tested.
 - Release gate: do not invite paying customers until the full synthetic QA path (signup -> login -> payment request -> owner approval -> subscription active -> customer login -> AI reply) passes, provider billing is confirmed, and owner/customer access isolation is tested.
+
+
+## Owner PWA and security baseline — 2026-12-20
+
+- Merged PR #2: https://github.com/aalazzam312-dot/ahmed-global-ai/pull/2
+- GitHub Pages deployment run 50618799346 completed successfully. Deployed site: https://aalazzam312-dot.github.io/ahmed-global-ai/
+- Owner PWA manifest now uses the Arabic app name, RTL and portrait orientation, with dedicated maskable SVG icons. Service worker caches only static app-shell files, uses network-first, versions its cache per deployment, and never caches Supabase/API/customer data.
+- Removed the owner app's forced LocalStorage session deletion on every page load. This enables Supabase refresh-token persistence but does not prove a 30-day Auth lifetime.
+- Added offline/update notices, Arabic Android/iPhone installation guide, and mobile table cards.
+- CI passed JavaScript, manifest/icon, and inline-script checks. Gitleaks passed on the PR branch; Dependabot is opening tested dependency PRs.
+- Added Arabic security documentation and a proposed least-privilege migration. Its SQL was dry-run inside a transaction and rolled back; no production grants or schema were changed.
+- PR #8 adds subscriber/organization summary, filters, country flags and recorded paid totals; pending CI/review: https://github.com/aalazzam312-dot/ahmed-global-ai/pull/8
+- Outstanding: Auth leaked-password/MFA/session configuration, Cloudflare custom-domain edge, VAPID Push, device/session controls, active detection/lockdown, immutable backup/restore, staging penetration testing, and real Android/iPhone device verification. No payment or payout integration was started.
