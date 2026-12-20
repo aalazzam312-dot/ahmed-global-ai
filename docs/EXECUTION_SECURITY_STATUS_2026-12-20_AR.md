@@ -20,7 +20,8 @@ PR شاشة المشتركين المدمج: https://github.com/aalazzam312-dot/
 - المالك في profiles يحمل role=admin. UUID في app.js وprofiles وis_admin وhas_verified_auth_session متطابق وينتهي بـ c7ba.
 - لا توجد جداول عادية في public مع RLS معطل.
 - اختبار anon على engine_fleet_config أعاد 0 صفوف؛ قراءة customers رُفضت بسبب عدم وجود GRANT SELECT.
-- Security Advisor أعاد تحذيرات حماية كلمات المرور المسرّبة، وOTP، ودوال SECURITY DEFINER، و12 جدولاً عليها RLS بلا سياسات. لا يعني وجود 12 جدولاً بلا سياسات أنها مكشوفة؛ اختبار anon المحدود أعلاه أكد المنع لجدول واحد منها فقط.
+- دققت UUID المالك مجدداً: `app.js` و`public.is_admin()` و`private.has_verified_auth_session()` جميعها متطابقة وتنتهي بـ `c7ba4f523964`. طلب PR #1 القديم أُغلق ولم يُطبق لأنه كان سيغيّر UUID الصحيح؛ لا يوجد إصلاح UUID مطلوب.
+- Security Advisor أعاد تحذيرات حماية كلمات المرور المسرّبة، وOTP، ودوال SECURITY DEFINER، و12 جدولاً عليها RLS بلا سياسات. طبقت الآن تقييد امتيازات API لهذه الجداول الداخلية، ثم تحققت أن anon/authenticated لا يملكان SELECT أو TRUNCATE عليها. لم تُحذف بيانات.
 
 ## ما لم يُنشر أو يُختبر بعد
 - تم دمج PR رقم 2 وPR رقم 8 ونشرهما بنجاح إلى GitHub Pages. نشر التطبيق الأول: run 50618799346، ونشر شاشة المشتركين: run 50619109224، وكلاهما success. الرابط: https://aalazzam312-dot.github.io/ahmed-global-ai/ .
@@ -42,3 +43,19 @@ PR شاشة المشتركين المدمج: https://github.com/aalazzam312-dot/
 
 ## قيد حوكمة GitHub
 - Gitleaks يعمل على push وPull Request ونجح في الفحوصات المرصودة. لكن لا تتوفر في أدوات GitHub المتصلة هنا واجهة ضبط Branch Protection/Rulesets؛ لذلك لم أستطع جعل فحص Gitleaks شرطاً إلزامياً يمنع الدمج. يلزم تفعيل Required status checks في إعدادات المستودع يدوياً قبل اعتبار منع الدمج مضموناً.
+
+
+## إجراءات أمنية إضافية مطبقة على الإنتاج — 2026-12-20
+
+- قُيدت جداول داخلية خاضعة لـ RLS لكن لم تكن تحتاج وصول API من anon/authenticated: auth_audit_events وengine_fleet_* وphone_otp_* وpublic_*_rate_limits. جرى سحب امتيازات API المباشرة عن anon/authenticated مع إبقاء service_role. اختبار SQL بعد التطبيق أثبت أن anon/authenticated لا يملكان SELECT أو TRUNCATE على هذه الجداول.
+- سُحبت صلاحية anon/authenticated من RPC ذات SECURITY DEFINER المسماة check_public_ai_rate_limit؛ Edge Function public-ai-assistant يستدعيها باستخدام service_role. اختبار الامتيازات: anon=false، authenticated=false، service_role=true. PR #9 دُمج بعد نجاح Gitleaks: https://github.com/aalazzam312-dot/ahmed-global-ai/pull/9
+- جعلت audit_logs غير قابلة للتعديل أو الحذف أو TRUNCATE من أدوار API؛ بقي INSERT وSELECT للمستخدمين وفق سياسات RLS. الاختبار: insert=true, select=true, update=false, delete=false, truncate=false. Migration: 20261220163000_make_audit_logs_append_only_for_api_roles.sql
+- هذه تعديلات امتيازات قابلة للعكس ولا تحذف أي صفوف. لم يتم اختبار الاستعادة من نسخة احتياطية بعد.
+
+
+## تقوية قاعدة البيانات — إجراءات إنتاج مؤكدة
+
+- Migration `restrict_internal_api_table_privileges` طُبقت بنجاح. سُحبت امتيازات API المباشرة عن أدوار anon/authenticated على 12 جدولاً داخلياً (سجلات الأمن، أسطول المحركات، OTP، وحدود المعدل) مع الحفاظ على service_role. فحص ما بعد التطبيق أظهر anon_select=false وauth_select=false وTRUNCATE=false على كل جدول.
+- قُيدت `check_public_ai_rate_limit` (SECURITY DEFINER) إلى service_role فقط؛ استدعاء Edge Function `public-ai-assistant` يستمر عبر عميل service_role. تحقق الامتيازات: anon=false، authenticated=false، service_role=true. PR #9 مدمج: https://github.com/aalazzam312-dot/ahmed-global-ai/pull/9
+- جعلت `audit_logs` append-only لأدوار API: INSERT/SELECT مسموحان وفق RLS، UPDATE/DELETE/TRUNCATE ممنوعة. اختبار ما بعد التطبيق أعاد insert=true, select=true, update=false, delete=false, truncate=false. PR #10 يوثق migration والتقرير وقيد المراجعة: https://github.com/aalazzam312-dot/ahmed-global-ai/pull/10
+- لم يتم تغيير بيانات أو حذف سجلات. هذه تغييرات صلاحيات قابلة للعكس.
