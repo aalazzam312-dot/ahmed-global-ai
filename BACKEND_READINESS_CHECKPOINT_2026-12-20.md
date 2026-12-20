@@ -21,6 +21,9 @@
 4. **Supabase security advisor findings require review:** 12 RLS-enabled internal tables have no policies (likely service-role-only tables; verify every access path), and security-definer RPCs are executable by authenticated users. Several contain explicit admin/session checks, but each exposed function still needs review. The public rate-limit RPC is intentionally anon-callable but should be treated as an exposed surface.
 5. **AI provider runtime is not verified:** edge functions are deployed and active, but provider credentials, billing/credits, and a successful live inference request have not been verified.
 
+
+6. **Owner dashboard data visibility is also affected:** the `require_two_step_verification` RLS policies are explicitly RESTRICTIVE on protected tables (including customers, organizations, subscriptions, payments, AI usage and messages). Since the owner frontend currently bypasses the phone gate and the owner has 0 valid verified-session rows, protected dashboard queries can return no rows even though email/password login succeeds. Keep the restrictive policies; resolve the owner verification path rather than weakening tenant security.
+
 ## Important deployment / testing boundary
 
 Edge Function status `ACTIVE` and database function definitions do not prove successful live auth, OTP delivery, provider inference, or a full customer workflow. Do not mark the platform 100% ready or begin payment/payout gateway work until the blockers above and the remaining end-to-end tests are resolved.
