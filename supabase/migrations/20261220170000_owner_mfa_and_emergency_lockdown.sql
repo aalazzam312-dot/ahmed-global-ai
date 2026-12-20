@@ -133,7 +133,7 @@ grant execute on function public.set_platform_lockdown(boolean) to authenticated
 
 -- Restrictive policies apply to every currently RLS-protected public table.
 -- They preserve owner access and block anon/authenticated access while lockdown is active.
-do $$
+do $lockdown$
 declare
   r record;
 begin
@@ -152,7 +152,7 @@ begin
     );
   end loop;
 end;
-$;
+$lockdown$;
 
 -- Also gate private/public object storage access while lockdown is active.
 drop policy if exists platform_emergency_lockdown on storage.objects;
