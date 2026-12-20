@@ -101,13 +101,26 @@ function ownerGate(){
  const savedPhone=currentUser?.phone||"";if(savedPhone.startsWith("+9627"))$("ownerGatePhone").value="0"+savedPhone.slice(4);
  $("authView").classList.add("hidden");$("dashboard").classList.add("hidden");$("ownerTwoStepGate").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("accountSettingsBtn").classList.add("hidden");
 }
+let ownerMfaFactorId=null,ownerMfaChallengeId=null,ownerMfaPendingResolve=null,mfaEnrollFactorId=null;
+async function requireOwnerMfa(){
+ const {data:factorData,error:factorError}=await db.auth.mfa.listFactors();if(factorError)throw factorError;
+ const factor=(factorData?.totp||[]).find(x=>x.status==="verified");if(!factor)return true;
+ const {data:aal,error:aalError}=await db.auth.mfa.getAuthenticatorAssuranceLevel();if(aalError)throw aalError;
+ if(aal?.currentLevel==="aal2")return true;
+ const {data:challenge,error:challengeError}=await db.auth.mfa.challenge({factorId:factor.id});if(challengeError)throw challengeError;
+ ownerMfaFactorId=factor.id;ownerMfaChallengeId=challenge.id;
+ $("authView").classList.add("hidden");$("waitingView").classList.add("hidden");$("dashboard").classList.add("hidden");$("ownerMfaGate").classList.remove("hidden");$("ownerMfaCode").value="";$("ownerMfaGateMsg").textContent="";
+ return await new Promise(resolve=>{ownerMfaPendingResolve=resolve;});
+}
+$("ownerMfaChallengeForm").onsubmit=async e=>{e.preventDefault();const b=$("ownerMfaVerify"),code=$("ownerMfaCode").value.trim();if(!/^\d{6}$/.test(code))return;$("ownerMfaGateMsg").textContent="جارٍ التحقق...";b.disabled=true;try{const {error}=await db.auth.mfa.verify({factorId:ownerMfaFactorId,challengeId:ownerMfaChallengeId,code});if(error)throw error;const {data:{session}}=await db.auth.getSession();if(!session)throw new Error("انتهت الجلسة. سجّل الدخول مجدداً.");$("ownerMfaGate").classList.add("hidden");const done=ownerMfaPendingResolve;ownerMfaPendingResolve=null;done?.(true);}catch(err){$("ownerMfaGateMsg").textContent=err.message||"رمز المصادقة غير صحيح.";}finally{b.disabled=false;}};
+$("ownerMfaCancel").onclick=async()=>{const done=ownerMfaPendingResolve;ownerMfaPendingResolve=null;await db.auth.signOut();currentUser=null;$("ownerMfaGate").classList.add("hidden");showAuth();done?.(false);};
 async function loadSession(session){
  currentUser=session?.user||null;if(!currentUser){showAuth();return;}
  if(currentUser.id!==OWNER_UID){await db.auth.signOut();currentUser=null;showAuth();say("هذا الدخول مخصص لمالك المنصة فقط.",true);return;}
  const {data:profile,error}=await db.from("profiles").select("full_name,role").eq("id",currentUser.id).maybeSingle();if(error)throw error;
  if(!profile||profile.role!=="admin"){await db.auth.signOut();currentUser=null;showAuth();say("حساب المالك غير مخوّل بلوحة الإدارة.",true);return;}
- // Owner access uses the existing email + password login; phone OTP gate disabled by owner request.
- $("ownerTwoStepGate")?.classList.add("hidden");await showDashboard(profile);
+ if(!(await requireOwnerMfa()))return;
+ $("ownerMfaGate")?.classList.add("hidden");$("ownerTwoStepGate")?.classList.add("hidden");await showDashboard(profile);
 }
 function showAuth(){$("ownerTwoStepGate")?.classList.add("hidden");$("adminPhonePanel").classList.add("hidden");$("authView").classList.remove("hidden");$("authForm").classList.remove("hidden");$("emailOtpForm").classList.add("hidden");$("ownerOtpEntry").classList.add("hidden");$("recoveryForm").classList.add("hidden");$("recoveryRequestForm").classList.add("hidden");$("recoveryCodeForm").classList.add("hidden");$("forgotPasswordBtn").classList.remove("hidden");$("emailOtpToggle").classList.add("hidden");$("phoneLoginToggle").classList.add("hidden");$("loginMethod").onchange();$("waitingView").classList.add("hidden");$("dashboard").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("accountSettingsBtn").classList.add("hidden");}
 function showWaiting(){$("adminPhonePanel").classList.add("hidden");$("authView").classList.add("hidden");$("waitingView").classList.remove("hidden");$("dashboard").classList.add("hidden");$("logoutBtn").classList.remove("hidden");$("accountSettingsBtn").classList.add("hidden");}
@@ -293,6 +306,12 @@ async function writeSecurityLog(action){if(!currentUser)return;try{const {error}
 function openSettingsTab(id){document.querySelectorAll(".settings-tab").forEach(b=>b.classList.toggle("active",b.dataset.settingsTab===id));document.querySelectorAll(".settings-section").forEach(s=>s.classList.toggle("hidden",s.id!==id));}
 document.querySelectorAll(".settings-tab").forEach(b=>b.addEventListener("click",()=>openSettingsTab(b.dataset.settingsTab)));
 $("accountSettingsBtn").onclick=()=>{const b=document.querySelector('[data-panel="settingsPanel"]');if(b)b.click();openSettingsTab("profileSettings");loadAccountSettings();};
+async function refreshMfaSettings(){
+ const status=$("mfaStatus"),start=$("startMfaEnroll");if(!currentUser||currentUser.id!==OWNER_UID){status.textContent="يلزم دخول المالك.";start.disabled=true;return;}
+ try{const {data,error}=await db.auth.mfa.listFactors();if(error)throw error;const active=(data?.totp||[]).find(f=>f.status==="verified");if(active){status.textContent="المصادقة الثنائية مفعّلة ✓";start.classList.add("hidden");}else{status.textContent="المصادقة الثنائية غير مفعّلة.";start.classList.remove("hidden");}}catch(err){status.textContent="تعذر قراءة حالة MFA: "+err.message;start.disabled=true;}
+}
+$("startMfaEnroll").onclick=async()=>{const b=$("startMfaEnroll");b.disabled=true;settingsMessage("mfaSettingsMsg","جارٍ إنشاء مفتاح المصادقة...");try{const {data,error}=await db.auth.mfa.enroll({factorType:"totp",friendlyName:"AHMAD GLOBAL AI Owner"});if(error)throw error;mfaEnrollFactorId=data.id;$("mfaQrCode").src=data.totp.qr_code;$("mfaSecret").textContent=data.totp.secret;$("mfaEnrollPanel").classList.remove("hidden");settingsMessage("mfaSettingsMsg","امسح الرمز ثم أدخل الرمز الحالي لإتمام التفعيل.");}catch(err){settingsMessage("mfaSettingsMsg","تعذر بدء MFA: "+err.message,true);}finally{b.disabled=false;}};
+$("mfaVerifyEnrollForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyMfaEnroll"),code=$("mfaEnrollCode").value.trim();if(!/^\d{6}$/.test(code)){settingsMessage("mfaSettingsMsg","أدخل رمزاً من 6 أرقام.",true);return;}b.disabled=true;try{const {data:challenge,error:challengeError}=await db.auth.mfa.challenge({factorId:mfaEnrollFactorId});if(challengeError)throw challengeError;const {error}=await db.auth.mfa.verify({factorId:mfaEnrollFactorId,challengeId:challenge.id,code});if(error)throw error;await db.auth.refreshSession();$("mfaEnrollPanel").classList.add("hidden");$("mfaEnrollCode").value="";await writeSecurityLog("mfa_totp_enabled");settingsMessage("mfaSettingsMsg","تم تفعيل المصادقة الثنائية بنجاح. سيُطلب الرمز عند الدخول القادم.");await refreshMfaSettings();}catch(err){settingsMessage("mfaSettingsMsg","لم يتم تفعيل MFA: "+err.message,true);}finally{b.disabled=false;}};
 async function loadAccountSettings(){
  if(!currentUser)return showAuth();
  const {data:p,error}=await db.from("profiles").select("full_name,phone,phone_verified,email_backup,language").eq("id",currentUser.id).maybeSingle();
@@ -304,7 +323,7 @@ async function loadAccountSettings(){
  $("emailCurrentValue").value=currentUser.email||"";
  $("emailBackupValue").value=p?.email_backup||"";
  $("currentSessionInfo").textContent="الجلسة الحالية · "+browserLabel()+" · "+new Date().toLocaleString(lang==="ar"?"ar-JO":"en-US");
- await loadSecurityLogs();
+ await loadSecurityLogs();await refreshMfaSettings();
 }
 async function loadSecurityLogs(){
  const {data,error}=await db.from("security_logs").select("action,device,ip,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(30);
