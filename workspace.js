@@ -304,7 +304,7 @@ async function sendSignupOtp(){
  const {data,error}=await db.auth.signInWithOtp({email,options:{shouldCreateUser:true,data:signupMetadata(),emailRedirectTo:"https://aalazzam312-dot.github.io/ahmed-global-ai/workspace.html"}});
  if(error)throw error;
  pendingSignupEmail=email;
- pendingOtpType="email";
+ pendingOtpType="signup";
  sessionStorage.setItem(pendingPhoneStorageKey,phone);
  sessionStorage.setItem(pendingEmailStorageKey,email);
  sessionStorage.setItem(pendingTypeStorageKey,pendingOtpType);
