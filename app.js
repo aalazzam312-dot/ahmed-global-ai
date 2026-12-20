@@ -167,9 +167,11 @@ function renderPaymentRequests(){
  const labels={pending:"بانتظار التحقق",approved:"مقبول",rejected:"مرفوض"};
  $("paymentRequestRows").innerHTML=paymentRequests.map(r=>{
   const method=r.payment_method==="orange_money"?"Orange Money":"البنك الإسلامي الأردني";
+  const lead=publicSubscriptionRequests.find(x=>String(x.email||x.contact||"").toLowerCase()===String(r.email||"").toLowerCase());
+  const local=[r.country,r.city,r.preferred_language,lead?.selected_service].filter(Boolean).join(" · ")||"—";
   const actions=r.status==="pending"?'<button type="button" class="primary mini" data-approve-request="'+r.id+'">تأكيد وصول الحوالة وتفعيل الاشتراك</button> <button type="button" class="secondary mini" data-reject-request="'+r.id+'">رفض</button>':"—";
-  return '<tr><td>'+esc(r.full_name)+'<small>'+esc(r.email)+' · '+esc(r.phone)+'</small></td><td>'+esc(r.plan_name)+'<small>'+money(r.amount)+'</small></td><td>'+esc(method)+'</td><td>'+esc(r.sender_name)+'<small>'+phoneAction(r.sender_phone)+'</small></td><td>'+esc(r.transfer_reference)+'</td><td>'+esc(labels[r.status]||r.status)+'</td><td>'+actions+'</td></tr>';
- }).join("")||'<tr><td colspan="7" class="muted">لا توجد طلبات اشتراك حتى الآن.</td></tr>';
+  return '<tr><td>'+esc(r.full_name)+'<small>'+esc(r.email)+' · '+esc(r.phone)+'</small></td><td>'+esc(local)+'</td><td>'+esc(r.plan_name)+'<small>'+money(r.amount)+'</small></td><td>'+esc(method)+'</td><td>'+esc(r.sender_name)+'<small>'+phoneAction(r.sender_phone)+'</small></td><td>'+esc(r.transfer_reference)+'</td><td>'+esc(labels[r.status]||r.status)+'</td><td>'+actions+'</td></tr>';
+ }).join("")||'<tr><td colspan="8" class="muted">لا توجد طلبات اشتراك حتى الآن.</td></tr>';
 }
 $("refreshPaymentRequests").onclick=()=>refreshData();
 $("paymentRequestRows").onclick=async e=>{
