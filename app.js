@@ -2,8 +2,9 @@ const SUPABASE_URL="https://ldqyfoydrlktvzgcxiqn.supabase.co";
 const SUPABASE_KEY="sb_publishable_hiHjChyOou8HGC8-IdDsgg_YrAfyiG-";
 const SITE_URL="https://aalazzam312-dot.github.io/ahmed-global-ai/owner-console-9f2c7a81d4e6b3a0.html";
 const OWNER_UID="c1df177f-aef9-46a6-86df-c7ba4f523964";
-// Keep the Supabase refresh-token session between visits. The server still validates the owner UUID and admin role on every protected data request.
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storage:window.localStorage,storageKey:"ahmed-global-ai-owner-session-v3",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+// Require a fresh email + password login on every new page visit. Do not persist the owner refresh token in browser storage.
+try{window.localStorage.removeItem("ahmed-global-ai-owner-session-v3");}catch{}
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
 let mode="login",lang="ar",currentUser=null,plans=[],customers=[],subscriptions=[],payments=[],notifications=[],paymentRequests=[],publicSubscriptionRequests=[],customerRequests=[],bookings=[],organizations=[],addons=[],ownerAiUsage=null,otpSetupFlow=false,ownerPhoneVerified=false,editingCustomerId=null,editingPlanId=null;
 const dict={
