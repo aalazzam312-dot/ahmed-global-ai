@@ -166,17 +166,29 @@ function renderCustomers(){
  if($("customerActiveCount"))$("customerActiveCount").textContent=String(active.length);
  if($("customerMonthRevenue"))$("customerMonthRevenue").textContent=money(monthRevenue);
  if($("customerExpiringCount"))$("customerExpiringCount").textContent=String(soon.length);
- const rows=customers.filter(c=>{
-  const s=subscriptions.find(x=>x.customer_id===c.id),d=s?dateDiff(s.end_date):999;
+ const linkedOrgIds=new Set();
+ const records=customers.map(customer=>{
+  const org=organizations.find(o=>o.owner_user_id&&o.owner_user_id===customer.auth_user_id)||null;
+  if(org)linkedOrgIds.add(org.id);
+  return {customer,org};
+ });
+ organizations.filter(org=>!linkedOrgIds.has(org.id)).forEach(org=>records.push({customer:null,org}));
+ const rows=records.filter(record=>{
+  const {customer,org}=record;
+  const s=subscriptions.find(x=>org?x.org_id===org.id:x.customer_id===customer?.id),d=s?dateDiff(s.end_date):999;
   const state=!s?"none":s.status==="active"?(d<0?"expired":d<=2?"expiring":"active"):s.status==="cancelled"?"cancelled":s.status==="expired"?"expired":"pending";
-  const haystack=[c.full_name,c.email,c.phone,c.country,c.city,c.industry].filter(Boolean).join(" ").toLowerCase();
+  const haystack=[org?.name,customer?.full_name,org?.contact_email,org?.contact_phone,customer?.email,customer?.phone,org?.country,customer?.country,org?.city,customer?.city,org?.industry,customer?.industry].filter(Boolean).join(" ").toLowerCase();
   return haystack.includes(q)&&(statusFilter==="all"||state===statusFilter)&&(planFilter==="all"||s?.plan_id===planFilter);
- }).map(c=>{
-  const s=subscriptions.find(x=>x.customer_id===c.id),d=s?dateDiff(s.end_date):999;
+ }).map(record=>{
+  const {customer,org}=record;
+  const s=subscriptions.find(x=>org?x.org_id===org.id:x.customer_id===customer?.id),d=s?dateDiff(s.end_date):999;
   const state=!s?"بدون اشتراك":s.status==="active"?(d<0?"منتهي":d<=2?"ينتهي قريباً":"نشط"):s.status==="cancelled"?"ملغي":s.status==="expired"?"منتهي":"قيد الانتظار";
-  const paid=payments.filter(p=>p.customer_id===c.id&&p.status==="paid").reduce((sum,p)=>sum+(Number(p.amount)||0),0);
-  const country=(countryFlag(c.country)+" "+(c.country||"غير محددة")).trim();
-  return '<tr><td><b>'+esc(c.full_name)+'</b><small>'+esc(country)+'</small><small>'+esc(c.email||c.phone||"")+'</small></td><td>'+esc(s?.plans?.name||"—")+'</td><td><span class="state">'+esc(state)+'</span></td><td>'+esc(s?.end_date||"—")+'</td><td>'+money(paid)+'</td><td><button type="button" class="secondary mini" data-edit-customer="'+c.id+'">تعديل</button></td></tr>';
+  const paid=payments.filter(p=>(customer&&p.customer_id===customer.id)||(org&&p.org_id===org.id)).filter(p=>p.status==="paid").reduce((sum,p)=>sum+(Number(p.amount)||0),0);
+  const name=org?.name||customer?.full_name||"منشأة";
+  const countryValue=org?.country||customer?.country||"غير محددة";
+  const contact=org?.contact_email||customer?.email||org?.contact_phone||customer?.phone||"";
+  const edit=customer?'<button type="button" class="secondary mini" data-edit-customer="'+customer.id+'">تعديل</button>':'<span class="muted">—</span>';
+  return '<tr><td><b>'+esc(name)+'</b><small>'+esc(countryFlag(countryValue)+" "+countryValue)+'</small><small>'+esc(contact)+'</small></td><td>'+esc(s?.plans?.name||"—")+'</td><td><span class="state">'+esc(state)+'</span></td><td>'+esc(s?.end_date||"—")+'</td><td>'+money(paid)+'</td><td>'+edit+'</td></tr>';
  }).join("");
  $("customerRows").innerHTML=rows||'<tr><td colspan="6" class="muted">لا توجد نتائج مطابقة.</td></tr>';
 }
