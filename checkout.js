@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id);
 let plans=[];
 function money(value,currency="USD"){return new Intl.NumberFormat("en-US",{style:"currency",currency}).format(Number(value));}
 async function loadPlans(){
- const {data,error}=await supabaseClient.from("plans").select("id,name,price,currency,duration_days,description").eq("is_active",true).order("price");
+ const {data,error}=await supabaseClient.from("plans").select("id,name,price,currency,duration_days,description").eq("is_active",true).gt("price",0).order("price");
  if(error)throw error;
  plans=data||[];
  $("plan").innerHTML='<option value="">اختر الباقة</option>'+plans.map(p=>'<option value="'+p.id+'">'+p.name+' · '+money(p.price,p.currency)+' · '+p.duration_days+' يوم</option>').join("");
