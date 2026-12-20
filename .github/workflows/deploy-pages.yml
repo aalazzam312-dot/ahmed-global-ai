@@ -36,7 +36,7 @@ jobs:
       - name: Stamp owner PWA cache with this deployment version
         run: sed -i "s/__BUILD_VERSION__/${GITHUB_SHA}-${GITHUB_RUN_NUMBER}/g" owner-sw.js
       - name: Upload site
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: "."
       - name: Wait for Pages artifact indexing
