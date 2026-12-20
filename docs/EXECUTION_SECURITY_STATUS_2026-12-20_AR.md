@@ -59,3 +59,14 @@ PR شاشة المشتركين المدمج: https://github.com/aalazzam312-dot/
 - قُيدت `check_public_ai_rate_limit` (SECURITY DEFINER) إلى service_role فقط؛ استدعاء Edge Function `public-ai-assistant` يستمر عبر عميل service_role. تحقق الامتيازات: anon=false، authenticated=false، service_role=true. PR #9 مدمج: https://github.com/aalazzam312-dot/ahmed-global-ai/pull/9
 - جعلت `audit_logs` append-only لأدوار API: INSERT/SELECT مسموحان وفق RLS، UPDATE/DELETE/TRUNCATE ممنوعة. اختبار ما بعد التطبيق أعاد insert=true, select=true, update=false, delete=false, truncate=false. PR #10 يوثق migration والتقرير وقيد المراجعة: https://github.com/aalazzam312-dot/ahmed-global-ai/pull/10
 - لم يتم تغيير بيانات أو حذف سجلات. هذه تغييرات صلاحيات قابلة للعكس.
+
+
+## فحص شامل إضافي لامتيازات الجداول — 2026-12-20
+
+استعلام PostgreSQL على كامل schema public بعد التقييد أعاد:
+- جداول عادية بلا RLS: **0**
+- منح TRUNCATE/TRIGGER/REFERENCES لأدوار anon/authenticated: **0**
+- منح SELECT لـ anon: **جدولان فقط** هما plans وaddons، وكلاهما بسياسة قراءة للسجلات النشطة.
+- وصول anon إلى public_subscription_requests: INSERT فقط بسياسة مخصصة، ولا SELECT.
+- جداول العملاء والمحادثات وقاعدة المعرفة غير مشمولة بقراءة anon.
+هذا فحص للامتيازات والسياسات، وليس بديلاً عن اختبار API فعلي بحسابين منفصلين.
