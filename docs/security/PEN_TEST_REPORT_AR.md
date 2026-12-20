@@ -5,7 +5,7 @@
 
 ## نتائج مؤكدة
 
-- **RLS:** استعلام كتالوج PostgreSQL لم يجد أي جدول عادي في schema public معطلاً عنه RLS. اختبار بصلاحية anon أعاد 0 صفوف من `engine_fleet_config` رغم وجود GRANT، ومحاولة قراءة `customers` رُفضت بصلاحية الجدول. هذا اختبار محدود لدور anon وليس اختبار عزل بين عميلين مسجلين.
+- **RLS:** استعلام كتالوج PostgreSQL لم يجد أي جدول عادي في schema public معطلاً عنه RLS. اختبار anon أعاد 0 صفوف من `engine_fleet_config` رغم وجود GRANT، ومحاولة قراءة `customers` رُفضت بسبب عدم وجود GRANT. كشف فحص ACL أيضاً عن صلاحيات زائدة (TRUNCATE/TRIGGER/REFERENCES) على 5 جداول داخلية، وعن grants anon واسعة على `customer_requests`. أُعد ترحيل منفصل لسحب هذه الصلاحيات من anon/authenticated للجداول الداخلية، مع إبقاء service_role، وسحب anon عن customer_requests، وقصر RPC حدّ الطلبات على service_role. الترحيل لم يُطبق على الإنتاج.
 
 1. **هوية المالك:** تم التحقق من أن UUID في `app.js` وسجل `profiles` و`public.is_admin()` و`private.has_verified_auth_session()` متطابق وينتهي بـ `c7ba4f523964`. طلب PR سابق اقترح تغييره إلى UUID آخر، وأُغلق قبل الدمج أو التطبيق.
 2. **كلمات المرور المسرّبة:** تحذير Supabase قائم؛ الحماية معطلة.
