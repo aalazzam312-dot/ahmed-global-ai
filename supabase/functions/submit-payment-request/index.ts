@@ -51,7 +51,7 @@ Deno.serve(async (req: Request) => {
     const transfer_reference = String(body.transfer_reference ?? "").trim();
 
     if (full_name.length < 2 || full_name.length > 120) return json(400, { error: "يرجى إدخال الاسم الكامل بشكل صحيح." });
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254) return json(400, { error: "يرجى إدخال بريد إلكتروني صحيح." });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return json(400, { error: "يرجى إدخال بريد إلكتروني صحيح." });
     if (phone.length < 5 || phone.length > 32 || country.length < 2 || country.length > 80 || city.length < 2 || city.length > 100 || preferred_language.length > 12) return json(400, { error: "يرجى التحقق من الهاتف والدولة." });
     if (!/^[0-9a-f-]{36}$/i.test(plan_id)) return json(400, { error: "الباقة المختارة غير صحيحة." });
     if (!["orange_money", "bank_transfer"].includes(payment_method)) return json(400, { error: "طريقة الدفع غير مدعومة." });
