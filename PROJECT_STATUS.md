@@ -628,3 +628,21 @@ The Engine Fleet rollout must proceed engine-by-engine with isolated queues, hea
 - Made `audit_logs` append-only for API roles: INSERT/SELECT retained under RLS; UPDATE/DELETE/TRUNCATE revoked. Post-apply privilege test passed. PR #10 merged.
 - Gitleaks and frontend validation passed for PR #10. No customer rows or audit rows were deleted.
 - Owner UUID cross-check: app.js, public.is_admin(), and private.has_verified_auth_session() all use the same UUID; prior proposed mismatch fix was closed and not applied.
+
+
+## Owner MFA and emergency lockdown — 2026-12-20
+
+- Added owner TOTP MFA enrollment and login challenge UI. Database now requires AAL2 for owner access after a verified TOTP factor is enrolled. Owner currently has zero verified TOTP factors; activation still requires scanning the QR and confirming a code in the owner console.
+- Applied migration `owner_mfa_and_emergency_lockdown`. Emergency lockdown is OFF by default. Verified 42 restrictive lockdown policies across RLS-enabled public tables and a storage.objects policy.
+- Lockdown temporarily privatizes public Storage buckets, preserving the prior public-bucket list for restoration when lockdown is disabled. Current state remains OFF; customer-guide-videos remains public in normal operation.
+- Deployed lockdown checks to Edge Functions `public-ai-assistant` (v8) and `submit-payment-request` (v24); both fail closed if lockdown status cannot be read.
+- Added controls to revoke other owner sessions or all sessions. Per-device session enumeration/revocation is not available in the current Supabase Auth integration.
+- Organization plan is Free. Leaked-password protection remains disabled and email OTP expiry remains above the recommended one-hour threshold; Auth project settings cannot be changed through the available management tools.
+- No external backup or restore test was performed; backup/restore remains a release blocker. OWASP ZAP, tenant-isolation test with two real users, load testing, Cloudflare/WAF, Push, and real-device verification remain open.
+- Evidence report: [SECURITY_MFA_LOCKDOWN_BACKUP_STATUS_AR.md](docs/security/SECURITY_MFA_LOCKDOWN_BACKUP_STATUS_AR.md).
+- No payment gateway, payout, or money movement was started.
+
+
+- Added idempotent lockdown transitions, fixed the security-log action constraint for MFA/lockdown events, and granted anon only the minimal schema/function access needed for RLS predicate evaluation.
+- Rollback-only simulation passed for anon and a synthetic authenticated tenant: while lockdown was temporarily true, public plans/customer rows/storage objects were not visible; a repeated enable followed by disable restored the original public bucket state. The transaction was rolled back, leaving production lockdown OFF and no test data persisted.
+- Latest PR #11 checks: JavaScript syntax passed; repository-history secret scans passed.
