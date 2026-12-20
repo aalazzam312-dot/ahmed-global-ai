@@ -617,5 +617,5 @@ The Engine Fleet rollout must proceed engine-by-engine with isolated queues, hea
 - Added offline/update notices, Arabic Android/iPhone installation guide, and mobile table cards.
 - CI passed JavaScript, manifest/icon, and inline-script checks. Gitleaks passed on the PR branch; Dependabot is opening tested dependency PRs.
 - Added Arabic security documentation and a proposed least-privilege migration. Its SQL was dry-run inside a transaction and rolled back; no production grants or schema were changed.
-- PR #8 adds subscriber/organization summary, filters, country flags and recorded paid totals; pending CI/review: https://github.com/aalazzam312-dot/ahmed-global-ai/pull/8
+- Merged PR #8: https://github.com/aalazzam312-dot/ahmed-global-ai/pull/8. GitHub Pages deployment run 50619109224 completed successfully; subscriber/organization summary, filters, country flags, renewal dates, and paid totals are live.
 - Outstanding: Auth leaked-password/MFA/session configuration, Cloudflare custom-domain edge, VAPID Push, device/session controls, active detection/lockdown, immutable backup/restore, staging penetration testing, and real Android/iPhone device verification. No payment or payout integration was started.
