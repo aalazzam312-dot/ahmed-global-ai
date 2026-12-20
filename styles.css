@@ -368,3 +368,5 @@ body{background:#f4f7fb;color:#1c2b43;font-family:'Cairo','Inter',Tahoma,sans-se
  .tablewrap td>* ,.table-wrap td>*{max-width:100%;min-width:0}
  .tablewrap td input,.tablewrap td select,.table-wrap td input,.table-wrap td select{width:100%;max-width:180px}
 }
+
+@media(max-width:640px){.subscriber-filters{grid-template-columns:minmax(0,1fr)!important}.subscriber-filters label{min-width:0}.subscriber-filters select,.subscriber-filters input{width:100%;max-width:none}}
