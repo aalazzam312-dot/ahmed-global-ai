@@ -4,7 +4,8 @@ create table if not exists private.platform_security_state (
   singleton boolean primary key default true check (singleton),
   lockdown_enabled boolean not null default false,
   updated_at timestamptz not null default now(),
-  updated_by uuid
+  updated_by uuid,
+  public_buckets_before_lockdown jsonb not null default '[]'::jsonb
 );
 insert into private.platform_security_state(singleton, lockdown_enabled)
 values (true, false)
@@ -87,6 +88,27 @@ begin
     raise exception 'owner_verified_session_required';
   end if;
 
+  if coalesce(p_enabled, false) then
+    update private.platform_security_state
+    set public_buckets_before_lockdown = coalesce(
+      (select jsonb_agg(b.id) from storage.buckets b where b.public = true),
+      '[]'::jsonb
+    )
+    where singleton = true;
+    update storage.buckets set public = false where public = true;
+  else
+    update storage.buckets b
+    set public = true
+    where b.id in (
+      select jsonb_array_elements_text(s.public_buckets_before_lockdown)
+      from private.platform_security_state s
+      where s.singleton = true
+    );
+    update private.platform_security_state
+    set public_buckets_before_lockdown = '[]'::jsonb
+    where singleton = true;
+  end if;
+
   update private.platform_security_state
   set lockdown_enabled = coalesce(p_enabled, false),
       updated_at = now(),
@@ -130,7 +152,21 @@ begin
     );
   end loop;
 end;
-$$;
+$;
+
+-- Also gate private/public object storage access while lockdown is active.
+drop policy if exists platform_emergency_lockdown on storage.objects;
+create policy platform_emergency_lockdown
+on storage.objects as restrictive
+for all to anon, authenticated
+using (
+  (not private.is_platform_lockdown_active())
+  or (select auth.uid()) = 'c1df177f-aef9-46a6-86df-c7ba4f523964'::uuid
+)
+with check (
+  (not private.is_platform_lockdown_active())
+  or (select auth.uid()) = 'c1df177f-aef9-46a6-86df-c7ba4f523964'::uuid
+);
 
 comment on table private.platform_security_state is
   'Single-row owner-controlled emergency lockdown state; service-role and owner-only control.';
