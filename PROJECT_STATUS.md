@@ -576,3 +576,18 @@ The Engine Fleet rollout must proceed engine-by-engine with isolated queues, hea
 - تم نشر `submit-payment-request` بالنسخة 23.
 - التحقق المنفذ: أعمدة قاعدة البيانات موجودة، وEdge Functions في حالة ACTIVE، وتعريف دالة اعتماد الدفع يحفظ بيانات التخصيص.
 - لم يُنفّذ بعد اختبار دورة كاملة بحساب عميل حقيقي (طلب ← دفع ← اعتماد ← تسجيل دخول ← رد AI)؛ لذلك لا تعتبر هذه المرحلة اختبار قبول نهائياً أو إثباتاً بأن مزود AI لديه رصيد/فوترة صالحة.
+
+
+## 2026-12-20 — Pre-customer acceptance verification (in progress)
+
+- Production Supabase project ldqyfoydrlktvzgcxiqn is ACTIVE_HEALTHY; deployed Edge Functions are ACTIVE.
+- Production row-count check at this checkpoint: customers=0, subscriptions=0, payment_requests=0, payments=0, public_subscription_requests=3. No real customer purchase/activation exists to use as an end-to-end proof.
+- Found and corrected a checkout catalog mismatch: legacy paid plans at $500, $600, and $1,300 were active in public.plans, while the current approved public offer is only $400 and $700. Deactivated those three legacy paid plans; retained the internal 48-hour free-trial plan. The two active paid plans are now named الباقة العادية ($400) and الباقة الشاملة المميزة ($700).
+- Updated checkout.js to exclude zero-price plans from the paid transfer form, so the internal free-trial plan is not presented as a paid checkout option. GitHub commit: 71801eee3f84a360ea84cca987b726efaba5da1.
+- Corrected the public AI assistant's embedded pricing knowledge to the two currently offered packages; deployed public-ai-assistant version 6 (ACTIVE, JWT remains disabled as before; function performs its own public rate limiting).
+- Verified by database query that exactly two active paid plans remain ($400 and $700); re-fetched checkout source and confirmed the zero-price exclusion; re-fetched the deployed public assistant and confirmed the corrected pricing text.
+- GitHub Pages deployment workflow run #720 for the checkout change was still in progress at the time of this note; do not call the checkout UI live until that workflow completes successfully and the published URL is checked.
+- The execution environment could not resolve the GitHub Pages hostname during direct HTTP checks (DNS resolution failure). This is an environment/network limitation, not proof that the public site itself is down.
+- Still NOT end-to-end verified: customer sign-up/email verification, customer login/session, public payment request submission, owner approval of a payment, customer/subscription creation, subscription entitlement checks, and an authenticated customer AI response. The live AI provider test requires an authenticated owner session; provider secrets are not readable through the connected tools. No provider credentials were guessed or exposed.
+- The public payment flow is manual bank/Orange Money transfer request + owner review, not an integrated automatic card/payment gateway. No actual money transfer or payout has been tested.
+- Release gate: do not invite paying customers until the full synthetic QA path (signup -> login -> payment request -> owner approval -> subscription active -> customer login -> AI reply) passes, provider billing is confirmed, and owner/customer access isolation is tested.
