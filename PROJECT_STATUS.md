@@ -564,3 +564,15 @@ Current verified implementation status:
 - Deployment of a true worker fleet requires a runtime platform with independent services/replicas and a queue/cache layer. Provisioning such resources may incur charges; no paid infrastructure was created as part of this stage.
 
 The Engine Fleet rollout must proceed engine-by-engine with isolated queues, health checks, metrics, load tests, chaos tests, runbooks, and owner controls. The target SLAs (99.95%, first token <2s, visible errors <0.1%, recovery <2m, 10x forecast load) are targets only until supported by measured production evidence.
+
+
+## 2026-12-20 — ملف العميل والتخصيص المحلي للذكاء الاصطناعي
+- أضيفت حقول الدولة والمدينة واللغة المفضلة إلى نموذج طلب الاشتراك العام، وأصبحت الدولة قائمة اختيار واسعة.
+- أضيفت حقول المدينة واللغة المفضلة إلى نموذج طلب الدفع، مع حفظها في `payment_requests`.
+- أضيفت أعمدة `city` و`preferred_language` و`industry` إلى `customers`، وعمود `city` إلى `organizations`.
+- تم تحديث `approve_payment_request` ليحفظ بيانات الموقع واللغة والنشاط عند اعتماد الحوالة، ويسترجع مجال النشاط من أحدث طلب عام مطابق للبريد الإلكتروني.
+- تم تحديث `ai-gateway` ونشر النسخة 41 لإضافة سياق الدولة والمدينة والنشاط واللغة إلى تعليمات الذكاء الاصطناعي للمؤسسة أو ملف العميل، مع تفضيل اللغة المختارة وعدم اختلاق قوانين أو أسعار أو معلومات محلية.
+- تم تحديث لوحة المالك لعرض الدولة والمدينة واللغة والنشاط في الطلبات العامة وطلبات الدفع، وإدارة بيانات التخصيص في ملف العميل.
+- تم نشر `submit-payment-request` بالنسخة 23.
+- التحقق المنفذ: أعمدة قاعدة البيانات موجودة، وEdge Functions في حالة ACTIVE، وتعريف دالة اعتماد الدفع يحفظ بيانات التخصيص.
+- لم يُنفّذ بعد اختبار دورة كاملة بحساب عميل حقيقي (طلب ← دفع ← اعتماد ← تسجيل دخول ← رد AI)؛ لذلك لا تعتبر هذه المرحلة اختبار قبول نهائياً أو إثباتاً بأن مزود AI لديه رصيد/فوترة صالحة.
