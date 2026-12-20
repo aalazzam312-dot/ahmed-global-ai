@@ -319,7 +319,7 @@ $("resendOtpBtn").onclick=async()=>{
  const b=$("resendOtpBtn");b.disabled=true;
  try{
   if(!pendingSignupEmail)throw new Error("ارجع لخطوة التسجيل وأدخل بريدك من جديد.");
-  const {error}=await db.auth.resend({type:pendingOtpType,email:pendingSignupEmail});
+  const resendType=pendingAccountFlow==="signup"?"signup":(pendingOtpType==="email_change"?"email_change":"signup");pendingOtpType=resendType;sessionStorage.setItem(pendingTypeStorageKey,resendType);const {error}=await db.auth.resend({type:resendType,email:pendingSignupEmail});
   if(error)throw error;
   msg("authNotice","تم طلب إعادة إرسال رمز التحقق إلى بريدك. إذا لم تصلك رسالة، تحقق من إعداد قالب OTP والبريد في Supabase.");
   startSignupOtpCooldown();
@@ -379,7 +379,7 @@ $("bookingForm").onsubmit=async e=>{e.preventDefault();if(!activeOrg)return;try{
 $("refreshBookings").onclick=()=>loadBookings().catch(e=>msg("workspaceNotice",e.message,true));
 $("logout").onclick=async()=>{await db.auth.signOut();currentUser=null;pendingSignupPhone="";sessionStorage.removeItem(pendingPhoneStorageKey);sessionStorage.removeItem(pendingEmailStorageKey);sessionStorage.removeItem(pendingTypeStorageKey);sessionStorage.removeItem(pendingAccountFlowKey);sessionStorage.removeItem(pendingPasswordSetupKey);displayAuth();};
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){currentUser=null;displayAuth();}});
-db.auth.getSession().then(({data,error})=>{if(error)throw error;if(data.session)return loadWorkspace();displayAuth();const savedEmail=sessionStorage.getItem(pendingEmailStorageKey);if(savedEmail){pendingSignupEmail=savedEmail;pendingSignupPhone=sessionStorage.getItem(pendingPhoneStorageKey)||"";pendingOtpType=sessionStorage.getItem(pendingTypeStorageKey)||"signup";$("signupForm").classList.add("hidden");$("phoneOtpForm").classList.add("hidden");$("otpForm").classList.remove("hidden");msg("authNotice","لديك تسجيل غير مكتمل. أدخل رمز البريد الذي وصلك أو أعد إرساله.");}}).catch(e=>msg("authNotice",e.message||"تعذر تحميل الحساب.",true));
+db.auth.getSession().then(({data,error})=>{if(error)throw error;if(data.session)return loadWorkspace();displayAuth();const savedEmail=sessionStorage.getItem(pendingEmailStorageKey);if(savedEmail){pendingSignupEmail=savedEmail;pendingSignupPhone=sessionStorage.getItem(pendingPhoneStorageKey)||"";pendingAccountFlow=sessionStorage.getItem(pendingAccountFlowKey)||"signup";const savedType=sessionStorage.getItem(pendingTypeStorageKey)||"signup";pendingOtpType=pendingAccountFlow==="signup"?"signup":(savedType==="email_change"?"email_change":"signup");sessionStorage.setItem(pendingTypeStorageKey,pendingOtpType);$("signupForm").classList.add("hidden");$("phoneOtpForm").classList.add("hidden");$("otpForm").classList.remove("hidden");msg("authNotice","لديك تسجيل غير مكتمل. أدخل رمز البريد الذي وصلك أو أعد إرساله.");}}).catch(e=>msg("authNotice",e.message||"تعذر تحميل الحساب.",true));
 
 let aiHistory=[],aiConversationId=null,aiAbortController=null,lastAiAnswer="",aiSpeechRecognition=null;
 $("openAiAssistantBtn").onclick=()=>{const panel=$("aiAssistantPanel");panel.scrollIntoView({behavior:"smooth",block:"start"});$("aiInput").focus({preventScroll:true});};
