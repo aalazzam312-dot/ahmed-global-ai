@@ -34,4 +34,45 @@
 <section class="panel"><h2>Subscription plans</h2><ul><li>Starter — $400/month — 7 AI systems, multilingual translation and voice reception (telephony integration required), 100 requests and 100,000 tokens</li><li>Professional — $500/month — 16 AI systems, marketing campaigns, sales pipeline and hotel reception/reservations, 300 requests and 300,000 tokens</li><li>Business — $600/month — 27 AI systems, company operations, procurement and hotel operations, 700 requests and 700,000 tokens</li><li>Enterprise — $700/month — 31 AI systems, cybersecurity risk guidance and advanced hotel/company workflows, 1,500 requests and 1,500,000 tokens</li><li>Ultimate — $1,300/month — all 34 active AI systems, 3,000 requests and 3,000,000 tokens</li></ul><p>Monthly request and token limits vary by plan. All tiers include multilingual text tools and a voice-reception workflow subject to telephony integration. Cybersecurity AI provides guidance and checklists, not live infrastructure protection. External integrations are confirmed before activation.</p></section>
 <section class="panel"><h2>Frequently asked questions</h2><h3>What is AHMAD GLOBAL AI?</h3><p>A web platform presenting AI-assisted digital solutions for businesses.</p><h3>Are all integrations automatically active?</h3><p>Availability depends on the required setup and service providers. The actual scope is confirmed before subscription activation.</p><h3>How can I request a subscription?</h3><p>Visit the Arabic homepage and submit the subscription request form. The team will review the request and contact you.</p></section>
 <p><a class="button" href="../">Visit AHMAD GLOBAL AI homepage</a></p><p><small>Arabic brand name: أحمد جلوبال للذكاء الاصطناعي · Ahmad Global AI</small></p></main>
-<footer><p><a href="./terms.html">Terms</a> · <a href="./privacy.html">Privacy</a> · <a href="./refunds.html">Refunds and cancellation</a> · <a href="../">العربية</a></p>© AHMAD GLOBAL AI</footer></body></html>
+<footer><p><a href="./terms.html">Terms</a> · <a href="./privacy.html">Privacy</a> · <a href="./refunds.html">Refunds and cancellation</a> · <a href="../">العربية</a></p>© AHMAD GLOBAL AI</footer>
+<style>
+#languageGate{position:fixed;inset:0;z-index:99999;background:rgba(7,20,43,.88);display:grid;place-items:center;padding:18px;font-family:system-ui,Arial,sans-serif}
+#languageGate .language-card{width:min(520px,100%);background:#fff;color:#172033;border-radius:22px;padding:26px;box-shadow:0 25px 80px #0005;text-align:center}
+#languageGate h2{margin:0 0 8px;color:#10264a;font-size:25px}
+#languageGate p{color:#64748b;line-height:1.7;margin:8px 0 18px}
+#languageGate select{width:100%;padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;font:inherit;margin:8px 0 16px}
+#languageGate button{width:100%;padding:13px 18px;border:0;border-radius:12px;background:#17458b;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+#languageGate .language-hint{font-size:12px;margin-top:12px;color:#64748b}
+#languagePicker{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fff;border:1px solid #dbe3ef;border-radius:12px}
+#languagePicker label{margin:0;font-size:13px;font-weight:800;color:#10264a}
+#languagePicker select{max-width:210px;padding:7px;border:1px solid #dbe3ef;border-radius:8px;background:#fff;font:inherit}
+.goog-te-banner-frame.skiptranslate{display:none!important}body{top:0!important}
+.goog-logo-link,.goog-te-gadget span{display:none!important}.goog-te-gadget{font-size:0!important}
+@media(max-width:600px){#languageGate .language-card{padding:22px 18px}#languagePicker{width:100%;justify-content:space-between}#languagePicker select{max-width:65%}}
+</style>
+<div id="languageGate" role="dialog" aria-modal="true" aria-labelledby="languageGateTitle"><div class="language-card"><div style="font-size:34px;margin-bottom:8px">🌐</div><h2 id="languageGateTitle">Welcome to AHMAD GLOBAL AI</h2><p>Choose your preferred display language to continue.</p><div id="languageGateTranslate"><div id="google_translate_element"></div></div><button type="button" id="languageContinue">Continue</button><div class="language-hint">Available languages depend on the translation service. You can change your language later.</div></div></div>
+<script>
+(function(){
+ const key='ahmadGlobalPreferredLanguage',gate=document.getElementById('languageGate');
+ window.googleTranslateElementInit=function(){
+  try{
+   new google.translate.TranslateElement({pageLanguage:'en',autoDisplay:false,layout:google.translate.TranslateElement.InlineLayout.SIMPLE},'google_translate_element');
+   const source=document.querySelector('#google_translate_element select');
+   if(!source)return;
+   const picker=document.createElement('div');picker.id='languagePicker';picker.innerHTML='<label for="languageChoice">Language</label><select id="languageChoice" aria-label="Choose language"></select>';
+   const target=picker.querySelector('select');
+   Array.from(source.options).forEach(o=>{if(o.value){const n=document.createElement('option');n.value=o.value;n.textContent=o.textContent;target.appendChild(n)}});
+   const saved=localStorage.getItem(key);if(saved&&Array.from(target.options).some(o=>o.value===saved))target.value=saved;
+   target.addEventListener('change',()=>{source.value=target.value;source.dispatchEvent(new Event('change',{bubbles:true}));localStorage.setItem(key,target.value)});
+   document.getElementById('languageGateTranslate').replaceChildren(picker);
+   const bar=document.createElement('div');bar.id='languagePicker';bar.style.cssText='position:fixed;top:10px;right:10px;z-index:9998;background:#fff';bar.innerHTML='<label for="languageChoiceTop">🌐 Language</label><select id="languageChoiceTop" aria-label="Change site language"></select>';
+   const top=bar.querySelector('select');Array.from(target.options).forEach(o=>{const n=document.createElement('option');n.value=o.value;n.textContent=o.textContent;top.appendChild(n)});top.value=target.value;
+   top.addEventListener('change',()=>{target.value=top.value;target.dispatchEvent(new Event('change',{bubbles:true}))});document.body.appendChild(bar);
+  }catch(e){console.warn('Language selector could not initialize',e)}
+ };
+ document.getElementById('languageContinue').addEventListener('click',()=>{localStorage.setItem(key,document.querySelector('#languageChoice')?.value||'');gate.remove()});
+ if(localStorage.getItem(key))gate.remove();
+})();
+</script><script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+</body></html>
