@@ -1,0 +1,41 @@
+name: OWASP ZAP baseline (staging only)
+on:
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: "HTTPS URL of an isolated staging/test deployment (hostname must contain staging or test)"
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  zap:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate isolated staging target
+        env:
+          TARGET_URL: ${{ inputs.target_url }}
+        run: |
+          node - <<'NODE'
+          const u = new URL(process.env.TARGET_URL);
+          if (u.protocol !== "https:") throw new Error("Only HTTPS targets are allowed.");
+          if (!/(staging|test)/i.test(u.hostname)) throw new Error("Target hostname must explicitly contain staging or test.");
+          console.log("Approved passive baseline target:", u.origin);
+          NODE
+      - name: Run OWASP ZAP baseline scan
+        uses: zaproxy/action-baseline@v0.14.0
+        with:
+          target: ${{ inputs.target_url }}
+          fail_action: true
+      - name: Upload ZAP report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-baseline-report
+          path: |
+            report_html.html
+            report_json.json
+            report_md.md
+          if-no-files-found: warn
+          retention-days: 30
