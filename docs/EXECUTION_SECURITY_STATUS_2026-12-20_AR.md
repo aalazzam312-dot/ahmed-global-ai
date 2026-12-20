@@ -3,7 +3,7 @@
 التاريخ: 20-12-2026
 المستودع: https://github.com/aalazzam312-dot/ahmed-global-ai
 PR PWA المدمج: https://github.com/aalazzam312-dot/ahmed-global-ai/pull/2
-PR شاشة المشتركين قيد المراجعة: https://github.com/aalazzam312-dot/ahmed-global-ai/pull/8
+PR شاشة المشتركين المدمج: https://github.com/aalazzam312-dot/ahmed-global-ai/pull/8
 
 ## ما أُنجز في فرع منفصل
 - إزالة السطر الذي كان يمسح جلسة Supabase المخزنة عند كل فتح؛ أصبحت الجلسة قابلة للاستمرار وتجديد الرمز وفق إعدادات Auth الحالية.
@@ -11,6 +11,7 @@ PR شاشة المشتركين قيد المراجعة: https://github.com/aalaz
 - إضافة أيقونات maskable SVG مستقلة 192 و512.
 - تعديل Service Worker إلى network-first لملفات واجهة محددة فقط، مع عدم تخزين API/Auth/بيانات العملاء، وتنظيف Cache القديم.
 - أضيفت عملية ختم إصدار Cache أثناء كل نشر GitHub Pages، وشريط اتصال مقطوع وشريط تحديث، ودليل تثبيت Android/iPhone داخل إعدادات المالك.
+- أضيفت شاشة المشتركين والمؤسسات بملخصات حقيقية من جداول الاشتراكات والمدفوعات، والبحث والفلاتر، وأعلام الدول، وتاريخ التجديد وإجمالي المدفوع؛ لا تعرض محتوى المحادثات.
 - إضافة Gitleaks workflow وDependabot لـ GitHub Actions وZAP baseline يدوي لا يقبل إلا HTTPS مع hostname يحتوي staging أو test.
 - إضافة الوثائق العربية المطلوبة في docs/security.
 
@@ -22,7 +23,7 @@ PR شاشة المشتركين قيد المراجعة: https://github.com/aalaz
 - Security Advisor أعاد تحذيرات حماية كلمات المرور المسرّبة، وOTP، ودوال SECURITY DEFINER، و12 جدولاً عليها RLS بلا سياسات. لا يعني وجود 12 جدولاً بلا سياسات أنها مكشوفة؛ اختبار anon المحدود أعلاه أكد المنع لجدول واحد منها فقط.
 
 ## ما لم يُنشر أو يُختبر بعد
-- تم دمج PR رقم 2 ونشره بنجاح إلى GitHub Pages. نتيجة Workflow النشر: success، والنسخة المنشورة على https://aalazzam312-dot.github.io/ahmed-global-ai/ .
+- تم دمج PR رقم 2 وPR رقم 8 ونشرهما بنجاح إلى GitHub Pages. نشر التطبيق الأول: run 50618799346، ونشر شاشة المشتركين: run 50619109224، وكلاهما success. الرابط: https://aalazzam312-dot.github.io/ahmed-global-ai/ .
 - اجتازت النسخة المدمجة فحص JavaScript وmanifest والأيقونات وJavaScript المضمّن في HTML، واجتاز Gitleaks دون نتائج فشل. هذا لا يعادل اختبار تسجيل دخول عبر متصفح حقيقي.
 - جلسة 30 يوماً غير مثبتة؛ استمرار الجلسة يعتمد على حدود Supabase Auth الحالية التي لا أستطيع ضبطها من أدوات المشروع المتاحة.
 - MFA/2FA، حماية كلمات المرور المسرّبة، مدة OTP، Push/VAPID، قائمة الأجهزة، التنبيه الفوري، Cloudflare/WAF/DNS، HSTS/CSP، وضع Lockdown، النسخ immutable، والاستعادة لم تُفعّل.
