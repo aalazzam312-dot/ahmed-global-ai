@@ -355,6 +355,16 @@
   document.head.appendChild(primary);
 })();
 (function(){
+ const tables=document.querySelectorAll(".tablewrap table,.table-wrap table");
+ for(const table of tables){
+  const body=table.tBodies&&table.tBodies[0];if(!body)continue;
+  const labels=Array.from(table.tHead?.rows?.[0]?.cells||[]).map(cell=>cell.textContent.trim());
+  const applyLabels=()=>{for(const row of Array.from(body.rows)){Array.from(row.cells).forEach((cell,index)=>{if(!cell.hasAttribute("colspan"))cell.dataset.mobileLabel=labels[index]||"التفصيل";});}};
+  new MutationObserver(applyLabels).observe(body,{childList:true,subtree:true});
+  applyLabels();
+ }
+})();
+(function(){
  const offlineBanner=document.getElementById("ownerConnectionBanner");
  const updateBanner=document.getElementById("ownerUpdateBanner");
  const applyButton=document.getElementById("ownerApplyUpdate");
