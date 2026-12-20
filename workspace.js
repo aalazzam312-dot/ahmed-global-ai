@@ -356,7 +356,7 @@ async function requestPhoneCode(channel){
 }
 $("sendSmsBtn").onclick=async()=>{try{await requestPhoneCode("sms");}catch(err){msg("authNotice",err.message,true);}};
 $("sendWhatsappBtn").onclick=async()=>{try{await requestPhoneCode("whatsapp");}catch(err){msg("authNotice",err.message+" يمكنك المحاولة عبر SMS.",true);}};
-$("resendPhoneOtpBtn").onclick=async()=>{const b=$("resendPhoneOtpBtn");b.disabled=true;try{await requestPhoneCode(pendingPhoneChannel);}catch(err){msg("authNotice",err.message,true);}finally{b.disabled=false;}};
+$("resendPhoneOtpBtn").onclick=async()=>{const b=$("resendPhoneOtpBtn");b.disabled=true;try{await requestPhoneCode(pendingPhoneChannel);}catch(err){msg("authNotice",err.message,true);b.disabled=false;}};
 $("phoneOtpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyPhoneOtpBtn");b.disabled=true;try{
  const token=$("phoneOtp").value.trim();
  if(!/^\d{6}$/.test(token))throw new Error("أدخل رمز SMS صحيحاً من 6 أرقام.");
