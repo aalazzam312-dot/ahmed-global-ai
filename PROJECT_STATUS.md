@@ -1,3 +1,18 @@
+# Current commercial and QA checkpoint — 2026-12-20
+
+- Owner clarification: the three rows in `public.public_subscription_requests` are the platform owner's own test submissions, not customer leads or customer accounts. Do not count them as customers, sales, or revenue. The latest observed rows used the legacy labels `$600` (two rows) and `$1300` (one row); they were preserved as historical test records and were not deleted.
+- Commercial source of truth: exactly two paid packages for every sector — Ordinary `$400/month` and Comprehensive Premium `$700/month`. The only active paid plans in `public.plans` are these two. Their current configured entitlements are 7 systems / 100 requests / 100,000 tokens for Ordinary, and 31 systems / 1,500 requests / 1,500,000 tokens for Comprehensive Premium. The separate 48-hour free trial is not a paid package.
+- Legacy paid plan rows `$500`, `$600`, and `$1,300` remain inactive for historical referential integrity; they are not selectable for new checkout. The checkout query filters active plans with price greater than zero.
+- Public homepage and English homepage display only the two approved packages. `ai.html` assistant facts and the deployed `public-ai-assistant` v7 use the same two-package model.
+- Updated `public_subscription_requests_requested_plan_check` so new requests accept only `$400` or `$700`. It is intentionally `NOT VALID` so the owner's existing historical test rows remain intact while new inserts/updates are restricted.
+- GitHub Pages deploy workflow #728 completed successfully for commit `6c7c5e5609085177de42ded4b96d9860126e1664`. This proves the deployment job completed; it does not by itself prove every browser route's rendered content or end-to-end account/payment behavior.
+- Signup flow source review: customer signup requests email OTP, then sets a password, then requires phone OTP before loading/creating the customer workspace. Actual delivery and completion cannot be certified without an authorized test inbox/phone and a real browser session.
+- Payment request submission is an Edge Function (`submit-payment-request` v23); approval is an admin-only, verified-session database RPC (`approve_payment_request`) that creates/updates the customer, activates a subscription, records a paid payment row, and marks the request approved. No end-to-end approval has been executed in a verified owner session.
+- Current production counts at the latest check: customers 0, subscriptions 0, payment_requests 0, payments 0, public_subscription_requests 3. The 3 public requests are owner-created tests, as clarified above.
+- Do not create fake customer identities, fake paid payment records, or fake successful subscriptions in production. No real payment or payout has occurred. Do not report signup, login, email/SMS OTP delivery, approval, or authenticated customer AI as passed until a real isolated test session completes them.
+- Remaining blockers: test email delivery/verification, test SMS/WhatsApp phone verification, customer login, owner-authenticated approval, subscription entitlement checks, authenticated AI provider response, and access isolation. Provider billing/SMTP/Twilio settings and authenticated owner access are not available to these tools for a complete browser journey.
+- Maintenance rule: when the owner approves a new package, workflow, or product decision, update the public pages, checkout, AI prompts, database constraints/entitlements, English copy, README, launch documents, and this status checkpoint together. Do not reintroduce superseded tiers.
+
 # Latest confirmed execution — Unified Central Engine Fleet (2026-12-19)
 
 - The requirement is implemented as one unified, cooperating AI intelligence fabric intended to support every sector and tenant together; the twelve manifest entries are shared capabilities, not separate customer-facing assistants.
@@ -59,7 +74,7 @@ Checkpoint date: 2026-12-19
 - No secrets are stored in frontend files or this status document.
 - No customer data was fabricated or deleted.
 - No broad RLS policy, RPC grant, Auth control, or payment setting was weakened to silence an advisor warning.
-- Preserve the current paid plan tiers in the live database: Starter $400, Professional $500, Business $600, Enterprise $700, Ultimate $1,300; Free Trial 48h remains $0. Verify live data before changing prices.
+- SUPERSEDED by the 2026-12-20 owner decision above: the only paid packages are Ordinary $400 and Comprehensive Premium $700. Historical tier notes below are not current commercial policy.
 
 ## Historical project notes
 Earlier detailed checkpoints remain below for traceability. They may contain superseded counts, function versions, deployment runs, or older task states. The latest confirmed execution section above takes precedence where they conflict.
