@@ -18,7 +18,7 @@ $("checkoutForm").addEventListener("submit",async event=>{
  if(!plan){$("checkoutMessage").textContent="اختر باقة متاحة أولاً.";return;}
  const payload={
   full_name:$("fullName").value.trim(),email:$("email").value.trim(),phone:$("phone").value.trim(),
-  country:$("country").value.trim(),plan_id:planId,payment_method:$("method").value,
+  country:$("country").value.trim(),city:$("city").value.trim(),preferred_language:$("preferredLanguage").value,plan_id:planId,payment_method:$("method").value,
   sender_name:$("senderName").value.trim(),sender_phone:$("senderPhone").value.trim(),
   transfer_reference:$("reference").value.trim()
  };
