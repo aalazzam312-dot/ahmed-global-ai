@@ -692,3 +692,20 @@ The Engine Fleet rollout must proceed engine-by-engine with isolated queues, hea
 - Edge Functions report ACTIVE, but this alone does not verify external credentials or successful AI/SMS delivery.
 - Still unverified end-to-end: customer registration/login, email and phone verification, customer workspace and 48-hour trial creation, tenant isolation, real provider-backed AI, document upload/video playback, payment verification, and subscription renewal/expiry reminders.
 - Launch status: NOT commercially ready until critical flows and provider integrations are tested. This checkpoint is an infrastructure audit, not launch certification.
+
+
+# Customer workspace privacy hardening — 2026-12-21
+
+- Applied Supabase migration `enforce_private_customer_workspaces_no_platform_owner_read`: removed the platform-owner SELECT shortcut from organizations, removed owner read/update shortcuts from bookings and customer_requests, and changed AI conversation history to creator-only reads (no support-grant bypass).
+- Verified the resulting policies: organization rows require the authenticated workspace owner or organization membership; bookings require organization membership; customer requests require organization membership; AI conversations require the authenticated creator. The existing restrictive emergency-lockdown and verified-session policies remain in place.
+- Verified the private `organization-documents` Storage bucket is not public; its object policies require membership in the organization UUID folder. Customer guide videos remain a separate public bucket.
+- Applied migration `sync_plan_limits_to_plan_entitlements` and verified all plan_limits rows now match each plan's token limit and included system IDs. Active plan entitlements: 48-hour trial 31 systems / 1,500 requests / 1,500,000 tokens; Ordinary $500/month 7 systems / 100 requests / 100,000 tokens; Comprehensive Premium $700/month 31 systems / 1,500 requests / 1,500,000 tokens.
+- Workspace creation RPC remains authentication + verified-session gated, rejects the platform admin account, creates a unique organization ID and customer_admin membership, starts a 48-hour trial, and rejects a second trial for the same user. No customer/workspace test rows were created.
+- These are database-policy and entitlement checks, not a two-real-customer adversarial browser test. Do not claim tenant-isolation acceptance testing or full launch readiness until two authorized customer sessions are tested.
+- Important unresolved platform security finding: Supabase reports RLS disabled on `private.engine_worker_auth` and `private.platform_security_state`. Do not expose or auto-enable these tables without carefully designed service-role-only policies. The advisor remediation SQL is:
+  `ALTER TABLE private.engine_worker_auth ENABLE ROW LEVEL SECURITY;`
+  `ALTER TABLE private.platform_security_state ENABLE ROW LEVEL SECURITY;`
+  This was not applied because enabling RLS without appropriate policies could break internal worker/lockdown operations.
+- Full zero-knowledge privacy is not yet established: the platform database/project administrator can technically access backend infrastructure. The application-level owner account is excluded from customer workspace reads, but a true guarantee against the infrastructure owner requires customer-held encryption keys/client-side encryption and a separately designed AI processing model.
+- Security advisor still reports 18 authenticated-executable SECURITY DEFINER functions, leaked-password protection disabled, and email OTP expiry above one hour. These require individual review/configuration; no blanket revokes or auth weakening were applied.
+- Production customer/workspace counts remain unchanged; no fabricated customers, subscriptions, or payments were created.
