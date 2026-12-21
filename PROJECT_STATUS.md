@@ -715,3 +715,10 @@ The Engine Fleet rollout must proceed engine-by-engine with isolated queues, hea
 - User explicitly requested removing privacy-hardening step 4 and restoring platform-owner read visibility.
 - Applied Supabase migration `restore_platform_owner_read_access_step_four`: restored platform-admin SELECT access for organizations, bookings, customer requests, and AI conversation records. This reverses step 4 only; plan entitlements and other workspace changes remain.
 - This means the platform admin can again read those customer records. Do not describe customer spaces as inaccessible to the platform owner.
+
+
+## Security review — 2026-12-22
+- Fixed the AI usage settlement trust boundary: `finish_ai_request_secure` now rejects anon/authenticated callers and grants execution only to `service_role`.
+- Updated `ai-gateway` to finalize usage records with a server-side service-role Supabase client; user-scoped calls remain on the authenticated client.
+- Deployed `ai-gateway` version 42. Database privilege check confirmed: anon=false, authenticated=false, service_role=true.
+- Remaining SECURITY DEFINER findings are being reviewed individually; no blanket privilege revokes were applied.
