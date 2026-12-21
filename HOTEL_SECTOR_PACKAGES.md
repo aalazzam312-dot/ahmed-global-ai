@@ -6,18 +6,18 @@
 ## Naming convention
 - The standard package name is **[Sector] — الباقة العادية**.
 - The comprehensive package name is **[Sector] — الباقة المميزة الشاملة**. Apply this naming consistently to every sector's comprehensive package across AHMAD GLOBAL AI.
-- For hotels, use **باقة الفنادق العادية** ($400/month) and **باقة الفنادق المميزة الشاملة** ($700/month).
+- For hotels, use **باقة الفنادق العادية** ($500/month) and **باقة الفنادق المميزة الشاملة** ($700/month).
 
 ## Pricing and positioning
 
 | Package | Price | Scope |
 |---|---:|---|
-| Hotel Basic — الباقة العادية | $400/month | 10 core hotel systems |
+| Hotel Basic — الباقة العادية | $500/month | 10 core hotel systems |
 | Hotel Premium — الباقة المميزة الشاملة | $700/month | Comprehensive hotel operating suite: all 10 Basic systems plus the 80 advanced capabilities below (90 listed capabilities in total) |
 
 These are **sector-specific hotel packages**. They do not replace or rename the platform's existing general subscription tiers in the database.
 
-## Hotel Basic — الباقة العادية — $400/month (10 core systems)
+## Hotel Basic — الباقة العادية — $500/month (10 core systems)
 
 1. Smart reception and guest inquiries.
 2. Customer service, questions, and complaint intake.
