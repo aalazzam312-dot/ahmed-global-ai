@@ -709,3 +709,9 @@ The Engine Fleet rollout must proceed engine-by-engine with isolated queues, hea
 - Full zero-knowledge privacy is not yet established: the platform database/project administrator can technically access backend infrastructure. The application-level owner account is excluded from customer workspace reads, but a true guarantee against the infrastructure owner requires customer-held encryption keys/client-side encryption and a separately designed AI processing model.
 - Security advisor still reports 18 authenticated-executable SECURITY DEFINER functions, leaked-password protection disabled, and email OTP expiry above one hour. These require individual review/configuration; no blanket revokes or auth weakening were applied.
 - Production customer/workspace counts remain unchanged; no fabricated customers, subscriptions, or payments were created.
+
+
+## Reversal requested — 2026-12-22
+- User explicitly requested removing privacy-hardening step 4 and restoring platform-owner read visibility.
+- Applied Supabase migration `restore_platform_owner_read_access_step_four`: restored platform-admin SELECT access for organizations, bookings, customer requests, and AI conversation records. This reverses step 4 only; plan entitlements and other workspace changes remain.
+- This means the platform admin can again read those customer records. Do not describe customer spaces as inaccessible to the platform owner.
