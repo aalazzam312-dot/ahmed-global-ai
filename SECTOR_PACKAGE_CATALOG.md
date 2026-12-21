@@ -17,7 +17,7 @@ This naming and packaging rule applies to existing and future sectors worldwide.
 ## 2. Hotel packages — separately approved
 
 Hotels remain a dedicated vertical with their own two packages and sector pricing:
-- **باقة الفنادق العادية — $400/month**
+- **باقة الفنادق العادية — $500/month**
 - **باقة الفنادق المميزة الشاملة — $700/month**
 
 The hotel scope is defined in [HOTEL_SECTOR_PACKAGES.md](HOTEL_SECTOR_PACKAGES.md). Do not merge hotel pricing into the general platform tiers or silently change it.
