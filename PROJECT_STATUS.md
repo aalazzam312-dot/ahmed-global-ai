@@ -676,3 +676,19 @@ The Engine Fleet rollout must proceed engine-by-engine with isolated queues, hea
 
 - Supabase documentation confirmed Leaked Password Protection is Pro+ only; the current organization is Free, so this control cannot be enabled without upgrading. Email OTP expiry is adjustable in Authentication → Providers → Email → Email OTP Expiration (set to ≤3600 seconds).
 - Supabase Free does not include automatic daily database backups. A manual `supabase db dump` plus a separate Storage export is required; no CLI access token/database password was available to run those exports, and no restore test is claimed.
+
+
+---
+
+# Verified operational audit — 2026-12-21
+
+- Supabase project `ldqyfoydrlktvzgcxiqn` is `ACTIVE_HEALTHY` on PostgreSQL 17.12.
+- GitHub Pages deployment for commit `4dc8531c2f1dfac6f609f9a7b3daa3cee350e36c` and secret scanning both completed successfully.
+- Active plans verified: Free Trial 48h USD 0 / 2 days; Ordinary USD 500 / 30 days; Comprehensive Premium USD 700 / 30 days. Active-row limits: Ordinary 100 requests / 100,000 tokens; Premium and trial 1,500 requests / 1,500,000 tokens.
+- AI catalogue: 35 systems, 34 active. Storage buckets: `organization-documents` private; `customer-guide-videos` public. Bucket existence does not prove the 40 requested videos are uploaded or playback-tested.
+- Production counts at audit time: customers 0, organizations 0, members 0, subscriptions 0, payments 0, payment requests 0, AI messages 0. No test customers or payment records were inserted.
+- The 18 public SECURITY DEFINER functions flagged by the advisor all deny anon EXECUTE. Initial source scan found authentication/session and/or admin or organization-membership guards; this is not a full adversarial review. Do not revoke permissions indiscriminately because customer workspace and usage RPCs depend on authenticated access.
+- Remaining security warnings: those 18 authenticated-executable SECURITY DEFINER functions require individual review; email OTP expiry exceeds one hour; leaked-password protection is disabled. No setting was changed.
+- Edge Functions report ACTIVE, but this alone does not verify external credentials or successful AI/SMS delivery.
+- Still unverified end-to-end: customer registration/login, email and phone verification, customer workspace and 48-hour trial creation, tenant isolation, real provider-backed AI, document upload/video playback, payment verification, and subscription renewal/expiry reminders.
+- Launch status: NOT commercially ready until critical flows and provider integrations are tested. This checkpoint is an infrastructure audit, not launch certification.
