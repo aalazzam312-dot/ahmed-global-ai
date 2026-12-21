@@ -1,3 +1,18 @@
+# Latest verified checkpoint — 2026-12-21 (after corporate foundation and OTP fix merges)
+
+- **Current approved paid prices (authoritative):** Ordinary USD 500/month; Comprehensive Premium USD 700/month; Free Trial 48h USD 0. The older 2026-12-20 entries below that mention Ordinary USD 400 are historical and superseded. Do not use them for current pricing, checkout, forecasts, or customer communications.
+- The corporate foundation pull request #15 was merged into `main` as commit `1e8316d812e314e5bf14f07d37427990225f4acd`. It adds `BRAND_IDENTITY.md`, `COMPANY_FOUNDATION.md`, and `company/index.html`. GitHub Pages deployment for this commit was still running at the time of this checkpoint; do not claim the company page is live until the Pages workflow succeeds and the URL is checked.
+- The customer phone OTP resend cooldown fix, PR #13, was merged into `main` as commit `ad7c044389655084e3d4fc4236defbbed5337173`. The resend button now remains disabled during the cooldown after a successful request and is re-enabled immediately on failure. This is a source-code fix; it does not prove SMS/WhatsApp delivery or OTP verification.
+- GitHub Actions runs for commit `ad7c044389655084e3d4fc4236defbbed5337173`: frontend validation was queued and GitHub Pages deployment was pending at the time of this checkpoint. Confirm final workflow conclusions before calling this commit deployed.
+- Customer signup flow remains unverified end-to-end in a real browser with an authorized test email and phone. Do not claim email OTP delivery, phone OTP delivery, customer login/logout, workspace creation, trial activation, or tenant isolation have passed live testing until evidence exists.
+- Twilio Verify was previously reported as not configured. Do not imply SMS/WhatsApp is operational until provider configuration is verified and a real test is completed.
+- AI provider router and server-side secret handling exist, but a valid provider key and successful authenticated customer AI response remain unverified.
+- No payment provider checkout, recurring charge, payout, or refund has been end-to-end tested. The owner is handling the payment activation phase; do not create charges or payment records.
+- The corporate website and brand guide do not constitute proof of legal incorporation, trade-name registration, tax registration, certification, or licensing. Exact office postal/legal address and public contact details still require verification.
+- Production customer/subscription/payment counts must not be inflated with test rows. Never create fake customer accounts or paid transactions in production.
+
+---
+
 # Commercial pricing decision and execution — 2026-12-21
 
 - Owner approved the global B2B subscription model and changed the Ordinary package from $400/month to **$500/month**. Comprehensive Premium remains **$700/month**. The separate 48-hour Premium trial remains free and unchanged.
