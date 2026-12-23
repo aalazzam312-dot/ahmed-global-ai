@@ -1,3 +1,20 @@
+# Latest verified checkpoint — 2026-12-23 (deployment, database, and integration audit)
+
+- GitHub Pages deployment for main commit `a5fe87226827d239b6711ebf6cae484011b89323` completed successfully (workflow run `51362367704`; all deploy steps passed, including JavaScript syntax validation, artifact upload, and Pages deployment).
+- Secret-scanning workflow for the same commit completed successfully (run `51362367729`).
+- The eight-digit email OTP frontend correction is present on main: customer workspace verification and owner email OTP/recovery validate eight digits. This is a code/deployment verification only; no real email was sent or verified.
+- Supabase project remains `ACTIVE_HEALTHY` on PostgreSQL 17.12. Latest database check confirms active commercial plans: 48-hour free trial USD 0; Ordinary USD 500/month; Comprehensive Premium USD 700/month. Legacy Professional/Business/Ultimate plans remain inactive.
+- Latest production counts: profiles 3; customers 0; organizations 0; members 0; subscriptions 0; payments 0; payment_requests 0; customer_requests 0; ai_messages 0. No fake customers, subscriptions, or payments were created.
+- Current Engine Fleet registry has 14 components: 3 are marked foundation with unknown health; most remaining engines are planned; voice is blocked/unavailable; actual replica count is zero for nearly all components. Registry states are not evidence that those sector engines are operational.
+- Edge Functions are listed ACTIVE. Source inspection confirms `ai-provider-router` returns `AI_PROVIDER_NOT_CONFIGURED` (503) when no complete provider key/base/model is configured. Provider credentials are not readable through the available management tools, and no successful live provider-backed AI response has been demonstrated.
+- `public-ai-assistant` delegates to the provider router and returns 503 when providers are unavailable. Do not claim customer/public AI is operational until a real provider-backed test passes.
+- SMTP settings are not independently verifiable through the available tools. The dashboard showed Gmail SMTP host/port and a masked saved password, but the saved value's type and successful delivery are unknown. Do not overwrite it or claim email OTP delivery until an authorized test inbox receives and verifies a message. Gmail SMTP may have deliverability limitations for transactional traffic.
+- Supabase security issue scan currently reports leaked-password protection disabled. The project is on the Free plan; this feature requires Pro or higher according to Supabase. Do not weaken password or session controls to hide the warning.
+- No automatic card checkout, recurring billing, payout, SMS/WhatsApp delivery, or end-to-end customer journey has been tested. Commercial launch remains NOT CERTIFIED.
+- No secrets, passwords, OTPs, or payment credentials were read, copied, or changed during this audit.
+
+---
+
 # Latest verified checkpoint — 2026-12-21 (after corporate foundation and OTP fix merges)
 
 - **Current approved paid prices (authoritative):** Ordinary USD 500/month; Comprehensive Premium USD 700/month; Free Trial 48h USD 0. The older 2026-12-20 entries below that mention Ordinary USD 400 are historical and superseded. Do not use them for current pricing, checkout, forecasts, or customer communications.
