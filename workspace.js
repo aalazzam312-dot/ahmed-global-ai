@@ -276,12 +276,12 @@ function setupOtpGroup(id){
  cells.forEach((cell,index)=>{
   cell.addEventListener("input",()=>{
    const digits=cell.value.replace(/\D/g,"");
-   if(digits.length>1){digits.slice(0,6-index).split("").forEach((d,k)=>{if(cells[index+k])cells[index+k].value=d;});}
+   if(digits.length>1){digits.slice(0,cells.length-index).split("").forEach((d,k)=>{if(cells[index+k])cells[index+k].value=d;});}
    else cell.value=digits.slice(-1);
    sync();if(cell.value&&cells[index+1])cells[index+1].focus();
   });
   cell.addEventListener("keydown",e=>{if(e.key==="Backspace"&&!cell.value&&cells[index-1])cells[index-1].focus();});
-  cell.addEventListener("paste",e=>{const raw=(e.clipboardData||window.clipboardData).getData("text").replace(/\D/g,"").slice(0,6);if(raw){e.preventDefault();raw.split("").forEach((d,k)=>{if(cells[k])cells[k].value=d;});sync();cells[Math.min(raw.length,5)].focus();}});
+  cell.addEventListener("paste",e=>{const raw=(e.clipboardData||window.clipboardData).getData("text").replace(/\D/g,"").slice(0,cells.length);if(raw){e.preventDefault();raw.split("").forEach((d,k)=>{if(cells[k])cells[k].value=d;});sync();cells[Math.min(raw.length,cells.length-1)].focus();}});
  });
 }
 setupOtpGroup("signupOtp");setupOtpGroup("phoneOtp");
@@ -328,7 +328,7 @@ $("resendOtpBtn").onclick=async()=>{
 $("backToSignupBtn").onclick=()=>{$("otpForm").classList.add("hidden");$("signupForm").classList.remove("hidden");pendingSignupEmail="";pendingAccountFlow="signup";sessionStorage.removeItem(pendingEmailStorageKey);sessionStorage.removeItem(pendingPhoneStorageKey);sessionStorage.removeItem(pendingAccountFlowKey);sessionStorage.removeItem(pendingPasswordSetupKey);clearOtpGroup("signupOtp");msg("authNotice","يمكنك تعديل بيانات التسجيل.");};
 $("otpForm").onsubmit=async e=>{e.preventDefault();const b=$("verifyOtpBtn");b.disabled=true;try{
  const token=$("signupOtp").value.trim();
- if(!/^\d{6}$/.test(token))throw new Error("أدخل رمزاً صحيحاً مكوّناً من 6 أرقام.");
+ if(!/^\d{8}$/.test(token))throw new Error("أدخل رمز البريد الصحيح المكوّن من 8 أرقام.");
  const {data,error}=await db.auth.verifyOtp({email:pendingSignupEmail,token,type:pendingOtpType});
  if(error)throw error;
  if(!data.session)throw new Error("تم التحقق من البريد، لكن تعذر إنشاء جلسة الدخول. أعد المحاولة.");
