@@ -6,13 +6,13 @@
 - Edge Functions `ai-provider-router`, `public-ai-assistant`, and `test-ai-providers` are ACTIVE.
 - `public-ai-assistant` delegates requests to `ai-provider-router`.
 - The router requires a complete key + base URL + model tuple for a provider and returns HTTP 503 when none is complete.
-- PR #28 was merged. Supabase Edge Function `ai-provider-router` was deployed to production as ACTIVE version 3 on 2026-12-24; source verification confirms deterministic primary-first order (primary, fallback2, fallback3, then provider4..20).
+- PR #28 was merged. Supabase Edge Function `ai-provider-router` was deployed to production as ACTIVE version 4 on 2026-12-24; source verification confirms deterministic primary-first order (primary, fallback2, fallback3, then provider4..20), and now requires an explicit base URL and model for the primary provider to prevent silently sending a Gemini key to the OpenAI endpoint.
 - No successful provider-backed customer response or two-provider failover test has been demonstrated in the evidence available for this checkpoint.
 
 ## Not verified / blocked
 - Provider key creation or rotation through provider administration APIs: no provider admin credentials or authorized provisioning connection is available to this automation.
 - Supabase secret values: deliberately not read; the available Supabase management interface does not expose secret values.
-- At least two complete, healthy providers: not verified.
+- At least two complete, healthy providers: not verified. Provider status/test functions require an authenticated owner session, which is not available to this automation.
 - GitHub Actions secrets: no provider credentials are required by the current static Pages deployment workflow; no provider key is copied into GitHub.
 - Cloudflare secrets/gateway: no Cloudflare account connection or credentials are available; no Cloudflare resource is assumed.
 - Tenant quota/budget accounting through the gateway and owner-side live provider/model switching without redeploy: not proven.
