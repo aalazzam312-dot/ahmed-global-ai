@@ -6,7 +6,7 @@
 - Edge Functions `ai-provider-router`, `public-ai-assistant`, and `test-ai-providers` are ACTIVE.
 - `public-ai-assistant` delegates requests to `ai-provider-router`.
 - The router requires a complete key + base URL + model tuple for a provider and returns HTTP 503 when none is complete.
-- The router currently uses weighted random selection among ready providers before attempting the remaining providers; this does not guarantee primary-first routing.
+- The router source on this branch has been changed to deterministic primary-first failover (primary, fallback2, fallback3, then provider4..20). This is not deployed to production and is awaiting PR review/merge.
 - No successful provider-backed customer response or two-provider failover test has been demonstrated in the evidence available for this checkpoint.
 
 ## Not verified / blocked
@@ -28,6 +28,6 @@
 ## Next required proof
 1. Confirm two valid provider configurations in Supabase (key, OpenAI-compatible base URL, model for each).
 2. Test each provider with the owner-only provider test function.
-3. Change router selection to deterministic primary-first, then fallback order, after reviewing and testing the exact code change.
+3. Review and merge the deterministic primary-first router change, then deploy it after provider configuration is verified.
 4. Run customer-path request, deliberately disable primary in a controlled test, verify fallback response, logs, quota/budget accounting, and owner configuration switching.
 5. Record exact test outputs here only after the tests pass.
