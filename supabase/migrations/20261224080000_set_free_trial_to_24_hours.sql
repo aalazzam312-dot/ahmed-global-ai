@@ -1,6 +1,4 @@
 alter table public.plans drop constraint if exists plans_price_usd_range_check;
-alter table public.plans add constraint plans_price_usd_range_check
-check (currency='USD' and ((price between 400 and 1300) or (name='Free Trial 24h' and price=0)));
 
 update public.plans
 set name='Free Trial 24h',
@@ -8,6 +6,9 @@ set name='Free Trial 24h',
     description='تجربة مجانية لمدة 24 ساعة تشمل 3 أنظمة أساسية، 40 طلباً و40,000 رمز.',
     updated_at=now()
 where name in ('Free Trial 48h','Free Trial 24h') and is_active=true;
+
+alter table public.plans add constraint plans_price_usd_range_check
+check (currency='USD' and ((price between 400 and 1300) or (name='Free Trial 24h' and price=0)));
 
 create or replace function public.create_customer_workspace_with_trial(
  p_name text,p_country text,p_industry text,p_language text default 'ar'
