@@ -23,7 +23,7 @@ Deno.serve(async(req:Request)=>{
   if(lead.website){
    let target:URL;try{target=safeUrl(lead.website)}catch(e){return reply({error:e instanceof Error?e.message:"رابط الموقع غير صالح."},400)}
    try{
-    const res=await fetch(target.toString(),{headers:{"User-Agent":"AHMED-GLOBAL-AI-Research/1.0","Accept":"text/html,application/xhtml+xml"},redirect:"manual",signal:AbortSignal.timeout(10000)});
+    const res=await fetch(target.toString(),{headers:{"User-Agent":"AHMAD-GLOBAL-AI-Research/1.0","Accept":"text/html,application/xhtml+xml"},redirect:"manual",signal:AbortSignal.timeout(10000)});
     if(res.status>=300&&res.status<400)return reply({error:"الموقع يحوّل إلى نطاق آخر؛ لم نتبعه لأسباب أمنية. أدخل الرابط النهائي مباشرة."},400);
     if(!res.ok)return reply({error:"تعذر فتح الموقع العام (HTTP "+res.status+")."},502);
     const type=res.headers.get("content-type")||"";if(!type.includes("text/html")&&!type.includes("application/xhtml+xml"))return reply({error:"الرابط لا يعرض صفحة HTML قابلة للتحليل."},415);
@@ -34,7 +34,7 @@ Deno.serve(async(req:Request)=>{
    }catch(e){return reply({error:"تعذر جلب الموقع: "+(e instanceof Error?e.message:"خطأ اتصال")},502)}
   }
   const context={company:lead.company_name,website:lead.website,website_title:websiteTitle,website_content:websiteText,country:lead.country,industry:lead.industry,contact_name:lead.contact_name,public_contact_email:lead.contact_email,owner_notes:lead.notes,known_need:lead.business_need};
-  const system="أنت محلل مبيعات B2B لمنصة AHMAD GLOBAL AI. حلل البيانات المقدمة فقط. ميّز الحقائق عن الفرضيات. لا تخترع أرقاماً أو أشخاصاً أو عناوين بريد. لا تعتبر البريد المنشور موافقة للتواصل. اقترح خدمات ذكاء اصطناعي وأتمتة مناسبة. أجب بالعربية وأعد JSON فقط بالمفاتيح: company_summary, likely_needs (array), recommended_services (array), fit_score (integer 0-100), fit_reason, outreach_draft (رسالة تتضمن تجربة مجانية 48 ساعة وعدم الدفع دون موافقة), next_action, research_caveats.";
+  const system="أنت محلل مبيعات B2B لمنصة AHMAD GLOBAL AI. حلل البيانات المقدمة فقط. ميّز الحقائق عن الفرضيات. لا تخترع أرقاماً أو أشخاصاً أو عناوين بريد. لا تعتبر البريد المنشور موافقة للتواصل. اقترح خدمات ذكاء اصطناعي وأتمتة مناسبة. أجب بالعربية وأعد JSON فقط بالمفاتيح: company_summary, likely_needs (array), recommended_services (array), fit_score (integer 0-100), fit_reason, outreach_draft (رسالة تتضمن تجربة مجانية 24 ساعة وعدم الدفع دون موافقة), next_action, research_caveats.";
   const routed=await fetch(url+"/functions/v1/ai-provider-router",{method:"POST",headers:{"Authorization":"Bearer "+service,"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"system",content:system},{role:"user",content:JSON.stringify(context)}],temperature:0.2,max_tokens:1400}),signal:AbortSignal.timeout(55000)});
   const payload=await routed.json().catch(()=>null);
   if(!routed.ok)return reply({error:payload?.error||"تعذر على محرك الذكاء الاصطناعي تنفيذ التحليل.",provider_status:routed.status,provider_errors:payload?.provider_errors||[]},502);
