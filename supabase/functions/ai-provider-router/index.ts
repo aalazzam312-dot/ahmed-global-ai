@@ -33,9 +33,9 @@ Deno.serve(async (req: Request) => {
 
     const env = (name: string) => Deno.env.get(name) || "";
     const providers: { name: string; key: string; base: string; model: string; weight: number }[] = [
-      { name: "primary", key: env("AI_API_KEY"), base: env("AI_API_BASE_URL") || "https://api.openai.com/v1", model: env("AI_MODEL") || "gpt-4o-mini", weight: Math.max(1, Math.min(10, Number(env("AI_PRIMARY_WEIGHT")) || 3)) },
-      { name: "fallback2", key: env("AI_FALLBACK_2_API_KEY"), base: env("AI_FALLBACK_2_BASE_URL"), model: env("AI_FALLBACK_2_MODEL"), weight: Math.max(1, Math.min(10, Number(env("AI_FALLBACK_2_WEIGHT")) || 2)) },
-      { name: "fallback3", key: env("AI_FALLBACK_3_API_KEY"), base: env("AI_FALLBACK_3_BASE_URL"), model: env("AI_FALLBACK_3_MODEL"), weight: Math.max(1, Math.min(10, Number(env("AI_FALLBACK_3_WEIGHT")) || 1)) }
+      { name: "primary", key: env("AI_API_KEY"), base: env("AI_API_BASE_URL") || "https://api.openai.com/v1", model: env("AI_MODEL") || "gpt-4o-mini" },
+      { name: "fallback2", key: env("AI_FALLBACK_2_API_KEY"), base: env("AI_FALLBACK_2_BASE_URL"), model: env("AI_FALLBACK_2_MODEL") },
+      { name: "fallback3", key: env("AI_FALLBACK_3_API_KEY"), base: env("AI_FALLBACK_3_BASE_URL"), model: env("AI_FALLBACK_3_MODEL") }
     ];
     for (let i = 4; i <= 20; i++) {
       const suffix = String(i);
@@ -50,12 +50,9 @@ Deno.serve(async (req: Request) => {
     const maxTokens = Math.max(32, Math.min(4096, Number(body.max_tokens) || 1200));
     const temperature = Math.max(0, Math.min(1, Number(body.temperature) || 0.2));
     const failures: { provider: string; status?: number; reason?: string }[] = [];
-    const totalWeight = ready.reduce((sum, p) => sum + p.weight, 0);
-    let roll = Math.random() * totalWeight;
-    let first = ready[0];
-    for (const candidate of ready) { roll -= candidate.weight; if (roll <= 0) { first = candidate; break; } }
-    const ordered = [first, ...ready.filter(p => p !== first).sort((a, b) => b.weight - a.weight)];
-    const attemptList = ordered.slice(0, 5);
+    // Deterministic priority: primary first, then fallback2, fallback3, and provider4..20.
+    // This guarantees a primary outage exercises the configured fallback order.
+    const attemptList = ready.slice(0, 5);
     const perProviderTimeout = Math.max(6000, Math.floor(45000 / attemptList.length));
 
     for (const provider of attemptList) {
