@@ -32,8 +32,8 @@ Deno.serve(async (req: Request) => {
     if (!messages.length || !messages.some(m => m.role === "user")) return json({ error: "No user message." }, 400);
 
     const env = (name: string) => Deno.env.get(name) || "";
-    const providers: { name: string; key: string; base: string; model: string; weight: number }[] = [
-      { name: "primary", key: env("AI_API_KEY"), base: env("AI_API_BASE_URL") || "https://api.openai.com/v1", model: env("AI_MODEL") || "gpt-4o-mini" },
+    const providers: { name: string; key: string; base: string; model: string }[] = [
+      { name: "primary", key: env("AI_API_KEY"), base: env("AI_API_BASE_URL"), model: env("AI_MODEL") },
       { name: "fallback2", key: env("AI_FALLBACK_2_API_KEY"), base: env("AI_FALLBACK_2_BASE_URL"), model: env("AI_FALLBACK_2_MODEL") },
       { name: "fallback3", key: env("AI_FALLBACK_3_API_KEY"), base: env("AI_FALLBACK_3_BASE_URL"), model: env("AI_FALLBACK_3_MODEL") }
     ];
@@ -42,7 +42,7 @@ Deno.serve(async (req: Request) => {
       const key = env("AI_PROVIDER_" + suffix + "_API_KEY");
       const base = env("AI_PROVIDER_" + suffix + "_BASE_URL");
       const model = env("AI_PROVIDER_" + suffix + "_MODEL");
-      if (key || base || model) providers.push({ name: "provider" + suffix, key, base, model, weight: Math.max(1, Math.min(10, Number(env("AI_PROVIDER_" + suffix + "_WEIGHT")) || 1)) });
+      if (key || base || model) providers.push({ name: "provider" + suffix, key, base, model });
     }
     const ready = providers.filter(p => p.key && p.base && p.model);
     if (!ready.length) return json({ code: "AI_PROVIDER_NOT_CONFIGURED", error: "No complete AI provider is configured." }, 503);
