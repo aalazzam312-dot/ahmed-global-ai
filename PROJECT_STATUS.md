@@ -739,3 +739,14 @@ The Engine Fleet rollout must proceed engine-by-engine with isolated queues, hea
 - Updated `ai-gateway` to finalize usage records with a server-side service-role Supabase client; user-scoped calls remain on the authenticated client.
 - Deployed `ai-gateway` version 42. Database privilege check confirmed: anon=false, authenticated=false, service_role=true.
 - Remaining SECURITY DEFINER findings are being reviewed individually; no blanket privilege revokes were applied.
+
+
+# Verified checkpoint — 2026-12-24 (wallet foundation and 24-hour trial)
+
+- The production Supabase project `ldqyfoydrlktvzgcxiqn` is ACTIVE_HEALTHY (PostgreSQL 17.12). The active plans were re-read directly: Free Trial 24h USD 0 / 1 day; Ordinary USD 500 / 30 days; Comprehensive Premium USD 700 / 30 days. Older paid tiers remain inactive.
+- GitHub main commit `11e0875ad4a69aa18a230a1897d8a602ba2d89d9` includes the owner platform-wallet dashboard. GitHub Actions for this commit completed successfully: Pages deployment run `51543967532`, frontend validation `51543967584`, and secret scanning `51543967602`.
+- The central payment foundation is present in the database: private checkout, webhook-event, and wallet-ledger tables plus an owner wallet summary RPC. Current checkout, webhook, and ledger tables contain zero rows. This is infrastructure only; no payment provider credentials, live checkout, webhook verification, payout, or real balance is configured or demonstrated.
+- Supabase warning scan (2026-12-24) reports: leaked-password protection disabled (Free plan limitation noted in prior checkpoint); two authenticated-executable SECURITY DEFINER functions (`create_customer_workspace_with_trial` and `owner_platform_wallet_summary`); and duplicate permissive UPDATE policies on `public.bookings`. These functions are intentionally security-sensitive and require individual source/ACL/policy review before any permission change; no blanket revokes were applied.
+- Deployed Edge Functions report ACTIVE, but that status does not prove external providers work. AI provider configuration and successful live provider-backed customer response remain unverified; SMS/WhatsApp and real OTP delivery remain unverified.
+- Production customer/business/payment counts remain zero for customers, organizations, members, subscriptions, payments, payment requests, customer requests, and AI messages at the last recorded audit. Do not create fake activity or report revenue.
+- Commercial launch remains NOT CERTIFIED. Continue safe source review, UI/route validation, documentation alignment, and non-destructive checks. Do not enable real money movement until PayTabs (or another provider) approves the merchant/KYC model and credentials/webhooks are configured and tested.
