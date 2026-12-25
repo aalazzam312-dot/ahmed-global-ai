@@ -43,3 +43,12 @@
 - The active plan records confirm a free trial named `Free Trial 24h` (USD 0, one day), ordinary plan USD 500/month, and comprehensive premium USD 700/month. The owner growth trial activation function v17 calculates an exact 24-hour expiry. This supersedes stale 48-hour wording in older documentation.
 - No customer onboarding, tenant-isolation, OTP delivery, real card payment, recurring billing, or payout end-to-end test was performed in this audit. Commercial launch remains NOT CERTIFIED.
 - GitHub repository source was readable. Only documentation files (README.md, STATUS.md, PROJECT_STATUS.md) were updated in this audit; no application or Edge Function source was changed. Deployed Supabase functions are managed separately and may differ from repository source until synchronized.
+
+
+## Public AI live test and error clarity fix — 2026-12-25
+
+- A live browser test of the public site submitted a non-sensitive question. The public assistant returned HTTP 503 because the internal provider router returned `ALL_AI_PROVIDERS_FAILED`.
+- Correlated Supabase function logs show the primary provider returned HTTP 429. The rate-limit RPC succeeded (HTTP 200), so the observed failure was upstream at the AI provider, not the site's public per-IP rate limiter.
+- Updated `public-ai-assistant` to translate an upstream provider 429 into a clear Arabic explanation that the provider account may have reached its rate/quota limit or needs billing activation. No automatic payment is attempted. Deployed ACTIVE version 11 with JWT verification disabled as required by the public website endpoint.
+- Updated matching repository source at `supabase/functions/public-ai-assistant/index.ts` (commit recorded in GitHub history). A second live browser test confirmed the new explanation is shown. The assistant still does not produce an AI answer because the provider 429 remains unresolved.
+- Exact next requirement: restore usable quota / enable billing in the provider account, or configure another valid provider key and model in Supabase secrets. This automation cannot create a provider account, buy credits, or retrieve secret values.
