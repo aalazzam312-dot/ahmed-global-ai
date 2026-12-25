@@ -31,3 +31,15 @@
 3. Verify two provider configurations and run the owner-only provider tests.
 4. Run customer-path request, deliberately disable primary in a controlled test, verify fallback response, logs, quota/budget accounting, and owner configuration switching.
 5. Record exact test outputs here only after the tests pass.
+
+
+## Production audit — 2026-12-25
+
+- Supabase Edge Functions are ACTIVE: `ai-provider-router` v5, `ai-provider-status` v21, `test-ai-providers` v13, `public-ai-assistant` v10, `ai-gateway` v42, `search-owner-prospects` v16, and `send-owner-growth-outreach` v8.
+- Source inspection confirms the router references `AI_API_KEY` and defaults to Google's OpenAI-compatible Gemini endpoint with model `gemini-2.5-flash`; this is configuration logic only. Secret presence/value and a successful live provider response are NOT verified. No provider-backed response or failover test is claimed.
+- The public assistant delegates to the router and is therefore not certified operational until a real response succeeds.
+- Search for business prospects requires `TAVILY_API_KEY`; outbound email requires `RESEND_API_KEY` and `RESEND_FROM_EMAIL`, plus a verified sender domain. Neither integration has been demonstrated live in this audit.
+- Aggregate production counts at audit time: profiles 3; customers 0; customer requests 0; subscriptions 0; payments 0; payment requests 0; growth leads 0; growth search runs 0; AI messages 0; AI usage rows 3. No test customers, leads, or payments were created.
+- The active plan records confirm a free trial named `Free Trial 24h` (USD 0, one day), ordinary plan USD 500/month, and comprehensive premium USD 700/month. The owner growth trial activation function v17 calculates an exact 24-hour expiry. This supersedes stale 48-hour wording in older documentation.
+- No customer onboarding, tenant-isolation, OTP delivery, real card payment, recurring billing, or payout end-to-end test was performed in this audit. Commercial launch remains NOT CERTIFIED.
+- GitHub repository source was readable. No repository source was changed during this audit; deployed Supabase functions are managed separately and may differ from source until synchronized.
