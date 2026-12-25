@@ -80,10 +80,15 @@ Deno.serve(async (req: Request) => {
     const routedData = await routed.json().catch(() => null);
     if (!routed.ok || typeof routedData?.answer !== "string" || !routedData.answer.trim()) {
       console.error("public_ai_router_failed", JSON.stringify({ status: routed.status, code: routedData?.code || "unknown" }));
+      const providerErrors = Array.isArray(routedData?.provider_errors) ? routedData.provider_errors : [];
+      const providerRateLimited = providerErrors.some((item: any) => Number(item?.status) === 429);
+      const providerError = providerRateLimited
+        ? "مزوّد الذكاء الاصطناعي رفض الطلب برمز 429. غالباً وصل الحساب إلى حد الاستخدام أو الحصة المتاحة، أو يحتاج إلى تفعيل الفوترة. لم يتم تنفيذ أي دفع تلقائي؛ يلزم فحص إعدادات حساب المزوّد."
+        : (routedData?.error || "تعذر الحصول على رد من محرك الذكاء الاصطناعي حالياً.");
       return reply({
-        error: routedData?.error || "تعذر الحصول على رد من محرك الذكاء الاصطناعي حالياً.",
+        error: providerError,
         status: "providers_unavailable",
-        provider_errors: routedData?.provider_errors || []
+        provider_errors: providerErrors
       }, routed.status === 429 ? 429 : 503);
     }
     return reply({
