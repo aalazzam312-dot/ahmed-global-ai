@@ -750,3 +750,16 @@ The Engine Fleet rollout must proceed engine-by-engine with isolated queues, hea
 - Deployed Edge Functions report ACTIVE, but that status does not prove external providers work. AI provider configuration and successful live provider-backed customer response remain unverified; SMS/WhatsApp and real OTP delivery remain unverified.
 - Production customer/business/payment counts remain zero for customers, organizations, members, subscriptions, payments, payment requests, customer requests, and AI messages at the last recorded audit. Do not create fake activity or report revenue.
 - Commercial launch remains NOT CERTIFIED. Continue safe source review, UI/route validation, documentation alignment, and non-destructive checks. Do not enable real money movement until PayTabs (or another provider) approves the merchant/KYC model and credentials/webhooks are configured and tested.
+
+
+# Latest verified checkpoint — 2026-12-25 (production source and database audit)
+
+- Supabase project is reachable and PostgreSQL queries succeeded.
+- Active plans in production: Free Trial 24h (USD 0, duration_days 1), ordinary USD 500/month, comprehensive premium USD 700/month. Older 48-hour trial references are stale; the active plan and owner trial activation function both specify 24 hours.
+- Active Edge Function versions: ai-provider-router v5; ai-provider-status v21; test-ai-providers v13; public-ai-assistant v10; ai-gateway v42; search-owner-prospects v16; send-owner-growth-outreach v8; activate-customer-trial v17.
+- The AI router source references AI_API_KEY and defaults to the Gemini OpenAI-compatible endpoint with gemini-2.5-flash. This does not verify the secret exists or is valid. No live provider response or fallback test was demonstrated; public AI is not certified operational.
+- Lead search requires TAVILY_API_KEY. Outreach email requires RESEND_API_KEY and RESEND_FROM_EMAIL, plus a verified sender domain. These external integrations were not tested.
+- Aggregate counts at audit time: customers 0; customer_requests 0; subscriptions 0; payments 0; payment_requests 0; owner_growth_leads 0; owner_growth_search_runs 0; ai_messages 0; ai_usage 3; profiles 3. No fake customers, leads, or payment records were created.
+- Logs query for AI/provider/customer/prospect events during 2026-12-24 08:30 UTC through 2026-12-25 08:30 UTC returned no matching events; this is not proof that no requests occurred outside that log filter/window.
+- No OTP delivery, customer onboarding, tenant isolation, payment gateway, recurring billing, or payout end-to-end test was performed. Commercial launch remains NOT CERTIFIED.
+- No secrets were read or changed. No provider credential was created. No repository source changes were made in this audit; deployed Edge Function changes may be ahead of repository source and require synchronization.
