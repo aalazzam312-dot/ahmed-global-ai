@@ -53,6 +53,15 @@ const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 function notice(id,msg,error=false){$(id).textContent=msg;$(id).classList.toggle("error",error)}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function showApp(){ $("loginView").classList.add("hidden");$("appView").classList.remove("hidden");render()}
+async function loadCloudData(){
+ const [pd,ac]=await Promise.all([
+  db.from("owner_social_posts").select("*").eq("owner_user_id",OWNER_UID).order("created_at",{ascending:false}),
+  db.from("owner_social_accounts").select("*").eq("owner_user_id",OWNER_UID).order("created_at",{ascending:false})
+ ]);
+ if(pd.error)throw pd.error;if(ac.error)throw ac.error;
+ write(storageKey,(pd.data||[]).map(x=>({id:x.id,title:x.title,text:x.body,platforms:x.platforms||[],date:x.scheduled_at||"",savedAt:x.created_at})));
+ write(accountsKey,(ac.data||[]).map(x=>({id:x.id,name:x.account_name,platform:x.platform,connection_status:x.connection_status})));
+}
 function render(){
 const drafts=read(storageKey),accounts=read(accountsKey);
 $("draftCount").textContent=drafts.length;$("accountCount").textContent=accounts.length;$("scheduledCount").textContent=drafts.filter(x=>x.date).length;
@@ -64,13 +73,16 @@ try{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.
 if(data.user?.id!==OWNER_UID){await db.auth.signOut();throw new Error("هذا الحساب ليس حساب مالك المنصة.");}
 const {data:isAdmin,error:adminError}=await db.rpc("is_admin");if(adminError)throw adminError;if(!isAdmin){await db.auth.signOut();throw new Error("لم يتم تأكيد صلاحية المالك.");}
 const {data:verified,error:verifyError}=await db.rpc("has_my_verified_session");if(verifyError)throw verifyError;if(!verified){await db.auth.signOut();throw new Error("يلزم إكمال التحقق الثنائي في لوحة المالك أولاً.");}
-showApp();
+await loadCloudData();showApp();
 }catch(err){notice("loginNotice",err.message||"تعذر تسجيل الدخول.",true)}finally{b.disabled=false}});
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();$("appView").classList.add("hidden");$("loginView").classList.remove("hidden");$("password").value=""};
-$("saveDraftBtn").onclick=()=>{const text=$("postText").value.trim();if(!text){notice("saveNotice","اكتب نص المنشور أولاً.",true);return}const drafts=read(storageKey),platforms=[...document.querySelectorAll('#platformChecks input:checked')].map(x=>x.value);drafts.push({id:crypto.randomUUID(),title:$("postTitle").value.trim(),text,platforms,date:$("postDate").value||"",savedAt:new Date().toISOString()});write(storageKey,drafts);notice("saveNotice","تم حفظ المسودة على هذا الجهاز.");$("postTitle").value="";$("postText").value="";$("postDate").value="";document.querySelectorAll('#platformChecks input').forEach(x=>x.checked=false);render()};
+$("saveDraftBtn").onclick=async()=>{const text=$("postText").value.trim();if(!text){notice("saveNotice","اكتب نص المنشور أولاً.",true);return}const drafts=read(storageKey),platforms=[...document.querySelectorAll('#platformChecks input:checked')].map(x=>x.value);const date=$("postDate").value||"";
+const {data:created,error}=await db.from("owner_social_posts").insert({owner_user_id:OWNER_UID,title:$("postTitle").value.trim(),body:text,platforms,status:date?"planned":"draft",scheduled_at:date?new Date(date).toISOString():null}).select().single();
+if(error){notice("saveNotice","تعذر الحفظ السحابي: "+error.message,true);return}
+drafts.push({id:created.id,title:created.title,text:created.body,platforms:created.platforms,date:created.scheduled_at||"",savedAt:created.created_at});write(storageKey,drafts);notice("saveNotice","تم حفظ المنشور في قاعدة بيانات المالك.");$("postTitle").value="";$("postText").value="";$("postDate").value="";document.querySelectorAll('#platformChecks input').forEach(x=>x.checked=false);render()};
 $("clearFormBtn").onclick=()=>{$("postTitle").value="";$("postText").value="";$("postDate").value="";document.querySelectorAll('#platformChecks input').forEach(x=>x.checked=false)};
-$("addAccountBtn").onclick=()=>{const name=$("accountName").value.trim();if(!name)return;const a=read(accountsKey);a.push({id:crypto.randomUUID(),name,platform:$("accountPlatform").value});write(accountsKey,a);$("accountName").value="";render()};
-$("draftList").addEventListener("click",e=>{const del=e.target.closest("[data-delete]"),edit=e.target.closest("[data-edit]");if(del){write(storageKey,read(storageKey).filter(x=>x.id!==del.dataset.delete));render()}if(edit){const d=read(storageKey).find(x=>x.id===edit.dataset.edit);if(!d)return;$("postTitle").value=d.title;$("postText").value=d.text;$("postDate").value=d.date||"";document.querySelectorAll('#platformChecks input').forEach(x=>x.checked=(d.platforms||[]).includes(x.value));write(storageKey,read(storageKey).filter(x=>x.id!==d.id));render();location.hash="#create"}});
-$("accountList").addEventListener("click",e=>{const b=e.target.closest("[data-account-delete]");if(b){write(accountsKey,read(accountsKey).filter(x=>x.id!==b.dataset.accountDelete));render()}});
+$("addAccountBtn").onclick=async()=>{const name=$("accountName").value.trim();if(!name)return;const {data:created,error}=await db.from("owner_social_accounts").insert({owner_user_id:OWNER_UID,account_name:name,platform:$("accountPlatform").value}).select().single();if(error){alert("تعذر حفظ الحساب: "+error.message);return}const a=read(accountsKey);a.push({id:created.id,name:created.account_name,platform:created.platform,connection_status:created.connection_status});write(accountsKey,a);$("accountName").value="";render()};
+$("draftList").addEventListener("click",e=>{const del=e.target.closest("[data-delete]"),edit=e.target.closest("[data-edit]");if(del){const {error}=await db.from("owner_social_posts").delete().eq("id",del.dataset.delete).eq("owner_user_id",OWNER_UID);if(error){alert(error.message);return}write(storageKey,read(storageKey).filter(x=>x.id!==del.dataset.delete));render()}if(edit){const d=read(storageKey).find(x=>x.id===edit.dataset.edit);if(!d)return;$("postTitle").value=d.title;$("postText").value=d.text;$("postDate").value=d.date||"";document.querySelectorAll('#platformChecks input').forEach(x=>x.checked=(d.platforms||[]).includes(x.value));const {error}=await db.from("owner_social_posts").delete().eq("id",d.id).eq("owner_user_id",OWNER_UID);if(error){alert(error.message);return}write(storageKey,read(storageKey).filter(x=>x.id!==d.id));render();location.hash="#create"}});
+$("accountList").addEventListener("click",async e=>{const b=e.target.closest("[data-account-delete]");if(b){const {error}=await db.from("owner_social_accounts").delete().eq("id",b.dataset.accountDelete).eq("owner_user_id",OWNER_UID);if(error){alert(error.message);return}write(accountsKey,read(accountsKey).filter(x=>x.id!==b.dataset.accountDelete));render()}});
 })();
 </script></body></html>
