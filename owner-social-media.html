@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#0b1b3a">
+<title>إدارة التواصل الاجتماعي | المالك — AHMAD GLOBAL AI</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#172033;background:#f4f7fb;--navy:#0b1b3a;--blue:#1e6bff;--muted:#667085;--line:#e5eaf2}*{box-sizing:border-box}body{margin:0}.shell{min-height:100vh;display:grid;grid-template-columns:250px 1fr}.side{background:var(--navy);color:#fff;padding:24px 16px}.brand{font-weight:850;font-size:17px;margin-bottom:30px}.brand small{display:block;color:#b7c8e8;font-size:11px;font-weight:500;margin-top:4px}.nav{display:block;color:#dbe6fb;text-decoration:none;padding:12px;border-radius:10px;margin:5px 0}.nav.active,.nav:hover{background:#ffffff18;color:#fff}.main{padding:28px;max-width:1500px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}.eyebrow{color:var(--blue);font-size:12px;font-weight:800;letter-spacing:.04em}h1{margin:5px 0;font-size:27px}p{color:var(--muted);line-height:1.7}.panel,.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 8px 24px #10264a08}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.stat strong{display:block;font-size:26px;margin-top:8px}.stat span{color:var(--muted);font-size:13px}.columns{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}.panel h2{font-size:18px;margin:0 0 12px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}button,.btn{border:0;border-radius:10px;padding:11px 15px;background:var(--blue);color:white;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}button.secondary,.btn.secondary{background:#eef3fb;color:#243550}button.danger{background:#fff0f0;color:#b42318}input,select,textarea{width:100%;border:1px solid #d0d7e2;border-radius:10px;padding:11px;margin:6px 0 12px;font:inherit;background:#fff}label{font-size:13px;font-weight:700}.muted{color:var(--muted)}.platforms{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.platform{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}.platform b{display:block;margin-bottom:5px}.platform small{color:var(--muted)}.draft{border:1px solid var(--line);border-radius:12px;padding:12px;margin:9px 0}.draft p{margin:7px 0;white-space:pre-wrap}.tag{display:inline-block;border-radius:999px;padding:3px 9px;background:#edf4ff;color:#1858c8;font-size:11px}.empty{padding:20px;text-align:center;color:var(--muted);border:1px dashed #cbd5e1;border-radius:12px}.hidden{display:none!important}.login{max-width:420px;margin:8vh auto}.notice{padding:12px;border-radius:10px;background:#eef4ff;color:#194b9a;margin:12px 0}.notice.error{background:#fff0f0;color:#b42318}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.day{min-height:64px;border:1px solid var(--line);border-radius:8px;padding:7px;font-size:12px}.day b{display:block}.security{font-size:12px;color:#667085;margin-top:18px}@media(max-width:900px){.shell{grid-template-columns:1fr}.side{padding:14px;display:flex;gap:8px;align-items:center;overflow:auto}.brand{margin:0 12px 0 0;white-space:nowrap}.nav{white-space:nowrap;margin:0}.main{padding:18px}.grid{grid-template-columns:repeat(2,1fr)}.columns{grid-template-columns:1fr}}@media(max-width:520px){.platforms{grid-template-columns:repeat(2,1fr)}h1{font-size:22px}}
+</style></head>
+<body>
+<section id="loginView" class="login panel">
+<div class="eyebrow">AHMAD GLOBAL AI · OWNER ONLY</div><h1>نظام إدارة التواصل الاجتماعي</h1>
+<p>مساحة خاصة بالمالك لإدارة صفحاتك ومحتواك. الدخول محصور بحساب مالك المنصة.</p>
+<form id="loginForm"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required><button id="loginBtn" type="submit">دخول المالك</button></form>
+<div id="loginNotice" class="notice" role="status">سجّل الدخول بحساب المالك نفسه المستخدم في لوحة الإدارة.</div>
+</section>
+<div id="appView" class="shell hidden">
+<aside class="side"><div class="brand">AHMAD GLOBAL AI<small>OWNER SOCIAL STUDIO · PRIVATE</small></div><a class="nav active" href="#dashboard">نظرة عامة</a><a class="nav" href="#create">إنشاء محتوى</a><a class="nav" href="#drafts">مسوداتي</a><a class="nav" href="#accounts">حساباتي الاجتماعية</a><a class="nav" href="./owner-console-9f2c7a81d4e6b3a0.html">لوحة المالك الرئيسية ↗</a></aside>
+<main class="main">
+<div class="top"><div><div class="eyebrow">PRIVATE OWNER WORKSPACE</div><h1>استوديو التواصل الاجتماعي</h1><p>أدِر حساباتك ومحتواك من مكان واحد.</p></div><button class="secondary" id="logoutBtn">تسجيل الخروج</button></div>
+<section id="dashboard" class="grid"><div class="stat"><span>المسودات المحفوظة</span><strong id="draftCount">0</strong></div><div class="stat"><span>الحسابات المرتبطة</span><strong id="accountCount">0</strong></div><div class="stat"><span>منشورات مجدولة</span><strong id="scheduledCount">0</strong></div><div class="stat"><span>المنشورات المنشورة</span><strong>—</strong></div></section>
+<div class="columns">
+<section class="panel" id="create"><div class="row"><h2>إنشاء منشور جديد</h2><span class="tag">مساحة المالك الخاصة</span></div>
+<label>عنوان داخلي (اختياري)</label><input id="postTitle" maxlength="120" placeholder="مثلاً: عرض نهاية الأسبوع">
+<label>نص المنشور</label><textarea id="postText" rows="6" maxlength="5000" placeholder="اكتب محتوى المنشور هنا..."></textarea>
+<label>المنصات المستهدفة</label><div class="platforms" id="platformChecks">
+<label class="platform"><input type="checkbox" value="Instagram">Instagram</label><label class="platform"><input type="checkbox" value="Facebook">Facebook</label><label class="platform"><input type="checkbox" value="TikTok">TikTok</label><label class="platform"><input type="checkbox" value="YouTube">YouTube</label><label class="platform"><input type="checkbox" value="X">X</label><label class="platform"><input type="checkbox" value="Threads">Threads</label><label class="platform"><input type="checkbox" value="Snapchat">Snapchat</label><label class="platform"><input type="checkbox" value="LinkedIn">LinkedIn</label>
+</div>
+<label>موعد النشر (اختياري للتخطيط)</label><input id="postDate" type="datetime-local">
+<div class="row"><button id="saveDraftBtn">حفظ كمسودة</button><button class="secondary" id="clearFormBtn">مسح الحقول</button></div>
+<div id="saveNotice" class="notice">المرحلة الأولى: تجهيز وحفظ المحتوى داخل هذا المتصفح فقط.</div>
+</section>
+<section class="panel" id="accounts"><h2>الحسابات الاجتماعية</h2><p>جهّز قائمة الحسابات التي تريد إدارتها. الربط الفعلي سيُفعّل بعد إعداد صلاحيات API الرسمية لكل منصة.</p>
+<div id="accountList"><div class="empty">لم تتم إضافة حسابات بعد.</div></div>
+<label>اسم الحساب أو الصفحة</label><input id="accountName" placeholder="مثلاً: صفحة AHMAD GLOBAL AI">
+<label>المنصة</label><select id="accountPlatform"><option>Instagram</option><option>Facebook</option><option>TikTok</option><option>YouTube</option><option>X</option><option>Threads</option><option>Snapchat</option><option>LinkedIn</option></select>
+<button id="addAccountBtn">إضافة إلى قائمة حساباتي</button>
+</section></div>
+<section class="panel" id="drafts" style="margin-top:16px"><div class="row"><h2>مسوداتي</h2><span class="muted">محفوظة محلياً على هذا الجهاز والمتصفح</span></div><div id="draftList" class="empty">لا توجد مسودات بعد.</div></section>
+<section class="panel" style="margin-top:16px"><h2>خطة الربط والنشر</h2><p>هذه النسخة تؤسس لوحة المالك وتدعم كتابة المسودات وتنظيم الحسابات. لا يوجد ربط مباشر أو نشر آلي مفعّل بعد؛ لن ندّعي أن حساباً اتصل أو منشوراً نُشر دون إتمام تفويض المنصة والتحقق من نجاح النشر.</p><div class="platforms"><div class="platform"><b>1 · الحسابات</b><small>تفويض OAuth الرسمي</small></div><div class="platform"><b>2 · المحتوى</b><small>مساعد إنشاء وجدولة</small></div><div class="platform"><b>3 · التحليلات</b><small>بيانات الأداء من API</small></div></div></section>
+</main></div>
+<script>
+(()=> {
+const SUPABASE_URL="https://ldqyfoydrlktvzgcxiqn.supabase.co";
+const SUPABASE_KEY="sb_publishable_hiHjChyOou8HGC8-IdDsgg_YrAfyiG-";
+const OWNER_UID="c1df177f-aef9-46a6-86df-c7ba4f523964";
+const $=id=>document.getElementById(id);
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});
+const storageKey="ahmad-global-ai-owner-social-drafts-v1",accountsKey="ahmad-global-ai-owner-social-accounts-v1";
+const read=k=>{try{return JSON.parse(localStorage.getItem(k)||"[]")}catch{return []}};
+const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+function notice(id,msg,error=false){$(id).textContent=msg;$(id).classList.toggle("error",error)}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function showApp(){ $("loginView").classList.add("hidden");$("appView").classList.remove("hidden");render()}
+function render(){
+const drafts=read(storageKey),accounts=read(accountsKey);
+$("draftCount").textContent=drafts.length;$("accountCount").textContent=accounts.length;$("scheduledCount").textContent=drafts.filter(x=>x.date).length;
+$("draftList").innerHTML=drafts.length?drafts.slice().reverse().map((d,i)=>'<article class="draft"><div class="row"><strong>'+escapeHtml(d.title||"منشور بدون عنوان")+'</strong><span class="tag">'+escapeHtml(d.date?new Date(d.date).toLocaleString("ar-JO"):"مسودة")+'</span></div><p>'+escapeHtml(d.text)+'</p><small class="muted">'+escapeHtml((d.platforms||[]).join(" · ")||"لم تُحدد منصة")+'</small><div class="row" style="margin-top:10px"><button class="secondary" data-edit="'+escapeHtml(d.id)+'">تعديل</button><button class="danger" data-delete="'+escapeHtml(d.id)+'">حذف</button></div></article>').join(""):'<div class="empty">لا توجد مسودات بعد.</div>';
+$("accountList").innerHTML=accounts.length?accounts.map(a=>'<div class="draft row"><span><b>'+escapeHtml(a.name)+'</b><br><small class="muted">'+escapeHtml(a.platform)+' · غير متصل بعد</small></span><button class="danger" data-account-delete="'+escapeHtml(a.id)+'">حذف</button></div>').join(""):'<div class="empty">لم تتم إضافة حسابات بعد.</div>';
+}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("loginBtn");b.disabled=true;notice("loginNotice","جارٍ التحقق من صلاحية المالك...");
+try{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;
+if(data.user?.id!==OWNER_UID){await db.auth.signOut();throw new Error("هذا الحساب ليس حساب مالك المنصة.");}
+const {data:isAdmin,error:adminError}=await db.rpc("is_admin");if(adminError)throw adminError;if(!isAdmin){await db.auth.signOut();throw new Error("لم يتم تأكيد صلاحية المالك.");}
+const {data:verified,error:verifyError}=await db.rpc("has_my_verified_session");if(verifyError)throw verifyError;if(!verified){await db.auth.signOut();throw new Error("يلزم إكمال التحقق الثنائي في لوحة المالك أولاً.");}
+showApp();
+}catch(err){notice("loginNotice",err.message||"تعذر تسجيل الدخول.",true)}finally{b.disabled=false}});
+$("logoutBtn").onclick=async()=>{await db.auth.signOut();$("appView").classList.add("hidden");$("loginView").classList.remove("hidden");$("password").value=""};
+$("saveDraftBtn").onclick=()=>{const text=$("postText").value.trim();if(!text){notice("saveNotice","اكتب نص المنشور أولاً.",true);return}const drafts=read(storageKey),platforms=[...document.querySelectorAll('#platformChecks input:checked')].map(x=>x.value);drafts.push({id:crypto.randomUUID(),title:$("postTitle").value.trim(),text,platforms,date:$("postDate").value||"",savedAt:new Date().toISOString()});write(storageKey,drafts);notice("saveNotice","تم حفظ المسودة على هذا الجهاز.");$("postTitle").value="";$("postText").value="";$("postDate").value="";document.querySelectorAll('#platformChecks input').forEach(x=>x.checked=false);render()};
+$("clearFormBtn").onclick=()=>{$("postTitle").value="";$("postText").value="";$("postDate").value="";document.querySelectorAll('#platformChecks input').forEach(x=>x.checked=false)};
+$("addAccountBtn").onclick=()=>{const name=$("accountName").value.trim();if(!name)return;const a=read(accountsKey);a.push({id:crypto.randomUUID(),name,platform:$("accountPlatform").value});write(accountsKey,a);$("accountName").value="";render()};
+$("draftList").addEventListener("click",e=>{const del=e.target.closest("[data-delete]"),edit=e.target.closest("[data-edit]");if(del){write(storageKey,read(storageKey).filter(x=>x.id!==del.dataset.delete));render()}if(edit){const d=read(storageKey).find(x=>x.id===edit.dataset.edit);if(!d)return;$("postTitle").value=d.title;$("postText").value=d.text;$("postDate").value=d.date||"";document.querySelectorAll('#platformChecks input').forEach(x=>x.checked=(d.platforms||[]).includes(x.value));write(storageKey,read(storageKey).filter(x=>x.id!==d.id));render();location.hash="#create"}});
+$("accountList").addEventListener("click",e=>{const b=e.target.closest("[data-account-delete]");if(b){write(accountsKey,read(accountsKey).filter(x=>x.id!==b.dataset.accountDelete));render()}});
+})();
+</script></body></html>
